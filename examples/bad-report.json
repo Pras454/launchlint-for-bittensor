@@ -664,6 +664,14 @@
           "suggestion": "Use the morphological gradient only for logging/analysis, extract one value per miner from that miner's own history, or submit each miner's own measured score; never send a UID-order morphological-gradient vector as weights."
         },
         {
+          "rule_id": "INC071",
+          "severity": "medium",
+          "file": "neurons/validator.py",
+          "line": 21,
+          "message": "Weights/scores are n-d median-filtered before set_weights (scipy.ndimage.median_filter(scores, size=3)); each weight is the median of neighbouring miners' scores in UID order, not that miner's measured score.",
+          "suggestion": "Use the n-d median filter only for logging/analysis, extract one value per miner from that miner's own history, or submit each miner's own measured score; never send a UID-order n-d median-filtered vector as weights."
+        },
+        {
           "rule_id": "INC021",
           "severity": "medium",
           "file": "neurons/validator.py",
@@ -748,7 +756,7 @@
   "summary": {
     "critical": 2,
     "high": 7,
-    "medium": 75,
+    "medium": 76,
     "low": 5
   }
 }
