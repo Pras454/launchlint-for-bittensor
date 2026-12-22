@@ -39,7 +39,7 @@ class FixtureE2E(unittest.TestCase):
         self.assertLess(report.score, 40)
         expected = {"STR003", "STR004", "SEC001", "SEC002", "SEC003", "SEC004",
                     "SEC005", "SEC006", "SEC007", "SEC008", "SEC009", "SEC010", "INC002", "INC003", "INC004",
-                    "INC005", "INC006", "INC007", "INC008", "INC009", "INC010", "INC011", "INC012", "INC013", "INC014", "INC015", "INC016", "INC017", "INC018", "INC019", "INC020", "INC021", "INC022", "INC023", "INC024", "INC025", "INC026", "INC027", "INC028", "INC029", "INC030", "INC031", "INC032", "INC033", "INC034", "INC035", "INC036", "INC037", "INC038", "INC039", "INC040", "INC041", "INC042", "INC043", "INC044", "INC045", "INC046", "INC047", "INC048", "INC049", "INC050", "INC051", "INC052", "INC053", "INC054", "INC055", "INC056", "INC057", "INC058", "INC059", "INC060", "INC061", "INC062", "CFG001", "CFG002", "CFG003", "CFG004",
+                    "INC005", "INC006", "INC007", "INC008", "INC009", "INC010", "INC011", "INC012", "INC013", "INC014", "INC015", "INC016", "INC017", "INC018", "INC019", "INC020", "INC021", "INC022", "INC023", "INC024", "INC025", "INC026", "INC027", "INC028", "INC029", "INC030", "INC031", "INC032", "INC033", "INC034", "INC035", "INC036", "INC037", "INC038", "INC039", "INC040", "INC041", "INC042", "INC043", "INC044", "INC045", "INC046", "INC047", "INC048", "INC049", "INC050", "INC051", "INC052", "INC053", "INC054", "INC055", "INC056", "INC057", "INC058", "INC059", "INC060", "INC061", "INC062", "INC063", "CFG001", "CFG002", "CFG003", "CFG004",
                     "CFG005", "CFG006", "CFG007"}
         self.assertTrue(expected.issubset(rule_ids(report)), rule_ids(report))
 
@@ -6930,6 +6930,235 @@ class RuleSnippets(unittest.TestCase):
                      "INC033", "INC049", "INC050", "INC051",
                      "INC052", "INC053", "INC054", "INC055",
                      "INC056", "INC057", "INC058", "INC059", "INC060", "INC061"):
+            self.assertIn(rule, rule_ids(report))
+
+
+    def test_percentile_filtered_weights_flagged_inc063(self):
+        # Percentile-filtered scores sent as
+        # weights: exactly one medium INC063 at the
+        # first percentile_filter line, across
+        # scipy.ndimage/ndimage/keyword/full-
+        # signature/footprint/size-tuple/variable-
+        # percentile-and-size/abs/sqrt/power forms,
+        # a percentile_filter of a digitize/
+        # argsort/cross-spectral/spectrogram/
+        # Hilbert/FFT/convolution/interpolation/
+        # detrend/filter/resample/decimate/medfilt/
+        # wiener/gaussian/uniform/maximum/minimum
+        # result (and of a Welch result through a
+        # neutral variable), and a
+        # percentile_filter on the UID side after
+        # it. Inner rules must not also fire.
+        report = self.check_snippet({
+            "neurons/miner.py": "pass\n",
+            "neurons/validator.py": (
+                "def epoch(subtensor, netuid, uids, scores, weights, baseline, bins, kernel, b, a, grid, xp, sz, pct, fp):\n"
+                "    vals = scipy.ndimage.percentile_filter(scores, 75, size=3)\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=vals)\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=ndimage.percentile_filter(weights, percentile=25, size=3))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.percentile_filter(input=scores, percentile=75, size=3, footprint=None, output=None, mode='nearest', cval=0.0, origin=1, axes=(0,)))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.percentile_filter(scores, 75, 3, None, None, 'reflect', 0.0, -1))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.percentile_filter(scores, 75, footprint=[1, 1, 1]))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.percentile_filter(scores, 75, footprint=np.ones(3)))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.percentile_filter(scores, pct, size=sz))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.percentile_filter(scores, 62.5, size=(3,)))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.abs(scipy.ndimage.percentile_filter(scores, 75, size=3)))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.sqrt(np.abs(scipy.ndimage.percentile_filter(scores, 75, size=3))))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.percentile_filter(scores, 75, size=3) ** 2)\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=normalize(scipy.ndimage.percentile_filter(np.digitize(scores, bins), 75, size=3)))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.percentile_filter(np.argsort(scores), 75, size=3))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.percentile_filter(scipy.signal.csd(scores, baseline)[1], 75, size=3))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.percentile_filter(scipy.signal.spectrogram(scores)[2], 75, size=3))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.percentile_filter(np.abs(scipy.signal.hilbert(scores)), 75, size=3))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.percentile_filter(np.abs(np.fft.rfft(scores)), 75, size=3))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.percentile_filter(np.convolve(scores, kernel), 75, size=3))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.percentile_filter(np.interp(grid, xp, scores), 75, size=3))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.percentile_filter(scipy.signal.detrend(scores), 75, size=3))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.percentile_filter(scipy.signal.lfilter(b, a, scores), 75, size=3))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.percentile_filter(scipy.signal.resample(scores, 8), 75, size=3))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.percentile_filter(scipy.signal.decimate(scores, 2), 75, size=3))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.percentile_filter(scipy.signal.medfilt(scores, 3), 75, size=3))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.percentile_filter(scipy.signal.wiener(scores, 3), 75, size=3))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.percentile_filter(scipy.ndimage.gaussian_filter1d(scores, 1), 75, size=3))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.percentile_filter(scipy.ndimage.uniform_filter1d(scores, 3), 75, size=3))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.percentile_filter(scipy.ndimage.maximum_filter1d(scores, 3), 75, size=3))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.percentile_filter(scipy.ndimage.minimum_filter1d(scores, 3), 75, size=3))\n"
+                "    psd = scipy.signal.welch(scores)[1]\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.percentile_filter(psd, 75, size=3))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=scipy.ndimage.percentile_filter(uids, 75, size=3), weights=scipy.ndimage.percentile_filter(weights, 75, size=3))\n"
+            ),
+        })
+        hits = [f for f in report.findings if f.rule_id == "INC063"]
+        self.assertEqual(len(hits), 1)
+        self.assertEqual(hits[0].severity, "medium")
+        self.assertEqual(hits[0].line, 2)
+        for rule in ("INC022", "INC023", "INC024", "INC025",
+                     "INC026", "INC027", "INC028", "INC029",
+                     "INC030", "INC031", "INC032", "INC033",
+                     "INC034", "INC035", "INC036", "INC037",
+                     "INC038", "INC039", "INC040", "INC041",
+                     "INC042", "INC043", "INC044", "INC045",
+                     "INC046", "INC047", "INC048", "INC049",
+                     "INC050", "INC051", "INC052", "INC053",
+                     "INC054", "INC055", "INC056", "INC057",
+                     "INC058", "INC059", "INC060", "INC061",
+                     "INC062"):
+            self.assertNotIn(rule, rule_ids(report))
+
+    def test_percentile_analysis_or_unproven_not_flagged_inc063(self):
+        # Percentile filtering only for logging/
+        # analysis (including a dominant-entry
+        # argmax and a mean entry), one value per
+        # miner from that miner's own history, and
+        # a scalar entry extraction are correct
+        # idioms. scores.percentile_filter,
+        # foo.percentile_filter,
+        # np.percentile_filter,
+        # scipy.signal.percentile_filter, and a
+        # bare percentile_filter name do not prove
+        # the API; a missing input or percentile,
+        # neither size nor footprint, a literal
+        # percentile outside 0..100 or str/bool/
+        # None, a literal size=1 (identity)/0/
+        # negative/float/str/bool or a size
+        # sequence that is not one integer >= 2, a
+        # footprint with fewer than two nonzero
+        # entries or a nested/str footprint, a
+        # literal axes other than the miner axis,
+        # an unknown mode, a str cval, an origin
+        # outside the valid range for a literal
+        # window or origin float/str, an extra
+        # positional argument, or an unknown or
+        # duplicated keyword is not a provable
+        # call; percentile filtering an unknown
+        # series through a neutral variable or the
+        # UID list itself is not this rule.
+        report = self.check_snippet({
+            "neurons/miner.py": "pass\n",
+            "neurons/validator.py": (
+                "def epoch(subtensor, netuid, uids, scores, weights, values, histories, logger):\n"
+                "    logger.info('p %s', scipy.ndimage.percentile_filter(scores, 75, size=3))\n"
+                "    logger.info('dom %s', np.argmax(scipy.ndimage.percentile_filter(scores, 75, size=3)))\n"
+                "    logger.info('mean %s', np.mean(scipy.ndimage.percentile_filter(scores, 75, size=3)))\n"
+                "    weights = [np.mean(scipy.ndimage.percentile_filter(h, 75, size=3)) for h in histories]\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=weights)\n"
+                "    weights = [scipy.ndimage.percentile_filter(h, 75, size=3)[-1] for h in histories]\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=weights)\n"
+                "    weights = scipy.ndimage.percentile_filter(scores, 75, size=3)[-1]\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=weights)\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scores.percentile_filter(75, size=3))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=foo.percentile_filter(scores, 75, size=3))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.percentile_filter(scores, 75, size=3))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.percentile_filter(scores, 75, size=3))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=percentile_filter(scores, 75, size=3))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.rank_filter(scores, 1, size=3))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.percentile_filter(scores, size=3))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.percentile_filter(percentile=75, size=3))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.percentile_filter(scores, 75))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.percentile_filter(scores, 75, size=None, footprint=None))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.percentile_filter(scores, -1, size=3))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.percentile_filter(scores, 101, size=3))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.percentile_filter(scores, '75', size=3))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.percentile_filter(scores, True, size=3))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.percentile_filter(scores, None, size=3))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.percentile_filter(scores, 75, size=1))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.percentile_filter(scores, 75, size=0))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.percentile_filter(scores, 75, size=-3))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.percentile_filter(scores, 75, size=2.5))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.percentile_filter(scores, 75, size='3'))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.percentile_filter(scores, 75, size=True))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.percentile_filter(scores, 75, size=(1,)))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.percentile_filter(scores, 75, size=(3, 3)))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.percentile_filter(scores, 75, size=()))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.percentile_filter(scores, 75, footprint=[1]))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.percentile_filter(scores, 75, footprint=[0, 1, 0]))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.percentile_filter(scores, 75, footprint=[0, 0, 0]))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.percentile_filter(scores, 75, footprint='abc'))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.percentile_filter(scores, 75, footprint=((1, 1, 1),)))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.percentile_filter(scores, 75, size=3, axes=1))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.percentile_filter(scores, 75, size=3, axes=(1,)))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.percentile_filter(scores, 75, size=3, axes=()))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.percentile_filter(scores, 75, size=3, axes=(0, 0)))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.percentile_filter(scores, 75, size=3, axes='0'))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.percentile_filter(scores, 75, size=3, mode='bogus'))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.percentile_filter(scores, 75, size=3, mode='constant', cval='x'))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.percentile_filter(scores, 75, size=3, origin=2))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.percentile_filter(scores, 75, size=3, origin=-2))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.percentile_filter(scores, 75, size=3, origin=1.5))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.percentile_filter(scores, 75, size=3, origin='1'))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.percentile_filter(scores, 75, 3, None, None, 'reflect', 0.0, 0, 9))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.percentile_filter(scores, 75, size=3, foo=1))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.percentile_filter(scores, 75, 3, size=5))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.percentile_filter(uids, 75, size=3))\n"
+                "    vals = scipy.ndimage.percentile_filter(values, 75, size=3)\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=vals)\n"
+            ),
+        })
+        self.assertNotIn("INC063", rule_ids(report))
+
+    def test_percentile_reassigned_or_transformed_not_flagged_inc063(self):
+        # Reassigning plain weights, a sorted
+        # percentile-filtered vector (INC022 only),
+        # a sliced one (INC024 only), a
+        # cumulatively summed one (INC030 only),
+        # an argsorted one (INC033 only), a
+        # differenced one (INC032 only), a Welch
+        # PSD of one (INC050 only), a spectrogram
+        # of one (INC052 only), a Hilbert envelope
+        # of one (INC049 only), a cross-spectrum
+        # of one (INC051 only), a detrended one
+        # (INC053 only), a filtered one (INC054
+        # only), a resampled one (INC055 only), a
+        # decimated one (INC056 only), a
+        # median-filtered one (INC057 only), a
+        # Wiener-filtered one (INC058 only), a
+        # Gaussian-smoothed one (INC059 only), a
+        # uniform-filtered one (INC060 only), a
+        # maximum-filtered one (INC061 only), a
+        # minimum-filtered one (INC062 only),
+        # percentile filtering a bare successive
+        # diff (INC032 only), and the pattern in a
+        # test file: none fire INC063.
+        report = self.check_snippet({
+            "neurons/miner.py": "pass\n",
+            "neurons/validator.py": (
+                "def epoch(subtensor, netuid, uids, scores, baseline, logger, b, a):\n"
+                "    logger.info('p %s', scipy.ndimage.percentile_filter(scores, 75, size=3))\n"
+                "    weights = scipy.ndimage.percentile_filter(scores, 75, size=3)\n"
+                "    weights = [s / sum(scores) for s in scores]\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=weights)\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=sorted(scipy.ndimage.percentile_filter(scores, 75, size=3)))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.percentile_filter(scores, 75, size=3)[::2])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.cumsum(scipy.ndimage.percentile_filter(scores, 75, size=3)))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.argsort(scipy.ndimage.percentile_filter(scores, 75, size=3)))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.diff(scipy.ndimage.percentile_filter(scores, 75, size=3)))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.welch(scipy.ndimage.percentile_filter(scores, 75, size=3))[1])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.spectrogram(scipy.ndimage.percentile_filter(scores, 75, size=3))[2])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.abs(scipy.signal.hilbert(scipy.ndimage.percentile_filter(scores, 75, size=3))))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.csd(scipy.ndimage.percentile_filter(scores, 75, size=3), baseline)[1])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.detrend(scipy.ndimage.percentile_filter(scores, 75, size=3)))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.lfilter(b, a, scipy.ndimage.percentile_filter(scores, 75, size=3)))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.resample(scipy.ndimage.percentile_filter(scores, 75, size=3), 8))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.decimate(scipy.ndimage.percentile_filter(scores, 75, size=3), 2))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.medfilt(scipy.ndimage.percentile_filter(scores, 75, size=3), 3))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.wiener(scipy.ndimage.percentile_filter(scores, 75, size=3), 3))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.gaussian_filter1d(scipy.ndimage.percentile_filter(scores, 75, size=3), 1))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.uniform_filter1d(scipy.ndimage.percentile_filter(scores, 75, size=3), 3))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.maximum_filter1d(scipy.ndimage.percentile_filter(scores, 75, size=3), 3))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.minimum_filter1d(scipy.ndimage.percentile_filter(scores, 75, size=3), 3))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.percentile_filter(np.diff(scores), 75, size=3))\n"
+            ),
+            "tests/test_validator.py": (
+                "def test_epoch(subtensor, uids, scores):\n"
+                "    subtensor.set_weights(uids=uids, weights=scipy.ndimage.percentile_filter(scores, 75, size=3))\n"
+            ),
+        })
+        self.assertNotIn("INC063", rule_ids(report))
+        for rule in ("INC022", "INC024", "INC030", "INC032",
+                     "INC033", "INC049", "INC050", "INC051",
+                     "INC052", "INC053", "INC054", "INC055",
+                     "INC056", "INC057", "INC058", "INC059", "INC060",
+                     "INC061", "INC062"):
             self.assertIn(rule, rule_ids(report))
 
 
