@@ -39,7 +39,7 @@ class FixtureE2E(unittest.TestCase):
         self.assertLess(report.score, 40)
         expected = {"STR003", "STR004", "SEC001", "SEC002", "SEC003", "SEC004",
                     "SEC005", "SEC006", "SEC007", "SEC008", "SEC009", "SEC010", "INC002", "INC003", "INC004",
-                    "INC005", "INC006", "INC007", "INC008", "INC009", "INC010", "INC011", "INC012", "INC013", "INC014", "INC015", "INC016", "INC017", "INC018", "INC019", "INC020", "INC021", "INC022", "INC023", "INC024", "INC025", "INC026", "INC027", "INC028", "INC029", "INC030", "INC031", "INC032", "INC033", "INC034", "INC035", "INC036", "INC037", "INC038", "INC039", "INC040", "INC041", "INC042", "INC043", "INC044", "INC045", "INC046", "INC047", "INC048", "INC049", "INC050", "INC051", "INC052", "INC053", "INC054", "INC055", "INC056", "INC057", "INC058", "INC059", "INC060", "INC061", "INC062", "INC063", "INC064", "CFG001", "CFG002", "CFG003", "CFG004",
+                    "INC005", "INC006", "INC007", "INC008", "INC009", "INC010", "INC011", "INC012", "INC013", "INC014", "INC015", "INC016", "INC017", "INC018", "INC019", "INC020", "INC021", "INC022", "INC023", "INC024", "INC025", "INC026", "INC027", "INC028", "INC029", "INC030", "INC031", "INC032", "INC033", "INC034", "INC035", "INC036", "INC037", "INC038", "INC039", "INC040", "INC041", "INC042", "INC043", "INC044", "INC045", "INC046", "INC047", "INC048", "INC049", "INC050", "INC051", "INC052", "INC053", "INC054", "INC055", "INC056", "INC057", "INC058", "INC059", "INC060", "INC061", "INC062", "INC063", "INC064", "INC065", "CFG001", "CFG002", "CFG003", "CFG004",
                     "CFG005", "CFG006", "CFG007"}
         self.assertTrue(expected.issubset(rule_ids(report)), rule_ids(report))
 
@@ -7051,7 +7051,7 @@ class RuleSnippets(unittest.TestCase):
                 "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.percentile_filter(scores, 75, size=3))\n"
                 "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.percentile_filter(scores, 75, size=3))\n"
                 "    subtensor.set_weights(netuid=netuid, uids=uids, weights=percentile_filter(scores, 75, size=3))\n"
-                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.generic_filter1d(scores, fn, 3))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.grey_erosion(scores, size=3))\n"
                 "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.percentile_filter(scores, size=3))\n"
                 "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.percentile_filter(percentile=75, size=3))\n"
                 "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.percentile_filter(scores, 75))\n"
@@ -7246,7 +7246,7 @@ class RuleSnippets(unittest.TestCase):
         # np.rank_filter,
         # scipy.signal.rank_filter, and a
         # bare rank_filter name (and a
-        # generic_filter1d form) do not prove
+        # grey_erosion form) do not prove
         # the API; a missing input or rank,
         # neither size nor footprint, a literal
         # rank outside the window or float/str/bool/
@@ -7282,7 +7282,7 @@ class RuleSnippets(unittest.TestCase):
                 "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.rank_filter(scores, 1, size=3))\n"
                 "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.rank_filter(scores, 1, size=3))\n"
                 "    subtensor.set_weights(netuid=netuid, uids=uids, weights=rank_filter(scores, 1, size=3))\n"
-                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.generic_filter1d(scores, fn, 3))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.grey_erosion(scores, size=3))\n"
                 "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.rank_filter(scores, size=3))\n"
                 "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.rank_filter(rank=1, size=3))\n"
                 "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.rank_filter(scores, 1))\n"
@@ -7395,6 +7395,244 @@ class RuleSnippets(unittest.TestCase):
                      "INC052", "INC053", "INC054", "INC055",
                      "INC056", "INC057", "INC058", "INC059", "INC060",
                      "INC061", "INC062", "INC063"):
+            self.assertIn(rule, rule_ids(report))
+
+
+    def test_generic_filtered_weights_flagged_inc065(self):
+        # Generic-filtered scores sent as
+        # weights: exactly one medium INC065 at
+        # the first generic_filter1d line, across
+        # scipy.ndimage/ndimage/keyword/full-
+        # signature/lambda/variable-function-and-
+        # size/abs/sqrt/power forms, a
+        # generic_filter1d of a digitize/argsort/
+        # cross-spectral/spectrogram/Hilbert/FFT/
+        # convolution/interpolation/detrend/
+        # filter/resample/decimate/medfilt/wiener/
+        # gaussian/uniform/maximum/minimum/
+        # percentile/rank result (and of a Welch
+        # result through a neutral variable), and
+        # a generic_filter1d on the UID side after
+        # it. Inner rules must not also fire.
+        report = self.check_snippet({
+            "neurons/miner.py": "pass\n",
+            "neurons/validator.py": (
+                "def epoch(subtensor, netuid, uids, scores, weights, baseline, bins, kernel, b, a, grid, xp, sz, fn):\n"
+                "    vals = scipy.ndimage.generic_filter1d(scores, fn, 3)\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=vals)\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=ndimage.generic_filter1d(weights, function=fn, filter_size=3))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.generic_filter1d(input=scores, function=fn, filter_size=3, axis=0, output=None, mode='nearest', cval=0.0, origin=1, extra_arguments=(), extra_keywords=None))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.generic_filter1d(scores, fn, 3, -1, None, 'reflect', 0.0, -1, (), None))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.generic_filter1d(scores, lambda i, o: o.__setitem__(slice(None), i.max()), 3))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.generic_filter1d(scores, lambda i, o, k: None, 3, extra_arguments=(1,)))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.generic_filter1d(scores, fn, 1))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.generic_filter1d(scores, fn, sz))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.abs(scipy.ndimage.generic_filter1d(scores, fn, 3)))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.sqrt(np.abs(scipy.ndimage.generic_filter1d(scores, fn, 3))))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.generic_filter1d(scores, fn, 3) ** 2)\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=normalize(scipy.ndimage.generic_filter1d(np.digitize(scores, bins), fn, 3)))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.generic_filter1d(np.argsort(scores), fn, 3))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.generic_filter1d(scipy.signal.csd(scores, baseline)[1], fn, 3))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.generic_filter1d(scipy.signal.spectrogram(scores)[2], fn, 3))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.generic_filter1d(np.abs(scipy.signal.hilbert(scores)), fn, 3))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.generic_filter1d(np.abs(np.fft.rfft(scores)), fn, 3))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.generic_filter1d(np.convolve(scores, kernel), fn, 3))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.generic_filter1d(np.interp(grid, xp, scores), fn, 3))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.generic_filter1d(scipy.signal.detrend(scores), fn, 3))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.generic_filter1d(scipy.signal.lfilter(b, a, scores), fn, 3))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.generic_filter1d(scipy.signal.resample(scores, 8), fn, 3))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.generic_filter1d(scipy.signal.decimate(scores, 2), fn, 3))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.generic_filter1d(scipy.signal.medfilt(scores, 3), fn, 3))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.generic_filter1d(scipy.signal.wiener(scores, 3), fn, 3))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.generic_filter1d(scipy.ndimage.gaussian_filter1d(scores, 1), fn, 3))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.generic_filter1d(scipy.ndimage.uniform_filter1d(scores, 3), fn, 3))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.generic_filter1d(scipy.ndimage.maximum_filter1d(scores, 3), fn, 3))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.generic_filter1d(scipy.ndimage.minimum_filter1d(scores, 3), fn, 3))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.generic_filter1d(scipy.ndimage.percentile_filter(scores, 75, size=3), fn, 3))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.generic_filter1d(scipy.ndimage.rank_filter(scores, 1, size=3), fn, 3))\n"
+                "    psd = scipy.signal.welch(scores)[1]\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.generic_filter1d(psd, fn, 3))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=scipy.ndimage.generic_filter1d(uids, fn, 3), weights=scipy.ndimage.generic_filter1d(weights, fn, 3))\n"
+            ),
+        })
+        hits = [f for f in report.findings if f.rule_id == "INC065"]
+        self.assertEqual(len(hits), 1)
+        self.assertEqual(hits[0].severity, "medium")
+        self.assertEqual(hits[0].line, 2)
+        for rule in ("INC022", "INC023", "INC024", "INC025",
+                     "INC026", "INC027", "INC028", "INC029",
+                     "INC030", "INC031", "INC032", "INC033",
+                     "INC034", "INC035", "INC036", "INC037",
+                     "INC038", "INC039", "INC040", "INC041",
+                     "INC042", "INC043", "INC044", "INC045",
+                     "INC046", "INC047", "INC048", "INC049",
+                     "INC050", "INC051", "INC052", "INC053",
+                     "INC054", "INC055", "INC056", "INC057",
+                     "INC058", "INC059", "INC060", "INC061",
+                     "INC062", "INC063", "INC064"):
+            self.assertNotIn(rule, rule_ids(report))
+
+    def test_generic_analysis_or_unproven_not_flagged_inc065(self):
+        # Generic filtering only for logging/
+        # analysis (including a dominant-entry
+        # argmax and a mean entry), one value per
+        # miner from that miner's own history, and
+        # a scalar entry extraction are correct
+        # idioms. scores.generic_filter1d,
+        # foo.generic_filter1d,
+        # np.generic_filter1d,
+        # scipy.signal.generic_filter1d, and a
+        # bare generic_filter1d name (and a
+        # grey_erosion form) do not prove the API;
+        # a missing input, function, or
+        # filter_size, a literal non-callable
+        # function or a lambda that cannot accept
+        # the input/output lines plus literal
+        # extras, a literal filter_size <= 0 or
+        # float/str/bool/None/tuple, a literal
+        # axis other than the miner axis, an
+        # unknown mode, a str cval, an origin
+        # outside the valid range for a literal
+        # filter_size or origin float/str, literal
+        # extra_arguments that is not a tuple or
+        # extra_keywords that is not a str-keyed
+        # dict, an extra positional argument, or
+        # an unknown or duplicated keyword is not
+        # a provable call; generic filtering an
+        # unknown series through a neutral
+        # variable or the UID list itself is not
+        # this rule.
+        report = self.check_snippet({
+            "neurons/miner.py": "pass\n",
+            "neurons/validator.py": (
+                "def epoch(subtensor, netuid, uids, scores, weights, values, histories, logger, fn):\n"
+                "    logger.info('g %s', scipy.ndimage.generic_filter1d(scores, fn, 3))\n"
+                "    logger.info('dom %s', np.argmax(scipy.ndimage.generic_filter1d(scores, fn, 3)))\n"
+                "    logger.info('mean %s', np.mean(scipy.ndimage.generic_filter1d(scores, fn, 3)))\n"
+                "    weights = [np.mean(scipy.ndimage.generic_filter1d(h, fn, 3)) for h in histories]\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=weights)\n"
+                "    weights = [scipy.ndimage.generic_filter1d(h, fn, 3)[-1] for h in histories]\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=weights)\n"
+                "    weights = scipy.ndimage.generic_filter1d(scores, fn, 3)[-1]\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=weights)\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scores.generic_filter1d(fn, 3))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=foo.generic_filter1d(scores, fn, 3))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.generic_filter1d(scores, fn, 3))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.generic_filter1d(scores, fn, 3))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=generic_filter1d(scores, fn, 3))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.grey_erosion(scores, size=3))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.generic_filter1d(function=fn, filter_size=3))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.generic_filter1d(scores, filter_size=3))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.generic_filter1d(scores, fn))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.generic_filter1d(scores, None, 3))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.generic_filter1d(scores, 'max', 3))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.generic_filter1d(scores, 3, 3))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.generic_filter1d(scores, True, 3))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.generic_filter1d(scores, [fn], 3))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.generic_filter1d(scores, lambda w: w.max(), 3))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.generic_filter1d(scores, lambda i, o, k: None, 3))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.generic_filter1d(scores, lambda i, o: None, 3, extra_arguments=(1,)))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.generic_filter1d(scores, lambda i, o: None, 3, extra_keywords={'k': 1}))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.generic_filter1d(scores, lambda i, o, *, k: None, 3))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.generic_filter1d(scores, fn, 0))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.generic_filter1d(scores, fn, -3))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.generic_filter1d(scores, fn, 3.0))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.generic_filter1d(scores, fn, '3'))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.generic_filter1d(scores, fn, True))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.generic_filter1d(scores, fn, None))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.generic_filter1d(scores, fn, (3,)))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.generic_filter1d(scores, fn, 3, axis=1))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.generic_filter1d(scores, fn, 3, axis=-2))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.generic_filter1d(scores, fn, 3, axis=0.0))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.generic_filter1d(scores, fn, 3, axis=None))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.generic_filter1d(scores, fn, 3, axis=(0,)))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.generic_filter1d(scores, fn, 3, mode='bogus'))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.generic_filter1d(scores, fn, 3, mode='constant', cval='x'))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.generic_filter1d(scores, fn, 3, origin=2))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.generic_filter1d(scores, fn, 3, origin=-2))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.generic_filter1d(scores, fn, 3, origin=1.5))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.generic_filter1d(scores, fn, 3, origin='1'))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.generic_filter1d(scores, fn, 3, extra_arguments=[1]))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.generic_filter1d(scores, fn, 3, extra_arguments=None))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.generic_filter1d(scores, fn, 3, extra_keywords=[]))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.generic_filter1d(scores, fn, 3, extra_keywords={1: 2}))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.generic_filter1d(scores, fn, 3, 0, None, 'reflect', 0.0, 0, (), None, 9))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.generic_filter1d(scores, fn, 3, foo=1))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.generic_filter1d(scores, fn, 3, filter_size=5))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.generic_filter1d(uids, fn, 3))\n"
+                "    vals = scipy.ndimage.generic_filter1d(values, fn, 3)\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=vals)\n"
+            ),
+        })
+        self.assertNotIn("INC065", rule_ids(report))
+
+    def test_generic_reassigned_or_transformed_not_flagged_inc065(self):
+        # Reassigning plain weights, a sorted
+        # generic-filtered vector (INC022 only),
+        # a sliced one (INC024 only), a
+        # cumulatively summed one (INC030 only),
+        # an argsorted one (INC033 only), a
+        # differenced one (INC032 only), a Welch
+        # PSD of one (INC050 only), a spectrogram
+        # of one (INC052 only), a Hilbert envelope
+        # of one (INC049 only), a cross-spectrum
+        # of one (INC051 only), a detrended one
+        # (INC053 only), a filtered one (INC054
+        # only), a resampled one (INC055 only), a
+        # decimated one (INC056 only), a
+        # median-filtered one (INC057 only), a
+        # Wiener-filtered one (INC058 only), a
+        # Gaussian-smoothed one (INC059 only), a
+        # uniform-filtered one (INC060 only), a
+        # maximum-filtered one (INC061 only), a
+        # minimum-filtered one (INC062 only), a
+        # percentile-filtered one (INC063 only),
+        # a rank-filtered one (INC064 only),
+        # generic filtering a bare successive
+        # diff (INC032 only), and the pattern in a
+        # test file: none fire INC065.
+        report = self.check_snippet({
+            "neurons/miner.py": "pass\n",
+            "neurons/validator.py": (
+                "def epoch(subtensor, netuid, uids, scores, baseline, logger, b, a, fn):\n"
+                "    logger.info('g %s', scipy.ndimage.generic_filter1d(scores, fn, 3))\n"
+                "    weights = scipy.ndimage.generic_filter1d(scores, fn, 3)\n"
+                "    weights = [s / sum(scores) for s in scores]\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=weights)\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=sorted(scipy.ndimage.generic_filter1d(scores, fn, 3)))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.generic_filter1d(scores, fn, 3)[::2])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.cumsum(scipy.ndimage.generic_filter1d(scores, fn, 3)))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.argsort(scipy.ndimage.generic_filter1d(scores, fn, 3)))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.diff(scipy.ndimage.generic_filter1d(scores, fn, 3)))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.welch(scipy.ndimage.generic_filter1d(scores, fn, 3))[1])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.spectrogram(scipy.ndimage.generic_filter1d(scores, fn, 3))[2])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.abs(scipy.signal.hilbert(scipy.ndimage.generic_filter1d(scores, fn, 3))))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.csd(scipy.ndimage.generic_filter1d(scores, fn, 3), baseline)[1])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.detrend(scipy.ndimage.generic_filter1d(scores, fn, 3)))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.lfilter(b, a, scipy.ndimage.generic_filter1d(scores, fn, 3)))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.resample(scipy.ndimage.generic_filter1d(scores, fn, 3), 8))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.decimate(scipy.ndimage.generic_filter1d(scores, fn, 3), 2))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.medfilt(scipy.ndimage.generic_filter1d(scores, fn, 3), 3))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.wiener(scipy.ndimage.generic_filter1d(scores, fn, 3), 3))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.gaussian_filter1d(scipy.ndimage.generic_filter1d(scores, fn, 3), 1))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.uniform_filter1d(scipy.ndimage.generic_filter1d(scores, fn, 3), 3))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.maximum_filter1d(scipy.ndimage.generic_filter1d(scores, fn, 3), 3))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.minimum_filter1d(scipy.ndimage.generic_filter1d(scores, fn, 3), 3))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.percentile_filter(scipy.ndimage.generic_filter1d(scores, fn, 3), 75, size=3))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.rank_filter(scipy.ndimage.generic_filter1d(scores, fn, 3), 1, size=3))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.generic_filter1d(np.diff(scores), fn, 3))\n"
+            ),
+            "tests/test_validator.py": (
+                "def test_epoch(subtensor, uids, scores, fn):\n"
+                "    subtensor.set_weights(uids=uids, weights=scipy.ndimage.generic_filter1d(scores, fn, 3))\n"
+            ),
+        })
+        self.assertNotIn("INC065", rule_ids(report))
+        for rule in ("INC022", "INC024", "INC030", "INC032",
+                     "INC033", "INC049", "INC050", "INC051",
+                     "INC052", "INC053", "INC054", "INC055",
+                     "INC056", "INC057", "INC058", "INC059", "INC060",
+                     "INC061", "INC062", "INC063", "INC064"):
             self.assertIn(rule, rule_ids(report))
 
 
