@@ -1078,7 +1078,7 @@ def _sorted_value_line(node, pair_names, target_name=None):
         argsort_weightish = _argsort_weightish(inner, pair_names) \
             or _argpartition_weightish(inner, pair_names) \
             or _partition_weightish(inner, pair_names) \
-                or _nonzero_weightish(inner, pair_names) or _bin_weightish(inner, pair_names) or _count_weightish(inner, pair_names) or _conv_weightish(inner, pair_names) or _interp_weightish(inner, pair_names) or _fft_weightish(inner, pair_names) or _dct_weightish(inner, pair_names) or _dst_weightish(inner, pair_names) or _hfft_weightish(inner, pair_names) or _dctn_weightish(inner, pair_names) or _fft2_weightish(inner, pair_names) or _fftn_weightish(inner, pair_names) or _hilbert_weightish(inner, pair_names) or _psd_weightish(inner, pair_names) or _csd_weightish(inner, pair_names) or _spec_weightish(inner, pair_names) or _detrend_weightish(inner, pair_names) or _filter_weightish(inner, pair_names) or _resample_weightish(inner, pair_names) or _decimate_weightish(inner, pair_names)
+                or _nonzero_weightish(inner, pair_names) or _bin_weightish(inner, pair_names) or _count_weightish(inner, pair_names) or _conv_weightish(inner, pair_names) or _interp_weightish(inner, pair_names) or _fft_weightish(inner, pair_names) or _dct_weightish(inner, pair_names) or _dst_weightish(inner, pair_names) or _hfft_weightish(inner, pair_names) or _dctn_weightish(inner, pair_names) or _fft2_weightish(inner, pair_names) or _fftn_weightish(inner, pair_names) or _hilbert_weightish(inner, pair_names) or _psd_weightish(inner, pair_names) or _csd_weightish(inner, pair_names) or _spec_weightish(inner, pair_names) or _detrend_weightish(inner, pair_names) or _filter_weightish(inner, pair_names) or _resample_weightish(inner, pair_names) or _decimate_weightish(inner, pair_names) or _medfilt_weightish(inner, pair_names)
         if _is_weightish_expr(source) or _is_weightish_expr(inner) \
                 or merged_weightish or repeated_weightish \
                 or rolled_weightish or cumsum_weightish \
@@ -1334,7 +1334,7 @@ def _permuted_value_line(node, pair_names, target_name=None):
                 or _argsort_weightish(source, pair_names) \
                 or _argpartition_weightish(source, pair_names) \
                 or _partition_weightish(source, pair_names) \
-                or _nonzero_weightish(source, pair_names) or _bin_weightish(source, pair_names) or _count_weightish(source, pair_names) or _conv_weightish(source, pair_names) or _interp_weightish(source, pair_names) or _fft_weightish(source, pair_names) or _dct_weightish(source, pair_names) or _dst_weightish(source, pair_names) or _hfft_weightish(source, pair_names) or _dctn_weightish(source, pair_names) or _fft2_weightish(source, pair_names) or _fftn_weightish(source, pair_names) or _hilbert_weightish(source, pair_names) or _psd_weightish(source, pair_names) or _csd_weightish(source, pair_names) or _spec_weightish(source, pair_names) or _detrend_weightish(source, pair_names) or _filter_weightish(source, pair_names) or _resample_weightish(source, pair_names) or _decimate_weightish(source, pair_names) or (
+                or _nonzero_weightish(source, pair_names) or _bin_weightish(source, pair_names) or _count_weightish(source, pair_names) or _conv_weightish(source, pair_names) or _interp_weightish(source, pair_names) or _fft_weightish(source, pair_names) or _dct_weightish(source, pair_names) or _dst_weightish(source, pair_names) or _hfft_weightish(source, pair_names) or _dctn_weightish(source, pair_names) or _fft2_weightish(source, pair_names) or _fftn_weightish(source, pair_names) or _hilbert_weightish(source, pair_names) or _psd_weightish(source, pair_names) or _csd_weightish(source, pair_names) or _spec_weightish(source, pair_names) or _detrend_weightish(source, pair_names) or _filter_weightish(source, pair_names) or _resample_weightish(source, pair_names) or _decimate_weightish(source, pair_names) or _medfilt_weightish(source, pair_names) or (
                 target_name and _is_weight_name(target_name)):
             return node.lineno, kind
         return None
@@ -1735,7 +1735,7 @@ def _resized_value_line(node, pair_names, target_name=None,
                 or _argsort_weightish(source, pair_names) \
                 or _argpartition_weightish(source, pair_names) \
                 or _partition_weightish(source, pair_names) \
-                or _nonzero_weightish(source, pair_names) or _bin_weightish(source, pair_names) or _count_weightish(source, pair_names) or _conv_weightish(source, pair_names) or _interp_weightish(source, pair_names) or _fft_weightish(source, pair_names) or _dct_weightish(source, pair_names) or _dst_weightish(source, pair_names) or _hfft_weightish(source, pair_names) or _dctn_weightish(source, pair_names) or _fft2_weightish(source, pair_names) or _fftn_weightish(source, pair_names) or _hilbert_weightish(source, pair_names) or _psd_weightish(source, pair_names) or _csd_weightish(source, pair_names) or _spec_weightish(source, pair_names) or _detrend_weightish(source, pair_names) or _filter_weightish(source, pair_names) or _resample_weightish(source, pair_names) or _decimate_weightish(source, pair_names) or (
+                or _nonzero_weightish(source, pair_names) or _bin_weightish(source, pair_names) or _count_weightish(source, pair_names) or _conv_weightish(source, pair_names) or _interp_weightish(source, pair_names) or _fft_weightish(source, pair_names) or _dct_weightish(source, pair_names) or _dst_weightish(source, pair_names) or _hfft_weightish(source, pair_names) or _dctn_weightish(source, pair_names) or _fft2_weightish(source, pair_names) or _fftn_weightish(source, pair_names) or _hilbert_weightish(source, pair_names) or _psd_weightish(source, pair_names) or _csd_weightish(source, pair_names) or _spec_weightish(source, pair_names) or _detrend_weightish(source, pair_names) or _filter_weightish(source, pair_names) or _resample_weightish(source, pair_names) or _decimate_weightish(source, pair_names) or _medfilt_weightish(source, pair_names) or (
                 target_name and _is_weight_name(target_name))
         if named:
             return node.lineno, signature
@@ -2107,7 +2107,7 @@ def _comp_filter(node, pair_names, target_name, uid_side):
         or _argsort_weightish(iter_node, pair_names) \
         or _argpartition_weightish(iter_node, pair_names) \
         or _partition_weightish(iter_node, pair_names) \
-                or _nonzero_weightish(iter_node, pair_names) or _bin_weightish(iter_node, pair_names) or _count_weightish(iter_node, pair_names) or _conv_weightish(iter_node, pair_names) or _interp_weightish(iter_node, pair_names) or _fft_weightish(iter_node, pair_names) or _dct_weightish(iter_node, pair_names) or _dst_weightish(iter_node, pair_names) or _hfft_weightish(iter_node, pair_names) or _dctn_weightish(iter_node, pair_names) or _fft2_weightish(iter_node, pair_names) or _fftn_weightish(iter_node, pair_names) or _hilbert_weightish(iter_node, pair_names) or _psd_weightish(iter_node, pair_names) or _csd_weightish(iter_node, pair_names) or _spec_weightish(iter_node, pair_names) or _detrend_weightish(iter_node, pair_names) or _filter_weightish(iter_node, pair_names) or _resample_weightish(iter_node, pair_names) or _decimate_weightish(iter_node, pair_names) or (
+                or _nonzero_weightish(iter_node, pair_names) or _bin_weightish(iter_node, pair_names) or _count_weightish(iter_node, pair_names) or _conv_weightish(iter_node, pair_names) or _interp_weightish(iter_node, pair_names) or _fft_weightish(iter_node, pair_names) or _dct_weightish(iter_node, pair_names) or _dst_weightish(iter_node, pair_names) or _hfft_weightish(iter_node, pair_names) or _dctn_weightish(iter_node, pair_names) or _fft2_weightish(iter_node, pair_names) or _fftn_weightish(iter_node, pair_names) or _hilbert_weightish(iter_node, pair_names) or _psd_weightish(iter_node, pair_names) or _csd_weightish(iter_node, pair_names) or _spec_weightish(iter_node, pair_names) or _detrend_weightish(iter_node, pair_names) or _filter_weightish(iter_node, pair_names) or _resample_weightish(iter_node, pair_names) or _decimate_weightish(iter_node, pair_names) or _medfilt_weightish(iter_node, pair_names) or (
         isinstance(iter_node, ast.Call)
         and _call_name(iter_node) == "enumerate"
         and bool(iter_node.args)
@@ -2270,7 +2270,7 @@ def _filtered_value_line(node, pair_names, target_name=None,
                     or _partition_weightish(
                         source, pair_names) \
                 or _nonzero_weightish(
-                        source, pair_names) or _bin_weightish(source, pair_names) or _count_weightish(source, pair_names) or _conv_weightish(source, pair_names) or _interp_weightish(source, pair_names) or _fft_weightish(source, pair_names) or _dct_weightish(source, pair_names) or _dst_weightish(source, pair_names) or _hfft_weightish(source, pair_names) or _dctn_weightish(source, pair_names) or _fft2_weightish(source, pair_names) or _fftn_weightish(source, pair_names) or _hilbert_weightish(source, pair_names) or _psd_weightish(source, pair_names) or _csd_weightish(source, pair_names) or _spec_weightish(source, pair_names) or _detrend_weightish(source, pair_names) or _filter_weightish(source, pair_names) or _resample_weightish(source, pair_names) or _decimate_weightish(source, pair_names) or (
+                        source, pair_names) or _bin_weightish(source, pair_names) or _count_weightish(source, pair_names) or _conv_weightish(source, pair_names) or _interp_weightish(source, pair_names) or _fft_weightish(source, pair_names) or _dct_weightish(source, pair_names) or _dst_weightish(source, pair_names) or _hfft_weightish(source, pair_names) or _dctn_weightish(source, pair_names) or _fft2_weightish(source, pair_names) or _fftn_weightish(source, pair_names) or _hilbert_weightish(source, pair_names) or _psd_weightish(source, pair_names) or _csd_weightish(source, pair_names) or _spec_weightish(source, pair_names) or _detrend_weightish(source, pair_names) or _filter_weightish(source, pair_names) or _resample_weightish(source, pair_names) or _decimate_weightish(source, pair_names) or _medfilt_weightish(source, pair_names) or (
                     target_name and _is_weight_name(target_name)):
                 return node.lineno, signature, False
             return None
@@ -2304,7 +2304,7 @@ def _filtered_value_line(node, pair_names, target_name=None,
                         or _partition_weightish(
                             source, pair_names) \
                 or _nonzero_weightish(
-                            source, pair_names) or _bin_weightish(source, pair_names) or _count_weightish(source, pair_names) or _conv_weightish(source, pair_names) or _interp_weightish(source, pair_names) or _fft_weightish(source, pair_names) or _dct_weightish(source, pair_names) or _dst_weightish(source, pair_names) or _hfft_weightish(source, pair_names) or _dctn_weightish(source, pair_names) or _fft2_weightish(source, pair_names) or _fftn_weightish(source, pair_names) or _hilbert_weightish(source, pair_names) or _psd_weightish(source, pair_names) or _csd_weightish(source, pair_names) or _spec_weightish(source, pair_names) or _detrend_weightish(source, pair_names) or _filter_weightish(source, pair_names) or _resample_weightish(source, pair_names) or _decimate_weightish(source, pair_names) or (
+                            source, pair_names) or _bin_weightish(source, pair_names) or _count_weightish(source, pair_names) or _conv_weightish(source, pair_names) or _interp_weightish(source, pair_names) or _fft_weightish(source, pair_names) or _dct_weightish(source, pair_names) or _dst_weightish(source, pair_names) or _hfft_weightish(source, pair_names) or _dctn_weightish(source, pair_names) or _fft2_weightish(source, pair_names) or _fftn_weightish(source, pair_names) or _hilbert_weightish(source, pair_names) or _psd_weightish(source, pair_names) or _csd_weightish(source, pair_names) or _spec_weightish(source, pair_names) or _detrend_weightish(source, pair_names) or _filter_weightish(source, pair_names) or _resample_weightish(source, pair_names) or _decimate_weightish(source, pair_names) or _medfilt_weightish(source, pair_names) or (
                         target_name
                         and _is_weight_name(target_name)):
                     return node.lineno, signature, False
@@ -2693,7 +2693,7 @@ def _dedup_value_line(node, pair_names, target_name=None,
         argsort_weightish = _argsort_weightish(source, pair_names) \
             or _argpartition_weightish(source, pair_names) \
             or _partition_weightish(source, pair_names) \
-                or _nonzero_weightish(source, pair_names) or _bin_weightish(source, pair_names) or _count_weightish(source, pair_names) or _conv_weightish(source, pair_names) or _interp_weightish(source, pair_names) or _fft_weightish(source, pair_names) or _dct_weightish(source, pair_names) or _dst_weightish(source, pair_names) or _hfft_weightish(source, pair_names) or _dctn_weightish(source, pair_names) or _fft2_weightish(source, pair_names) or _fftn_weightish(source, pair_names) or _hilbert_weightish(source, pair_names) or _psd_weightish(source, pair_names) or _csd_weightish(source, pair_names) or _spec_weightish(source, pair_names) or _detrend_weightish(source, pair_names) or _filter_weightish(source, pair_names) or _resample_weightish(source, pair_names) or _decimate_weightish(source, pair_names)
+                or _nonzero_weightish(source, pair_names) or _bin_weightish(source, pair_names) or _count_weightish(source, pair_names) or _conv_weightish(source, pair_names) or _interp_weightish(source, pair_names) or _fft_weightish(source, pair_names) or _dct_weightish(source, pair_names) or _dst_weightish(source, pair_names) or _hfft_weightish(source, pair_names) or _dctn_weightish(source, pair_names) or _fft2_weightish(source, pair_names) or _fftn_weightish(source, pair_names) or _hilbert_weightish(source, pair_names) or _psd_weightish(source, pair_names) or _csd_weightish(source, pair_names) or _spec_weightish(source, pair_names) or _detrend_weightish(source, pair_names) or _filter_weightish(source, pair_names) or _resample_weightish(source, pair_names) or _decimate_weightish(source, pair_names) or _medfilt_weightish(source, pair_names)
         if _is_weightish_expr(source) or repeated_weightish \
                 or rolled_weightish or cumsum_weightish \
                 or argsort_weightish or (
@@ -3053,7 +3053,7 @@ def _merged_value_line(node, pair_names, target_name=None,
                     or _partition_weightish(segment,
                                             pair_names) \
                 or _nonzero_weightish(segment,
-                                            pair_names) or _bin_weightish(segment, pair_names) or _count_weightish(segment, pair_names) or _conv_weightish(segment, pair_names) or _interp_weightish(segment, pair_names) or _fft_weightish(segment, pair_names) or _dct_weightish(segment, pair_names) or _dst_weightish(segment, pair_names) or _hfft_weightish(segment, pair_names) or _dctn_weightish(segment, pair_names) or _fft2_weightish(segment, pair_names) or _fftn_weightish(segment, pair_names) or _hilbert_weightish(segment, pair_names) or _psd_weightish(segment, pair_names) or _csd_weightish(segment, pair_names) or _spec_weightish(segment, pair_names) or _detrend_weightish(segment, pair_names) or _filter_weightish(segment, pair_names) or _resample_weightish(segment, pair_names) or _decimate_weightish(segment, pair_names))
+                                            pair_names) or _bin_weightish(segment, pair_names) or _count_weightish(segment, pair_names) or _conv_weightish(segment, pair_names) or _interp_weightish(segment, pair_names) or _fft_weightish(segment, pair_names) or _dct_weightish(segment, pair_names) or _dst_weightish(segment, pair_names) or _hfft_weightish(segment, pair_names) or _dctn_weightish(segment, pair_names) or _fft2_weightish(segment, pair_names) or _fftn_weightish(segment, pair_names) or _hilbert_weightish(segment, pair_names) or _psd_weightish(segment, pair_names) or _csd_weightish(segment, pair_names) or _spec_weightish(segment, pair_names) or _detrend_weightish(segment, pair_names) or _filter_weightish(segment, pair_names) or _resample_weightish(segment, pair_names) or _decimate_weightish(segment, pair_names) or _medfilt_weightish(segment, pair_names))
         if named >= 2:
             return node.lineno, ("merge", len(segments))
         return None
@@ -3476,7 +3476,7 @@ def _repeated_value_line(node, pair_names, target_name=None,
                 or _argsort_weightish(source, pair_names) \
                 or _argpartition_weightish(source, pair_names) \
                 or _partition_weightish(source, pair_names) \
-                or _nonzero_weightish(source, pair_names) or _bin_weightish(source, pair_names) or _count_weightish(source, pair_names) or _conv_weightish(source, pair_names) or _interp_weightish(source, pair_names) or _fft_weightish(source, pair_names) or _dct_weightish(source, pair_names) or _dst_weightish(source, pair_names) or _hfft_weightish(source, pair_names) or _dctn_weightish(source, pair_names) or _fft2_weightish(source, pair_names) or _fftn_weightish(source, pair_names) or _hilbert_weightish(source, pair_names) or _psd_weightish(source, pair_names) or _csd_weightish(source, pair_names) or _spec_weightish(source, pair_names) or _detrend_weightish(source, pair_names) or _filter_weightish(source, pair_names) or _resample_weightish(source, pair_names) or _decimate_weightish(source, pair_names) or (
+                or _nonzero_weightish(source, pair_names) or _bin_weightish(source, pair_names) or _count_weightish(source, pair_names) or _conv_weightish(source, pair_names) or _interp_weightish(source, pair_names) or _fft_weightish(source, pair_names) or _dct_weightish(source, pair_names) or _dst_weightish(source, pair_names) or _hfft_weightish(source, pair_names) or _dctn_weightish(source, pair_names) or _fft2_weightish(source, pair_names) or _fftn_weightish(source, pair_names) or _hilbert_weightish(source, pair_names) or _psd_weightish(source, pair_names) or _csd_weightish(source, pair_names) or _spec_weightish(source, pair_names) or _detrend_weightish(source, pair_names) or _filter_weightish(source, pair_names) or _resample_weightish(source, pair_names) or _decimate_weightish(source, pair_names) or _medfilt_weightish(source, pair_names) or (
                 target_name and _is_weight_name(target_name)
                 and not _is_uidish_expr(source))
         if named:
@@ -3836,7 +3836,7 @@ def _rolled_value_line(node, pair_names, target_name=None,
                 or _argsort_weightish(source, pair_names) \
                 or _argpartition_weightish(source, pair_names) \
                 or _partition_weightish(source, pair_names) \
-                or _nonzero_weightish(source, pair_names) or _bin_weightish(source, pair_names) or _count_weightish(source, pair_names) or _conv_weightish(source, pair_names) or _interp_weightish(source, pair_names) or _fft_weightish(source, pair_names) or _dct_weightish(source, pair_names) or _dst_weightish(source, pair_names) or _hfft_weightish(source, pair_names) or _dctn_weightish(source, pair_names) or _fft2_weightish(source, pair_names) or _fftn_weightish(source, pair_names) or _hilbert_weightish(source, pair_names) or _psd_weightish(source, pair_names) or _csd_weightish(source, pair_names) or _spec_weightish(source, pair_names) or _detrend_weightish(source, pair_names) or _filter_weightish(source, pair_names) or _resample_weightish(source, pair_names) or _decimate_weightish(source, pair_names) or (
+                or _nonzero_weightish(source, pair_names) or _bin_weightish(source, pair_names) or _count_weightish(source, pair_names) or _conv_weightish(source, pair_names) or _interp_weightish(source, pair_names) or _fft_weightish(source, pair_names) or _dct_weightish(source, pair_names) or _dst_weightish(source, pair_names) or _hfft_weightish(source, pair_names) or _dctn_weightish(source, pair_names) or _fft2_weightish(source, pair_names) or _fftn_weightish(source, pair_names) or _hilbert_weightish(source, pair_names) or _psd_weightish(source, pair_names) or _csd_weightish(source, pair_names) or _spec_weightish(source, pair_names) or _detrend_weightish(source, pair_names) or _filter_weightish(source, pair_names) or _resample_weightish(source, pair_names) or _decimate_weightish(source, pair_names) or _medfilt_weightish(source, pair_names) or (
                 target_name and _is_weight_name(target_name)
                 and not _is_uidish_expr(source))
         if named:
@@ -4318,7 +4318,7 @@ def _cumulative_value_line(node, pair_names, op, target_name=None,
                 or _argsort_weightish(source, pair_names) \
                 or _argpartition_weightish(source, pair_names) \
                 or _partition_weightish(source, pair_names) \
-                or _nonzero_weightish(source, pair_names) or _bin_weightish(source, pair_names) or _count_weightish(source, pair_names) or _conv_weightish(source, pair_names) or _interp_weightish(source, pair_names) or _fft_weightish(source, pair_names) or _dct_weightish(source, pair_names) or _dst_weightish(source, pair_names) or _hfft_weightish(source, pair_names) or _dctn_weightish(source, pair_names) or _fft2_weightish(source, pair_names) or _fftn_weightish(source, pair_names) or _hilbert_weightish(source, pair_names) or _psd_weightish(source, pair_names) or _csd_weightish(source, pair_names) or _spec_weightish(source, pair_names) or _detrend_weightish(source, pair_names) or _filter_weightish(source, pair_names) or _resample_weightish(source, pair_names) or _decimate_weightish(source, pair_names) \
+                or _nonzero_weightish(source, pair_names) or _bin_weightish(source, pair_names) or _count_weightish(source, pair_names) or _conv_weightish(source, pair_names) or _interp_weightish(source, pair_names) or _fft_weightish(source, pair_names) or _dct_weightish(source, pair_names) or _dst_weightish(source, pair_names) or _hfft_weightish(source, pair_names) or _dctn_weightish(source, pair_names) or _fft2_weightish(source, pair_names) or _fftn_weightish(source, pair_names) or _hilbert_weightish(source, pair_names) or _psd_weightish(source, pair_names) or _csd_weightish(source, pair_names) or _spec_weightish(source, pair_names) or _detrend_weightish(source, pair_names) or _filter_weightish(source, pair_names) or _resample_weightish(source, pair_names) or _decimate_weightish(source, pair_names) or _medfilt_weightish(source, pair_names) \
                 or same_op is not None or (
                 target_name and _is_weight_name(target_name)
                 and not _is_uidish_expr(source))
@@ -4731,7 +4731,7 @@ def _argsort_value_line(node, pair_names, target_name=None):
             or _hfft_source(node, pair_names) is not None \
             or _dctn_source(node, pair_names) is not None \
             or _fft2_source(node, pair_names) is not None \
-            or _fftn_source(node, pair_names) is not None or _hilbert_source(node, pair_names) is not None or _psd_source(node, pair_names) is not None or _csd_source(node, pair_names) is not None or _spec_source(node, pair_names) is not None or _detrend_source(node, pair_names) is not None or _filter_source(node, pair_names) is not None or _resample_source(node, pair_names) is not None or _decimate_source(node, pair_names) is not None:
+            or _fftn_source(node, pair_names) is not None or _hilbert_source(node, pair_names) is not None or _psd_source(node, pair_names) is not None or _csd_source(node, pair_names) is not None or _spec_source(node, pair_names) is not None or _detrend_source(node, pair_names) is not None or _filter_source(node, pair_names) is not None or _resample_source(node, pair_names) is not None or _decimate_source(node, pair_names) is not None or _medfilt_source(node, pair_names) is not None:
         # FFT/DCT/DST/HFFT/DCTN/FFT2/FFTN magnitude of this vector is
         # INC042/INC043/INC044/INC045/INC046/INC047/INC048 (the outer transform),
         # not here.
@@ -4788,7 +4788,7 @@ def _argsort_value_line(node, pair_names, target_name=None):
             return None
         if _argsort_source_weightish(source) \
                 or _partition_weightish(source, pair_names) \
-                or _nonzero_weightish(source, pair_names) or _bin_weightish(source, pair_names) or _count_weightish(source, pair_names) or _conv_weightish(source, pair_names) or _interp_weightish(source, pair_names) or _fft_weightish(source, pair_names) or _dct_weightish(source, pair_names) or _dst_weightish(source, pair_names) or _hfft_weightish(source, pair_names) or _dctn_weightish(source, pair_names) or _fft2_weightish(source, pair_names) or _fftn_weightish(source, pair_names) or _hilbert_weightish(source, pair_names) or _psd_weightish(source, pair_names) or _csd_weightish(source, pair_names) or _spec_weightish(source, pair_names) or _detrend_weightish(source, pair_names) or _filter_weightish(source, pair_names) or _resample_weightish(source, pair_names) or _decimate_weightish(source, pair_names) or (
+                or _nonzero_weightish(source, pair_names) or _bin_weightish(source, pair_names) or _count_weightish(source, pair_names) or _conv_weightish(source, pair_names) or _interp_weightish(source, pair_names) or _fft_weightish(source, pair_names) or _dct_weightish(source, pair_names) or _dst_weightish(source, pair_names) or _hfft_weightish(source, pair_names) or _dctn_weightish(source, pair_names) or _fft2_weightish(source, pair_names) or _fftn_weightish(source, pair_names) or _hilbert_weightish(source, pair_names) or _psd_weightish(source, pair_names) or _csd_weightish(source, pair_names) or _spec_weightish(source, pair_names) or _detrend_weightish(source, pair_names) or _filter_weightish(source, pair_names) or _resample_weightish(source, pair_names) or _decimate_weightish(source, pair_names) or _medfilt_weightish(source, pair_names) or (
                 target_name and _is_weight_name(target_name)
                 and not _is_uidish_expr(source)):
             return node.lineno
@@ -5004,7 +5004,7 @@ def _inc033_argsort_weight_lines(tree):
                 if _fftn_source(weights, pair_names) is not None or _hilbert_source(weights, pair_names) \
                         is not None:
                     continue  # outer FFTN/RFFTN magnitude is INC048
-                if _psd_source(weights, pair_names) is not None or _csd_source(weights, pair_names) is not None or _spec_source(weights, pair_names) is not None or _detrend_source(weights, pair_names) is not None or _filter_source(weights, pair_names) is not None or _resample_source(weights, pair_names) is not None or _decimate_source(weights, pair_names) is not None:
+                if _psd_source(weights, pair_names) is not None or _csd_source(weights, pair_names) is not None or _spec_source(weights, pair_names) is not None or _detrend_source(weights, pair_names) is not None or _filter_source(weights, pair_names) is not None or _resample_source(weights, pair_names) is not None or _decimate_source(weights, pair_names) is not None or _medfilt_source(weights, pair_names) is not None:
                     continue  # outer PSD is INC050
                 hits = []
                 direct = _argsort_value_line(
@@ -5054,7 +5054,7 @@ def _inc033_argsort_weight_lines(tree):
                 or _dct_source(value, pair_names) is not None \
                 or _dst_source(value, pair_names) is not None \
                 or _hfft_source(value, pair_names) is not None \
-                or _dctn_source(value, pair_names) is not None or _fft2_source(value, pair_names) is not None or _fftn_source(value, pair_names) is not None or _hilbert_source(value, pair_names) is not None or _psd_source(value, pair_names) is not None or _csd_source(value, pair_names) is not None or _spec_source(value, pair_names) is not None or _detrend_source(value, pair_names) is not None or _filter_source(value, pair_names) is not None or _resample_source(value, pair_names) is not None or _decimate_source(value, pair_names) is not None
+                or _dctn_source(value, pair_names) is not None or _fft2_source(value, pair_names) is not None or _fftn_source(value, pair_names) is not None or _hilbert_source(value, pair_names) is not None or _psd_source(value, pair_names) is not None or _csd_source(value, pair_names) is not None or _spec_source(value, pair_names) is not None or _detrend_source(value, pair_names) is not None or _filter_source(value, pair_names) is not None or _resample_source(value, pair_names) is not None or _decimate_source(value, pair_names) is not None or _medfilt_source(value, pair_names) is not None
             if (isinstance(value, ast.Call) \
                     and _call_name(value) in (
                         "argpartition", "partition")
@@ -5071,7 +5071,7 @@ def _inc033_argsort_weight_lines(tree):
                     or _dct_source(value, pair_names) is not None \
                     or _dst_source(value, pair_names) is not None \
                     or _hfft_source(value, pair_names) is not None \
-                    or _dctn_source(value, pair_names) is not None or _fft2_source(value, pair_names) is not None or _fftn_source(value, pair_names) is not None or _hilbert_source(value, pair_names) is not None or _psd_source(value, pair_names) is not None or _csd_source(value, pair_names) is not None or _spec_source(value, pair_names) is not None or _detrend_source(value, pair_names) is not None or _filter_source(value, pair_names) is not None or _resample_source(value, pair_names) is not None or _decimate_source(value, pair_names) is not None) \
+                    or _dctn_source(value, pair_names) is not None or _fft2_source(value, pair_names) is not None or _fftn_source(value, pair_names) is not None or _hilbert_source(value, pair_names) is not None or _psd_source(value, pair_names) is not None or _csd_source(value, pair_names) is not None or _spec_source(value, pair_names) is not None or _detrend_source(value, pair_names) is not None or _filter_source(value, pair_names) is not None or _resample_source(value, pair_names) is not None or _decimate_source(value, pair_names) is not None or _medfilt_source(value, pair_names) is not None) \
                     and not any(_is_weight_name(name)
                                 for name in names):
                 # Argpartitioning/partitioning an argsort
@@ -5264,7 +5264,7 @@ def _argpartition_value_line(node, pair_names, target_name=None):
             or _hfft_source(node, pair_names) is not None \
             or _dctn_source(node, pair_names) is not None \
             or _fft2_source(node, pair_names) is not None \
-            or _fftn_source(node, pair_names) is not None or _hilbert_source(node, pair_names) is not None or _psd_source(node, pair_names) is not None or _csd_source(node, pair_names) is not None or _spec_source(node, pair_names) is not None or _detrend_source(node, pair_names) is not None or _filter_source(node, pair_names) is not None or _resample_source(node, pair_names) is not None or _decimate_source(node, pair_names) is not None:
+            or _fftn_source(node, pair_names) is not None or _hilbert_source(node, pair_names) is not None or _psd_source(node, pair_names) is not None or _csd_source(node, pair_names) is not None or _spec_source(node, pair_names) is not None or _detrend_source(node, pair_names) is not None or _filter_source(node, pair_names) is not None or _resample_source(node, pair_names) is not None or _decimate_source(node, pair_names) is not None or _medfilt_source(node, pair_names) is not None:
         # FFT/DCT/DST/HFFT/DCTN/FFT2/FFTN magnitude of this vector is
         # INC042/INC043/INC044/INC045/INC046/INC047/INC048 (the outer transform),
         # not here.
@@ -5322,7 +5322,7 @@ def _argpartition_value_line(node, pair_names, target_name=None):
             return None
         if _argsort_source_weightish(source) \
                 or _partition_weightish(source, pair_names) \
-                or _nonzero_weightish(source, pair_names) or _bin_weightish(source, pair_names) or _count_weightish(source, pair_names) or _conv_weightish(source, pair_names) or _interp_weightish(source, pair_names) or _fft_weightish(source, pair_names) or _dct_weightish(source, pair_names) or _dst_weightish(source, pair_names) or _hfft_weightish(source, pair_names) or _dctn_weightish(source, pair_names) or _fft2_weightish(source, pair_names) or _fftn_weightish(source, pair_names) or _hilbert_weightish(source, pair_names) or _psd_weightish(source, pair_names) or _csd_weightish(source, pair_names) or _spec_weightish(source, pair_names) or _detrend_weightish(source, pair_names) or _filter_weightish(source, pair_names) or _resample_weightish(source, pair_names) or _decimate_weightish(source, pair_names) or (
+                or _nonzero_weightish(source, pair_names) or _bin_weightish(source, pair_names) or _count_weightish(source, pair_names) or _conv_weightish(source, pair_names) or _interp_weightish(source, pair_names) or _fft_weightish(source, pair_names) or _dct_weightish(source, pair_names) or _dst_weightish(source, pair_names) or _hfft_weightish(source, pair_names) or _dctn_weightish(source, pair_names) or _fft2_weightish(source, pair_names) or _fftn_weightish(source, pair_names) or _hilbert_weightish(source, pair_names) or _psd_weightish(source, pair_names) or _csd_weightish(source, pair_names) or _spec_weightish(source, pair_names) or _detrend_weightish(source, pair_names) or _filter_weightish(source, pair_names) or _resample_weightish(source, pair_names) or _decimate_weightish(source, pair_names) or _medfilt_weightish(source, pair_names) or (
                 target_name and _is_weight_name(target_name)
                 and not _is_uidish_expr(source)):
             return node.lineno
@@ -5479,7 +5479,7 @@ def _inc035_argpartition_weight_lines(tree):
                 if _fftn_source(weights, pair_names) is not None or _hilbert_source(weights, pair_names) \
                         is not None:
                     continue  # outer FFTN/RFFTN magnitude is INC048
-                if _psd_source(weights, pair_names) is not None or _csd_source(weights, pair_names) is not None or _spec_source(weights, pair_names) is not None or _detrend_source(weights, pair_names) is not None or _filter_source(weights, pair_names) is not None or _resample_source(weights, pair_names) is not None or _decimate_source(weights, pair_names) is not None:
+                if _psd_source(weights, pair_names) is not None or _csd_source(weights, pair_names) is not None or _spec_source(weights, pair_names) is not None or _detrend_source(weights, pair_names) is not None or _filter_source(weights, pair_names) is not None or _resample_source(weights, pair_names) is not None or _decimate_source(weights, pair_names) is not None or _medfilt_source(weights, pair_names) is not None:
                     continue  # outer PSD is INC050
                 hits = []
                 direct = _argpartition_value_line(
@@ -5520,7 +5520,7 @@ def _inc035_argpartition_weight_lines(tree):
                 or _dct_source(value, pair_names) is not None \
                 or _dst_source(value, pair_names) is not None \
                 or _hfft_source(value, pair_names) is not None \
-                or _dctn_source(value, pair_names) is not None or _fft2_source(value, pair_names) is not None or _fftn_source(value, pair_names) is not None or _hilbert_source(value, pair_names) is not None or _psd_source(value, pair_names) is not None or _csd_source(value, pair_names) is not None or _spec_source(value, pair_names) is not None or _detrend_source(value, pair_names) is not None or _filter_source(value, pair_names) is not None or _resample_source(value, pair_names) is not None or _decimate_source(value, pair_names) is not None
+                or _dctn_source(value, pair_names) is not None or _fft2_source(value, pair_names) is not None or _fftn_source(value, pair_names) is not None or _hilbert_source(value, pair_names) is not None or _psd_source(value, pair_names) is not None or _csd_source(value, pair_names) is not None or _spec_source(value, pair_names) is not None or _detrend_source(value, pair_names) is not None or _filter_source(value, pair_names) is not None or _resample_source(value, pair_names) is not None or _decimate_source(value, pair_names) is not None or _medfilt_source(value, pair_names) is not None
             if (isinstance(value, ast.Call) \
                     and _call_name(value) in (
                         "argsort", "partition")
@@ -5537,7 +5537,7 @@ def _inc035_argpartition_weight_lines(tree):
                     or _dct_source(value, pair_names) is not None \
                     or _dst_source(value, pair_names) is not None \
                     or _hfft_source(value, pair_names) is not None \
-                    or _dctn_source(value, pair_names) is not None or _fft2_source(value, pair_names) is not None or _fftn_source(value, pair_names) is not None or _hilbert_source(value, pair_names) is not None or _psd_source(value, pair_names) is not None or _csd_source(value, pair_names) is not None or _spec_source(value, pair_names) is not None or _detrend_source(value, pair_names) is not None or _filter_source(value, pair_names) is not None or _resample_source(value, pair_names) is not None or _decimate_source(value, pair_names) is not None) \
+                    or _dctn_source(value, pair_names) is not None or _fft2_source(value, pair_names) is not None or _fftn_source(value, pair_names) is not None or _hilbert_source(value, pair_names) is not None or _psd_source(value, pair_names) is not None or _csd_source(value, pair_names) is not None or _spec_source(value, pair_names) is not None or _detrend_source(value, pair_names) is not None or _filter_source(value, pair_names) is not None or _resample_source(value, pair_names) is not None or _decimate_source(value, pair_names) is not None or _medfilt_source(value, pair_names) is not None) \
                     and not any(_is_weight_name(name)
                                 for name in names):
                 # Argsorting/partitioning an argpartition
@@ -5723,7 +5723,7 @@ def _partition_value_line(node, pair_names, target_name=None):
             or _hfft_source(node, pair_names) is not None \
             or _dctn_source(node, pair_names) is not None \
             or _fft2_source(node, pair_names) is not None \
-            or _fftn_source(node, pair_names) is not None or _hilbert_source(node, pair_names) is not None or _psd_source(node, pair_names) is not None or _csd_source(node, pair_names) is not None or _spec_source(node, pair_names) is not None or _detrend_source(node, pair_names) is not None or _filter_source(node, pair_names) is not None or _resample_source(node, pair_names) is not None or _decimate_source(node, pair_names) is not None:
+            or _fftn_source(node, pair_names) is not None or _hilbert_source(node, pair_names) is not None or _psd_source(node, pair_names) is not None or _csd_source(node, pair_names) is not None or _spec_source(node, pair_names) is not None or _detrend_source(node, pair_names) is not None or _filter_source(node, pair_names) is not None or _resample_source(node, pair_names) is not None or _decimate_source(node, pair_names) is not None or _medfilt_source(node, pair_names) is not None:
         # FFT/DCT/DST/HFFT/DCTN/FFT2/FFTN magnitude of this vector is
         # INC042/INC043/INC044/INC045/INC046/INC047/INC048 (the outer transform),
         # not here.
@@ -5783,7 +5783,7 @@ def _partition_value_line(node, pair_names, target_name=None):
                 or _argsort_weightish(source, pair_names) \
                 or _argpartition_weightish(source, pair_names) \
                 or _partition_weightish(source, pair_names) \
-                or _nonzero_weightish(source, pair_names) or _bin_weightish(source, pair_names) or _count_weightish(source, pair_names) or _conv_weightish(source, pair_names) or _interp_weightish(source, pair_names) or _fft_weightish(source, pair_names) or _dct_weightish(source, pair_names) or _dst_weightish(source, pair_names) or _hfft_weightish(source, pair_names) or _dctn_weightish(source, pair_names) or _fft2_weightish(source, pair_names) or _fftn_weightish(source, pair_names) or _hilbert_weightish(source, pair_names) or _psd_weightish(source, pair_names) or _csd_weightish(source, pair_names) or _spec_weightish(source, pair_names) or _detrend_weightish(source, pair_names) or _filter_weightish(source, pair_names) or _resample_weightish(source, pair_names) or _decimate_weightish(source, pair_names) or (
+                or _nonzero_weightish(source, pair_names) or _bin_weightish(source, pair_names) or _count_weightish(source, pair_names) or _conv_weightish(source, pair_names) or _interp_weightish(source, pair_names) or _fft_weightish(source, pair_names) or _dct_weightish(source, pair_names) or _dst_weightish(source, pair_names) or _hfft_weightish(source, pair_names) or _dctn_weightish(source, pair_names) or _fft2_weightish(source, pair_names) or _fftn_weightish(source, pair_names) or _hilbert_weightish(source, pair_names) or _psd_weightish(source, pair_names) or _csd_weightish(source, pair_names) or _spec_weightish(source, pair_names) or _detrend_weightish(source, pair_names) or _filter_weightish(source, pair_names) or _resample_weightish(source, pair_names) or _decimate_weightish(source, pair_names) or _medfilt_weightish(source, pair_names) or (
                 target_name and _is_weight_name(target_name)
                 and not _is_uidish_expr(source)):
             return node.lineno
@@ -5938,7 +5938,7 @@ def _inc036_partition_weight_lines(tree):
                 if _fftn_source(weights, pair_names) is not None or _hilbert_source(weights, pair_names) \
                         is not None:
                     continue  # outer FFTN/RFFTN magnitude is INC048
-                if _psd_source(weights, pair_names) is not None or _csd_source(weights, pair_names) is not None or _spec_source(weights, pair_names) is not None or _detrend_source(weights, pair_names) is not None or _filter_source(weights, pair_names) is not None or _resample_source(weights, pair_names) is not None or _decimate_source(weights, pair_names) is not None:
+                if _psd_source(weights, pair_names) is not None or _csd_source(weights, pair_names) is not None or _spec_source(weights, pair_names) is not None or _detrend_source(weights, pair_names) is not None or _filter_source(weights, pair_names) is not None or _resample_source(weights, pair_names) is not None or _decimate_source(weights, pair_names) is not None or _medfilt_source(weights, pair_names) is not None:
                     continue  # outer PSD is INC050
                 hits = []
                 direct = _partition_value_line(
@@ -5977,7 +5977,7 @@ def _inc036_partition_weight_lines(tree):
                 or _dct_source(value, pair_names) is not None \
                 or _dst_source(value, pair_names) is not None \
                 or _hfft_source(value, pair_names) is not None \
-                or _dctn_source(value, pair_names) is not None or _fft2_source(value, pair_names) is not None or _fftn_source(value, pair_names) is not None or _hilbert_source(value, pair_names) is not None or _psd_source(value, pair_names) is not None or _csd_source(value, pair_names) is not None or _spec_source(value, pair_names) is not None or _detrend_source(value, pair_names) is not None or _filter_source(value, pair_names) is not None or _resample_source(value, pair_names) is not None or _decimate_source(value, pair_names) is not None
+                or _dctn_source(value, pair_names) is not None or _fft2_source(value, pair_names) is not None or _fftn_source(value, pair_names) is not None or _hilbert_source(value, pair_names) is not None or _psd_source(value, pair_names) is not None or _csd_source(value, pair_names) is not None or _spec_source(value, pair_names) is not None or _detrend_source(value, pair_names) is not None or _filter_source(value, pair_names) is not None or _resample_source(value, pair_names) is not None or _decimate_source(value, pair_names) is not None or _medfilt_source(value, pair_names) is not None
             is_partition = _partition_source(
                 value, pair_names) is not None
             if (isinstance(value, ast.Call) \
@@ -5996,7 +5996,7 @@ def _inc036_partition_weight_lines(tree):
                     or _dct_source(value, pair_names) is not None \
                     or _dst_source(value, pair_names) is not None \
                     or _hfft_source(value, pair_names) is not None \
-                    or _dctn_source(value, pair_names) is not None or _fft2_source(value, pair_names) is not None or _fftn_source(value, pair_names) is not None or _hilbert_source(value, pair_names) is not None or _psd_source(value, pair_names) is not None or _csd_source(value, pair_names) is not None or _spec_source(value, pair_names) is not None or _detrend_source(value, pair_names) is not None or _filter_source(value, pair_names) is not None or _resample_source(value, pair_names) is not None or _decimate_source(value, pair_names) is not None) \
+                    or _dctn_source(value, pair_names) is not None or _fft2_source(value, pair_names) is not None or _fftn_source(value, pair_names) is not None or _hilbert_source(value, pair_names) is not None or _psd_source(value, pair_names) is not None or _csd_source(value, pair_names) is not None or _spec_source(value, pair_names) is not None or _detrend_source(value, pair_names) is not None or _filter_source(value, pair_names) is not None or _resample_source(value, pair_names) is not None or _decimate_source(value, pair_names) is not None or _medfilt_source(value, pair_names) is not None) \
                     and not any(_is_weight_name(name)
                                 for name in names):
                 # Argsorting/argpartitioning a partition
@@ -6273,7 +6273,7 @@ def _nonzero_value_line(node, pair_names, target_name=None):
             or _hfft_source(node, pair_names) is not None \
             or _dctn_source(node, pair_names) is not None \
             or _fft2_source(node, pair_names) is not None \
-            or _fftn_source(node, pair_names) is not None or _hilbert_source(node, pair_names) is not None or _psd_source(node, pair_names) is not None or _csd_source(node, pair_names) is not None or _spec_source(node, pair_names) is not None or _detrend_source(node, pair_names) is not None or _filter_source(node, pair_names) is not None or _resample_source(node, pair_names) is not None or _decimate_source(node, pair_names) is not None:
+            or _fftn_source(node, pair_names) is not None or _hilbert_source(node, pair_names) is not None or _psd_source(node, pair_names) is not None or _csd_source(node, pair_names) is not None or _spec_source(node, pair_names) is not None or _detrend_source(node, pair_names) is not None or _filter_source(node, pair_names) is not None or _resample_source(node, pair_names) is not None or _decimate_source(node, pair_names) is not None or _medfilt_source(node, pair_names) is not None:
         # FFT/DCT/DST/HFFT/DCTN/FFT2/FFTN magnitude of this vector is
         # INC042/INC043/INC044/INC045/INC046/INC047/INC048 (the outer transform),
         # not here.
@@ -6337,7 +6337,7 @@ def _nonzero_value_line(node, pair_names, target_name=None):
                 or _argsort_weightish(source, pair_names) \
                 or _argpartition_weightish(source, pair_names) \
                 or _partition_weightish(source, pair_names) \
-                or _nonzero_weightish(source, pair_names) or _bin_weightish(source, pair_names) or _count_weightish(source, pair_names) or _conv_weightish(source, pair_names) or _interp_weightish(source, pair_names) or _fft_weightish(source, pair_names) or _dct_weightish(source, pair_names) or _dst_weightish(source, pair_names) or _hfft_weightish(source, pair_names) or _dctn_weightish(source, pair_names) or _fft2_weightish(source, pair_names) or _fftn_weightish(source, pair_names) or _hilbert_weightish(source, pair_names) or _psd_weightish(source, pair_names) or _csd_weightish(source, pair_names) or _spec_weightish(source, pair_names) or _detrend_weightish(source, pair_names) or _filter_weightish(source, pair_names) or _resample_weightish(source, pair_names) or _decimate_weightish(source, pair_names) or (
+                or _nonzero_weightish(source, pair_names) or _bin_weightish(source, pair_names) or _count_weightish(source, pair_names) or _conv_weightish(source, pair_names) or _interp_weightish(source, pair_names) or _fft_weightish(source, pair_names) or _dct_weightish(source, pair_names) or _dst_weightish(source, pair_names) or _hfft_weightish(source, pair_names) or _dctn_weightish(source, pair_names) or _fft2_weightish(source, pair_names) or _fftn_weightish(source, pair_names) or _hilbert_weightish(source, pair_names) or _psd_weightish(source, pair_names) or _csd_weightish(source, pair_names) or _spec_weightish(source, pair_names) or _detrend_weightish(source, pair_names) or _filter_weightish(source, pair_names) or _resample_weightish(source, pair_names) or _decimate_weightish(source, pair_names) or _medfilt_weightish(source, pair_names) or (
                 target_name and _is_weight_name(target_name)
                 and not _nonzero_source_uidish(source)):
             return node.lineno
@@ -6488,7 +6488,7 @@ def _inc037_nonzero_weight_lines(tree):
                 if _fftn_source(weights, pair_names) is not None or _hilbert_source(weights, pair_names) \
                         is not None:
                     continue  # outer FFTN/RFFTN magnitude is INC048
-                if _psd_source(weights, pair_names) is not None or _csd_source(weights, pair_names) is not None or _spec_source(weights, pair_names) is not None or _detrend_source(weights, pair_names) is not None or _filter_source(weights, pair_names) is not None or _resample_source(weights, pair_names) is not None or _decimate_source(weights, pair_names) is not None:
+                if _psd_source(weights, pair_names) is not None or _csd_source(weights, pair_names) is not None or _spec_source(weights, pair_names) is not None or _detrend_source(weights, pair_names) is not None or _filter_source(weights, pair_names) is not None or _resample_source(weights, pair_names) is not None or _decimate_source(weights, pair_names) is not None or _medfilt_source(weights, pair_names) is not None:
                     continue  # outer PSD is INC050
                 hits = []
                 direct = _nonzero_value_line(
@@ -6527,7 +6527,7 @@ def _inc037_nonzero_weight_lines(tree):
                 or _dct_source(value, pair_names) is not None \
                 or _dst_source(value, pair_names) is not None \
                 or _hfft_source(value, pair_names) is not None \
-                or _dctn_source(value, pair_names) is not None or _fft2_source(value, pair_names) is not None or _fftn_source(value, pair_names) is not None or _hilbert_source(value, pair_names) is not None or _psd_source(value, pair_names) is not None or _csd_source(value, pair_names) is not None or _spec_source(value, pair_names) is not None or _detrend_source(value, pair_names) is not None or _filter_source(value, pair_names) is not None or _resample_source(value, pair_names) is not None or _decimate_source(value, pair_names) is not None
+                or _dctn_source(value, pair_names) is not None or _fft2_source(value, pair_names) is not None or _fftn_source(value, pair_names) is not None or _hilbert_source(value, pair_names) is not None or _psd_source(value, pair_names) is not None or _csd_source(value, pair_names) is not None or _spec_source(value, pair_names) is not None or _detrend_source(value, pair_names) is not None or _filter_source(value, pair_names) is not None or _resample_source(value, pair_names) is not None or _decimate_source(value, pair_names) is not None or _medfilt_source(value, pair_names) is not None
             is_nonzero = _nonzero_source(
                 value, pair_names) is not None
             if (isinstance(value, ast.Call)
@@ -6543,7 +6543,7 @@ def _inc037_nonzero_weight_lines(tree):
                     or _dct_source(value, pair_names) is not None \
                     or _dst_source(value, pair_names) is not None \
                     or _hfft_source(value, pair_names) is not None \
-                    or _dctn_source(value, pair_names) is not None or _fft2_source(value, pair_names) is not None or _fftn_source(value, pair_names) is not None or _hilbert_source(value, pair_names) is not None or _psd_source(value, pair_names) is not None or _csd_source(value, pair_names) is not None or _spec_source(value, pair_names) is not None or _detrend_source(value, pair_names) is not None or _filter_source(value, pair_names) is not None or _resample_source(value, pair_names) is not None or _decimate_source(value, pair_names) is not None) \
+                    or _dctn_source(value, pair_names) is not None or _fft2_source(value, pair_names) is not None or _fftn_source(value, pair_names) is not None or _hilbert_source(value, pair_names) is not None or _psd_source(value, pair_names) is not None or _csd_source(value, pair_names) is not None or _spec_source(value, pair_names) is not None or _detrend_source(value, pair_names) is not None or _filter_source(value, pair_names) is not None or _resample_source(value, pair_names) is not None or _decimate_source(value, pair_names) is not None or _medfilt_source(value, pair_names) is not None) \
                     and not any(_is_weight_name(name)
                                 for name in names):
                 # Argsorting/argpartitioning/partitioning
@@ -6750,7 +6750,7 @@ def _bin_value_line(node, pair_names, target_name=None):
             or _hfft_source(node, pair_names) is not None \
             or _dctn_source(node, pair_names) is not None \
             or _fft2_source(node, pair_names) is not None \
-            or _fftn_source(node, pair_names) is not None or _hilbert_source(node, pair_names) is not None or _psd_source(node, pair_names) is not None or _csd_source(node, pair_names) is not None or _spec_source(node, pair_names) is not None or _detrend_source(node, pair_names) is not None or _filter_source(node, pair_names) is not None or _resample_source(node, pair_names) is not None or _decimate_source(node, pair_names) is not None:
+            or _fftn_source(node, pair_names) is not None or _hilbert_source(node, pair_names) is not None or _psd_source(node, pair_names) is not None or _csd_source(node, pair_names) is not None or _spec_source(node, pair_names) is not None or _detrend_source(node, pair_names) is not None or _filter_source(node, pair_names) is not None or _resample_source(node, pair_names) is not None or _decimate_source(node, pair_names) is not None or _medfilt_source(node, pair_names) is not None:
         # FFT/DCT/DST/HFFT/DCTN/FFT2/FFTN magnitude of this vector is
         # INC042/INC043/INC044/INC045/INC046/INC047/INC048 (the outer transform),
         # not here.
@@ -6835,7 +6835,7 @@ def _bin_value_line(node, pair_names, target_name=None):
                 or _argpartition_weightish(source, pair_names) \
                 or _partition_weightish(source, pair_names) \
                 or _nonzero_weightish(source, pair_names) \
-                or _bin_weightish(source, pair_names) or _count_weightish(source, pair_names) or _conv_weightish(source, pair_names) or _interp_weightish(source, pair_names) or _fft_weightish(source, pair_names) or _dct_weightish(source, pair_names) or _dst_weightish(source, pair_names) or _hfft_weightish(source, pair_names) or _dctn_weightish(source, pair_names) or _fft2_weightish(source, pair_names) or _fftn_weightish(source, pair_names) or _hilbert_weightish(source, pair_names) or _psd_weightish(source, pair_names) or _csd_weightish(source, pair_names) or _spec_weightish(source, pair_names) or _detrend_weightish(source, pair_names) or _filter_weightish(source, pair_names) or _resample_weightish(source, pair_names) or _decimate_weightish(source, pair_names) or (
+                or _bin_weightish(source, pair_names) or _count_weightish(source, pair_names) or _conv_weightish(source, pair_names) or _interp_weightish(source, pair_names) or _fft_weightish(source, pair_names) or _dct_weightish(source, pair_names) or _dst_weightish(source, pair_names) or _hfft_weightish(source, pair_names) or _dctn_weightish(source, pair_names) or _fft2_weightish(source, pair_names) or _fftn_weightish(source, pair_names) or _hilbert_weightish(source, pair_names) or _psd_weightish(source, pair_names) or _csd_weightish(source, pair_names) or _spec_weightish(source, pair_names) or _detrend_weightish(source, pair_names) or _filter_weightish(source, pair_names) or _resample_weightish(source, pair_names) or _decimate_weightish(source, pair_names) or _medfilt_weightish(source, pair_names) or (
                 target_name and _is_weight_name(target_name)
                 and not _nonzero_source_uidish(source)):
             return node.lineno
@@ -6985,7 +6985,7 @@ def _inc038_bin_weight_lines(tree):
                 if _fftn_source(weights, pair_names) is not None or _hilbert_source(weights, pair_names) \
                         is not None:
                     continue  # outer FFTN/RFFTN magnitude is INC048
-                if _psd_source(weights, pair_names) is not None or _csd_source(weights, pair_names) is not None or _spec_source(weights, pair_names) is not None or _detrend_source(weights, pair_names) is not None or _filter_source(weights, pair_names) is not None or _resample_source(weights, pair_names) is not None or _decimate_source(weights, pair_names) is not None:
+                if _psd_source(weights, pair_names) is not None or _csd_source(weights, pair_names) is not None or _spec_source(weights, pair_names) is not None or _detrend_source(weights, pair_names) is not None or _filter_source(weights, pair_names) is not None or _resample_source(weights, pair_names) is not None or _decimate_source(weights, pair_names) is not None or _medfilt_source(weights, pair_names) is not None:
                     continue  # outer PSD is INC050
                 hits = []
                 direct = _bin_value_line(
@@ -7024,7 +7024,7 @@ def _inc038_bin_weight_lines(tree):
                 or _dct_source(value, pair_names) is not None \
                 or _dst_source(value, pair_names) is not None \
                 or _hfft_source(value, pair_names) is not None \
-                or _dctn_source(value, pair_names) is not None or _fft2_source(value, pair_names) is not None or _fftn_source(value, pair_names) is not None or _hilbert_source(value, pair_names) is not None or _psd_source(value, pair_names) is not None or _csd_source(value, pair_names) is not None or _spec_source(value, pair_names) is not None or _detrend_source(value, pair_names) is not None or _filter_source(value, pair_names) is not None or _resample_source(value, pair_names) is not None or _decimate_source(value, pair_names) is not None
+                or _dctn_source(value, pair_names) is not None or _fft2_source(value, pair_names) is not None or _fftn_source(value, pair_names) is not None or _hilbert_source(value, pair_names) is not None or _psd_source(value, pair_names) is not None or _csd_source(value, pair_names) is not None or _spec_source(value, pair_names) is not None or _detrend_source(value, pair_names) is not None or _filter_source(value, pair_names) is not None or _resample_source(value, pair_names) is not None or _decimate_source(value, pair_names) is not None or _medfilt_source(value, pair_names) is not None
             is_bin = _bin_source(value, pair_names) is not None
             if (isinstance(value, ast.Call)
                     and _call_name(value) in (
@@ -7039,7 +7039,7 @@ def _inc038_bin_weight_lines(tree):
                     or _dct_source(value, pair_names) is not None \
                     or _dst_source(value, pair_names) is not None \
                     or _hfft_source(value, pair_names) is not None \
-                    or _dctn_source(value, pair_names) is not None or _fft2_source(value, pair_names) is not None or _fftn_source(value, pair_names) is not None or _hilbert_source(value, pair_names) is not None or _psd_source(value, pair_names) is not None or _csd_source(value, pair_names) is not None or _spec_source(value, pair_names) is not None or _detrend_source(value, pair_names) is not None or _filter_source(value, pair_names) is not None or _resample_source(value, pair_names) is not None or _decimate_source(value, pair_names) is not None) \
+                    or _dctn_source(value, pair_names) is not None or _fft2_source(value, pair_names) is not None or _fftn_source(value, pair_names) is not None or _hilbert_source(value, pair_names) is not None or _psd_source(value, pair_names) is not None or _csd_source(value, pair_names) is not None or _spec_source(value, pair_names) is not None or _detrend_source(value, pair_names) is not None or _filter_source(value, pair_names) is not None or _resample_source(value, pair_names) is not None or _decimate_source(value, pair_names) is not None or _medfilt_source(value, pair_names) is not None) \
                     and not any(_is_weight_name(name)
                                 for name in names):
                 # Argsorting/argpartitioning/partitioning/
@@ -7270,7 +7270,7 @@ def _count_value_line(node, pair_names, target_name=None):
             or _hfft_source(node, pair_names) is not None \
             or _dctn_source(node, pair_names) is not None \
             or _fft2_source(node, pair_names) is not None \
-            or _fftn_source(node, pair_names) is not None or _hilbert_source(node, pair_names) is not None or _psd_source(node, pair_names) is not None or _csd_source(node, pair_names) is not None or _spec_source(node, pair_names) is not None or _detrend_source(node, pair_names) is not None or _filter_source(node, pair_names) is not None or _resample_source(node, pair_names) is not None or _decimate_source(node, pair_names) is not None:
+            or _fftn_source(node, pair_names) is not None or _hilbert_source(node, pair_names) is not None or _psd_source(node, pair_names) is not None or _csd_source(node, pair_names) is not None or _spec_source(node, pair_names) is not None or _detrend_source(node, pair_names) is not None or _filter_source(node, pair_names) is not None or _resample_source(node, pair_names) is not None or _decimate_source(node, pair_names) is not None or _medfilt_source(node, pair_names) is not None:
         # FFT/DCT/DST/HFFT/DCTN/FFT2/FFTN magnitude of this vector is
         # INC042/INC043/INC044/INC045/INC046/INC047/INC048 (the outer transform),
         # not here.
@@ -7360,7 +7360,7 @@ def _count_value_line(node, pair_names, target_name=None):
                 or _partition_weightish(source, pair_names) \
                 or _nonzero_weightish(source, pair_names) \
                 or _bin_weightish(source, pair_names) \
-                or _count_weightish(source, pair_names) or _conv_weightish(source, pair_names) or _interp_weightish(source, pair_names) or _fft_weightish(source, pair_names) or _dct_weightish(source, pair_names) or _dst_weightish(source, pair_names) or _hfft_weightish(source, pair_names) or _dctn_weightish(source, pair_names) or _fft2_weightish(source, pair_names) or _fftn_weightish(source, pair_names) or _hilbert_weightish(source, pair_names) or _psd_weightish(source, pair_names) or _csd_weightish(source, pair_names) or _spec_weightish(source, pair_names) or _detrend_weightish(source, pair_names) or _filter_weightish(source, pair_names) or _resample_weightish(source, pair_names) or _decimate_weightish(source, pair_names) or (
+                or _count_weightish(source, pair_names) or _conv_weightish(source, pair_names) or _interp_weightish(source, pair_names) or _fft_weightish(source, pair_names) or _dct_weightish(source, pair_names) or _dst_weightish(source, pair_names) or _hfft_weightish(source, pair_names) or _dctn_weightish(source, pair_names) or _fft2_weightish(source, pair_names) or _fftn_weightish(source, pair_names) or _hilbert_weightish(source, pair_names) or _psd_weightish(source, pair_names) or _csd_weightish(source, pair_names) or _spec_weightish(source, pair_names) or _detrend_weightish(source, pair_names) or _filter_weightish(source, pair_names) or _resample_weightish(source, pair_names) or _decimate_weightish(source, pair_names) or _medfilt_weightish(source, pair_names) or (
                 target_name and _is_weight_name(target_name)
                 and not _nonzero_source_uidish(source)):
             return node.lineno
@@ -7511,7 +7511,7 @@ def _inc039_count_weight_lines(tree):
                 if _fftn_source(weights, pair_names) is not None or _hilbert_source(weights, pair_names) \
                         is not None:
                     continue  # outer FFTN/RFFTN magnitude is INC048
-                if _psd_source(weights, pair_names) is not None or _csd_source(weights, pair_names) is not None or _spec_source(weights, pair_names) is not None or _detrend_source(weights, pair_names) is not None or _filter_source(weights, pair_names) is not None or _resample_source(weights, pair_names) is not None or _decimate_source(weights, pair_names) is not None:
+                if _psd_source(weights, pair_names) is not None or _csd_source(weights, pair_names) is not None or _spec_source(weights, pair_names) is not None or _detrend_source(weights, pair_names) is not None or _filter_source(weights, pair_names) is not None or _resample_source(weights, pair_names) is not None or _decimate_source(weights, pair_names) is not None or _medfilt_source(weights, pair_names) is not None:
                     continue  # outer PSD is INC050
                 hits = []
                 direct = _count_value_line(
@@ -7561,7 +7561,7 @@ def _inc039_count_weight_lines(tree):
                 or _dct_source(value, pair_names) is not None \
                 or _dst_source(value, pair_names) is not None \
                 or _hfft_source(value, pair_names) is not None \
-                or _dctn_source(value, pair_names) is not None or _fft2_source(value, pair_names) is not None or _fftn_source(value, pair_names) is not None or _hilbert_source(value, pair_names) is not None or _psd_source(value, pair_names) is not None or _csd_source(value, pair_names) is not None or _spec_source(value, pair_names) is not None or _detrend_source(value, pair_names) is not None or _filter_source(value, pair_names) is not None or _resample_source(value, pair_names) is not None or _decimate_source(value, pair_names) is not None
+                or _dctn_source(value, pair_names) is not None or _fft2_source(value, pair_names) is not None or _fftn_source(value, pair_names) is not None or _hilbert_source(value, pair_names) is not None or _psd_source(value, pair_names) is not None or _csd_source(value, pair_names) is not None or _spec_source(value, pair_names) is not None or _detrend_source(value, pair_names) is not None or _filter_source(value, pair_names) is not None or _resample_source(value, pair_names) is not None or _decimate_source(value, pair_names) is not None or _medfilt_source(value, pair_names) is not None
             is_count = _count_source(value, pair_names) \
                 is not None
             if (isinstance(value, ast.Call)
@@ -7578,7 +7578,7 @@ def _inc039_count_weight_lines(tree):
                     or _dct_source(value, pair_names) is not None \
                     or _dst_source(value, pair_names) is not None \
                     or _hfft_source(value, pair_names) is not None \
-                    or _dctn_source(value, pair_names) is not None or _fft2_source(value, pair_names) is not None or _fftn_source(value, pair_names) is not None or _hilbert_source(value, pair_names) is not None or _psd_source(value, pair_names) is not None or _csd_source(value, pair_names) is not None or _spec_source(value, pair_names) is not None or _detrend_source(value, pair_names) is not None or _filter_source(value, pair_names) is not None or _resample_source(value, pair_names) is not None or _decimate_source(value, pair_names) is not None) \
+                    or _dctn_source(value, pair_names) is not None or _fft2_source(value, pair_names) is not None or _fftn_source(value, pair_names) is not None or _hilbert_source(value, pair_names) is not None or _psd_source(value, pair_names) is not None or _csd_source(value, pair_names) is not None or _spec_source(value, pair_names) is not None or _detrend_source(value, pair_names) is not None or _filter_source(value, pair_names) is not None or _resample_source(value, pair_names) is not None or _decimate_source(value, pair_names) is not None or _medfilt_source(value, pair_names) is not None) \
                     and not any(_is_weight_name(name)
                                 for name in names + unpack_names):
                 # Argsorting/argpartitioning/partitioning/
@@ -7820,7 +7820,7 @@ def _conv_value_line(node, pair_names, target_name=None):
             or _hfft_source(node, pair_names) is not None \
             or _dctn_source(node, pair_names) is not None \
             or _fft2_source(node, pair_names) is not None \
-            or _fftn_source(node, pair_names) is not None or _hilbert_source(node, pair_names) is not None or _psd_source(node, pair_names) is not None or _csd_source(node, pair_names) is not None or _spec_source(node, pair_names) is not None or _detrend_source(node, pair_names) is not None or _filter_source(node, pair_names) is not None or _resample_source(node, pair_names) is not None or _decimate_source(node, pair_names) is not None:
+            or _fftn_source(node, pair_names) is not None or _hilbert_source(node, pair_names) is not None or _psd_source(node, pair_names) is not None or _csd_source(node, pair_names) is not None or _spec_source(node, pair_names) is not None or _detrend_source(node, pair_names) is not None or _filter_source(node, pair_names) is not None or _resample_source(node, pair_names) is not None or _decimate_source(node, pair_names) is not None or _medfilt_source(node, pair_names) is not None:
         # FFT/DCT/DST/HFFT/DCTN/FFT2/FFTN magnitude of this vector is
         # INC042/INC043/INC044/INC045/INC046/INC047/INC048 (the outer transform),
         # not here.
@@ -7907,7 +7907,7 @@ def _conv_value_line(node, pair_names, target_name=None):
                 or _nonzero_weightish(source, pair_names) \
                 or _bin_weightish(source, pair_names) \
                 or _count_weightish(source, pair_names) \
-                or _conv_weightish(source, pair_names) or _interp_weightish(source, pair_names) or _fft_weightish(source, pair_names) or _dct_weightish(source, pair_names) or _dst_weightish(source, pair_names) or _hfft_weightish(source, pair_names) or _dctn_weightish(source, pair_names) or _fft2_weightish(source, pair_names) or _fftn_weightish(source, pair_names) or _hilbert_weightish(source, pair_names) or _psd_weightish(source, pair_names) or _csd_weightish(source, pair_names) or _spec_weightish(source, pair_names) or _detrend_weightish(source, pair_names) or _filter_weightish(source, pair_names) or _resample_weightish(source, pair_names) or _decimate_weightish(source, pair_names) or (
+                or _conv_weightish(source, pair_names) or _interp_weightish(source, pair_names) or _fft_weightish(source, pair_names) or _dct_weightish(source, pair_names) or _dst_weightish(source, pair_names) or _hfft_weightish(source, pair_names) or _dctn_weightish(source, pair_names) or _fft2_weightish(source, pair_names) or _fftn_weightish(source, pair_names) or _hilbert_weightish(source, pair_names) or _psd_weightish(source, pair_names) or _csd_weightish(source, pair_names) or _spec_weightish(source, pair_names) or _detrend_weightish(source, pair_names) or _filter_weightish(source, pair_names) or _resample_weightish(source, pair_names) or _decimate_weightish(source, pair_names) or _medfilt_weightish(source, pair_names) or (
                 target_name and _is_weight_name(target_name)
                 and not _nonzero_source_uidish(source)):
             return node.lineno
@@ -8058,7 +8058,7 @@ def _inc040_conv_weight_lines(tree):
                 if _fftn_source(weights, pair_names) is not None or _hilbert_source(weights, pair_names) \
                         is not None:
                     continue  # outer FFTN/RFFTN magnitude is INC048
-                if _psd_source(weights, pair_names) is not None or _csd_source(weights, pair_names) is not None or _spec_source(weights, pair_names) is not None or _detrend_source(weights, pair_names) is not None or _filter_source(weights, pair_names) is not None or _resample_source(weights, pair_names) is not None or _decimate_source(weights, pair_names) is not None:
+                if _psd_source(weights, pair_names) is not None or _csd_source(weights, pair_names) is not None or _spec_source(weights, pair_names) is not None or _detrend_source(weights, pair_names) is not None or _filter_source(weights, pair_names) is not None or _resample_source(weights, pair_names) is not None or _decimate_source(weights, pair_names) is not None or _medfilt_source(weights, pair_names) is not None:
                     continue  # outer PSD is INC050
                 hits = []
                 direct = _conv_value_line(
@@ -8097,7 +8097,7 @@ def _inc040_conv_weight_lines(tree):
                 or _dct_source(value, pair_names) is not None \
                 or _dst_source(value, pair_names) is not None \
                 or _hfft_source(value, pair_names) is not None \
-                or _dctn_source(value, pair_names) is not None or _fft2_source(value, pair_names) is not None or _fftn_source(value, pair_names) is not None or _hilbert_source(value, pair_names) is not None or _psd_source(value, pair_names) is not None or _csd_source(value, pair_names) is not None or _spec_source(value, pair_names) is not None or _detrend_source(value, pair_names) is not None or _filter_source(value, pair_names) is not None or _resample_source(value, pair_names) is not None or _decimate_source(value, pair_names) is not None
+                or _dctn_source(value, pair_names) is not None or _fft2_source(value, pair_names) is not None or _fftn_source(value, pair_names) is not None or _hilbert_source(value, pair_names) is not None or _psd_source(value, pair_names) is not None or _csd_source(value, pair_names) is not None or _spec_source(value, pair_names) is not None or _detrend_source(value, pair_names) is not None or _filter_source(value, pair_names) is not None or _resample_source(value, pair_names) is not None or _decimate_source(value, pair_names) is not None or _medfilt_source(value, pair_names) is not None
             is_conv = _conv_source(value, pair_names) \
                 is not None
             if (isinstance(value, ast.Call)
@@ -8115,7 +8115,7 @@ def _inc040_conv_weight_lines(tree):
                     or _dct_source(value, pair_names) is not None \
                     or _dst_source(value, pair_names) is not None \
                     or _hfft_source(value, pair_names) is not None \
-                    or _dctn_source(value, pair_names) is not None or _fft2_source(value, pair_names) is not None or _fftn_source(value, pair_names) is not None or _hilbert_source(value, pair_names) is not None or _psd_source(value, pair_names) is not None or _csd_source(value, pair_names) is not None or _spec_source(value, pair_names) is not None or _detrend_source(value, pair_names) is not None or _filter_source(value, pair_names) is not None or _resample_source(value, pair_names) is not None or _decimate_source(value, pair_names) is not None) \
+                    or _dctn_source(value, pair_names) is not None or _fft2_source(value, pair_names) is not None or _fftn_source(value, pair_names) is not None or _hilbert_source(value, pair_names) is not None or _psd_source(value, pair_names) is not None or _csd_source(value, pair_names) is not None or _spec_source(value, pair_names) is not None or _detrend_source(value, pair_names) is not None or _filter_source(value, pair_names) is not None or _resample_source(value, pair_names) is not None or _decimate_source(value, pair_names) is not None or _medfilt_source(value, pair_names) is not None) \
                     and not any(_is_weight_name(name)
                                 for name in names):
                 # An outer index/count op on a convolved
@@ -8359,7 +8359,7 @@ def _interp_value_line(node, pair_names, target_name=None):
         # vector is INC040 (the outer mixing op), not
         # here.
         return None
-    if _psd_source(node, pair_names) is not None or _csd_source(node, pair_names) is not None or _spec_source(node, pair_names) is not None or _detrend_source(node, pair_names) is not None or _filter_source(node, pair_names) is not None or _resample_source(node, pair_names) is not None or _decimate_source(node, pair_names) is not None:
+    if _psd_source(node, pair_names) is not None or _csd_source(node, pair_names) is not None or _spec_source(node, pair_names) is not None or _detrend_source(node, pair_names) is not None or _filter_source(node, pair_names) is not None or _resample_source(node, pair_names) is not None or _decimate_source(node, pair_names) is not None or _medfilt_source(node, pair_names) is not None:
         # PSD of an interpolated vector is INC050
         # (the outer spectral-density op), not here.
         return None
@@ -8446,7 +8446,7 @@ def _interp_value_line(node, pair_names, target_name=None):
                 or _bin_weightish(source, pair_names) \
                 or _count_weightish(source, pair_names) \
                 or _conv_weightish(source, pair_names) \
-                or _interp_weightish(source, pair_names) or _fft_weightish(source, pair_names) or _dct_weightish(source, pair_names) or _dst_weightish(source, pair_names) or _hfft_weightish(source, pair_names) or _dctn_weightish(source, pair_names) or _fft2_weightish(source, pair_names) or _fftn_weightish(source, pair_names) or _hilbert_weightish(source, pair_names) or _psd_weightish(source, pair_names) or _csd_weightish(source, pair_names) or _spec_weightish(source, pair_names) or _detrend_weightish(source, pair_names) or _filter_weightish(source, pair_names) or _resample_weightish(source, pair_names) or _decimate_weightish(source, pair_names) or (
+                or _interp_weightish(source, pair_names) or _fft_weightish(source, pair_names) or _dct_weightish(source, pair_names) or _dst_weightish(source, pair_names) or _hfft_weightish(source, pair_names) or _dctn_weightish(source, pair_names) or _fft2_weightish(source, pair_names) or _fftn_weightish(source, pair_names) or _hilbert_weightish(source, pair_names) or _psd_weightish(source, pair_names) or _csd_weightish(source, pair_names) or _spec_weightish(source, pair_names) or _detrend_weightish(source, pair_names) or _filter_weightish(source, pair_names) or _resample_weightish(source, pair_names) or _decimate_weightish(source, pair_names) or _medfilt_weightish(source, pair_names) or (
                 target_name and _is_weight_name(target_name)
                 and _interp_query_is_grid(query)
                 and not _nonzero_source_uidish(source)
@@ -8602,7 +8602,7 @@ def _inc041_interp_weight_lines(tree):
                 if _fftn_source(weights, pair_names) is not None or _hilbert_source(weights, pair_names) \
                         is not None:
                     continue  # outer FFTN/RFFTN magnitude is INC048
-                if _psd_source(weights, pair_names) is not None or _csd_source(weights, pair_names) is not None or _spec_source(weights, pair_names) is not None or _detrend_source(weights, pair_names) is not None or _filter_source(weights, pair_names) is not None or _resample_source(weights, pair_names) is not None or _decimate_source(weights, pair_names) is not None:
+                if _psd_source(weights, pair_names) is not None or _csd_source(weights, pair_names) is not None or _spec_source(weights, pair_names) is not None or _detrend_source(weights, pair_names) is not None or _filter_source(weights, pair_names) is not None or _resample_source(weights, pair_names) is not None or _decimate_source(weights, pair_names) is not None or _medfilt_source(weights, pair_names) is not None:
                     continue  # outer PSD is INC050
                 hits = []
                 direct = _interp_value_line(
@@ -8641,7 +8641,7 @@ def _inc041_interp_weight_lines(tree):
                 or _dct_source(value, pair_names) is not None \
                 or _dst_source(value, pair_names) is not None \
                 or _hfft_source(value, pair_names) is not None \
-                or _dctn_source(value, pair_names) is not None or _fft2_source(value, pair_names) is not None or _fftn_source(value, pair_names) is not None or _hilbert_source(value, pair_names) is not None or _psd_source(value, pair_names) is not None or _csd_source(value, pair_names) is not None or _spec_source(value, pair_names) is not None or _detrend_source(value, pair_names) is not None or _filter_source(value, pair_names) is not None or _resample_source(value, pair_names) is not None or _decimate_source(value, pair_names) is not None
+                or _dctn_source(value, pair_names) is not None or _fft2_source(value, pair_names) is not None or _fftn_source(value, pair_names) is not None or _hilbert_source(value, pair_names) is not None or _psd_source(value, pair_names) is not None or _csd_source(value, pair_names) is not None or _spec_source(value, pair_names) is not None or _detrend_source(value, pair_names) is not None or _filter_source(value, pair_names) is not None or _resample_source(value, pair_names) is not None or _decimate_source(value, pair_names) is not None or _medfilt_source(value, pair_names) is not None
             is_interp = _interp_source(value, pair_names) \
                 is not None
             if (isinstance(value, ast.Call)
@@ -8659,7 +8659,7 @@ def _inc041_interp_weight_lines(tree):
                     or _dct_source(value, pair_names) is not None \
                     or _dst_source(value, pair_names) is not None \
                     or _hfft_source(value, pair_names) is not None \
-                    or _dctn_source(value, pair_names) is not None or _fft2_source(value, pair_names) is not None or _fftn_source(value, pair_names) is not None or _hilbert_source(value, pair_names) is not None or _psd_source(value, pair_names) is not None or _csd_source(value, pair_names) is not None or _spec_source(value, pair_names) is not None or _detrend_source(value, pair_names) is not None or _filter_source(value, pair_names) is not None or _resample_source(value, pair_names) is not None or _decimate_source(value, pair_names) is not None) \
+                    or _dctn_source(value, pair_names) is not None or _fft2_source(value, pair_names) is not None or _fftn_source(value, pair_names) is not None or _hilbert_source(value, pair_names) is not None or _psd_source(value, pair_names) is not None or _csd_source(value, pair_names) is not None or _spec_source(value, pair_names) is not None or _detrend_source(value, pair_names) is not None or _filter_source(value, pair_names) is not None or _resample_source(value, pair_names) is not None or _decimate_source(value, pair_names) is not None or _medfilt_source(value, pair_names) is not None) \
                     and not any(_is_weight_name(name)
                                 for name in names):
                 # An outer index/count/convolution op on
@@ -8936,7 +8936,7 @@ def _fft_value_line(node, pair_names, target_name=None):
         # FFT2/RFFT2 magnitude of this vector is INC047
         # (the outer two-dimensional op), not here.
         return None
-    if _fftn_source(node, pair_names) is not None or _hilbert_source(node, pair_names) is not None or _psd_source(node, pair_names) is not None or _csd_source(node, pair_names) is not None or _spec_source(node, pair_names) is not None or _detrend_source(node, pair_names) is not None or _filter_source(node, pair_names) is not None or _resample_source(node, pair_names) is not None or _decimate_source(node, pair_names) is not None:
+    if _fftn_source(node, pair_names) is not None or _hilbert_source(node, pair_names) is not None or _psd_source(node, pair_names) is not None or _csd_source(node, pair_names) is not None or _spec_source(node, pair_names) is not None or _detrend_source(node, pair_names) is not None or _filter_source(node, pair_names) is not None or _resample_source(node, pair_names) is not None or _decimate_source(node, pair_names) is not None or _medfilt_source(node, pair_names) is not None:
         # FFTN/RFFTN magnitude of this vector is INC048
         # (the outer n-dimensional op), not here.
         return None
@@ -8970,7 +8970,7 @@ def _fft_value_line(node, pair_names, target_name=None):
         return None
     source = _fft_source(node, pair_names)
     if source is None and isinstance(node, ast.Call) \
-            and _call_name(node) in ("rfft", "fft", "dct", "dst", "hfft", "dctn", "dstn", "fft2", "rfft2", "fftn", "rfftn", "hilbert", "hilbert2", "welch", "periodogram", "csd", "coherence", "spectrogram", "detrend", "lfilter", "filtfilt", "savgol_filter", "resample", "resample_poly", "decimate", "spectrogram", "detrend"):
+            and _call_name(node) in ("rfft", "fft", "dct", "dst", "hfft", "dctn", "dstn", "fft2", "rfft2", "fftn", "rfftn", "hilbert", "hilbert2", "welch", "periodogram", "csd", "coherence", "spectrogram", "detrend", "lfilter", "filtfilt", "savgol_filter", "resample", "resample_poly", "decimate", "medfilt", "spectrogram", "detrend"):
         # An FFT form this rule deliberately does
         # not prove (scores.rfft, foo.fft.rfft,
         # extra arguments, missing source, a
@@ -9023,7 +9023,7 @@ def _fft_value_line(node, pair_names, target_name=None):
                 or _count_weightish(source, pair_names) \
                 or _conv_weightish(source, pair_names) \
                 or _interp_weightish(source, pair_names) \
-                or _fft_weightish(source, pair_names) or _dct_weightish(source, pair_names) or _dst_weightish(source, pair_names) or _hfft_weightish(source, pair_names) or _dctn_weightish(source, pair_names) or _fft2_weightish(source, pair_names) or _fftn_weightish(source, pair_names) or _hilbert_weightish(source, pair_names) or _psd_weightish(source, pair_names) or _csd_weightish(source, pair_names) or _spec_weightish(source, pair_names) or _detrend_weightish(source, pair_names) or _filter_weightish(source, pair_names) or _resample_weightish(source, pair_names) or _decimate_weightish(source, pair_names) or (
+                or _fft_weightish(source, pair_names) or _dct_weightish(source, pair_names) or _dst_weightish(source, pair_names) or _hfft_weightish(source, pair_names) or _dctn_weightish(source, pair_names) or _fft2_weightish(source, pair_names) or _fftn_weightish(source, pair_names) or _hilbert_weightish(source, pair_names) or _psd_weightish(source, pair_names) or _csd_weightish(source, pair_names) or _spec_weightish(source, pair_names) or _detrend_weightish(source, pair_names) or _filter_weightish(source, pair_names) or _resample_weightish(source, pair_names) or _decimate_weightish(source, pair_names) or _medfilt_weightish(source, pair_names) or (
                 target_name and _is_weight_name(target_name)
                 and not _nonzero_source_uidish(source)
                 and not isinstance(
@@ -9178,7 +9178,7 @@ def _inc042_fft_weight_lines(tree):
                 if _fftn_source(weights, pair_names) is not None or _hilbert_source(weights, pair_names) \
                         is not None:
                     continue  # outer FFTN/RFFTN magnitude is INC048
-                if _psd_source(weights, pair_names) is not None or _csd_source(weights, pair_names) is not None or _spec_source(weights, pair_names) is not None or _detrend_source(weights, pair_names) is not None or _filter_source(weights, pair_names) is not None or _resample_source(weights, pair_names) is not None or _decimate_source(weights, pair_names) is not None:
+                if _psd_source(weights, pair_names) is not None or _csd_source(weights, pair_names) is not None or _spec_source(weights, pair_names) is not None or _detrend_source(weights, pair_names) is not None or _filter_source(weights, pair_names) is not None or _resample_source(weights, pair_names) is not None or _decimate_source(weights, pair_names) is not None or _medfilt_source(weights, pair_names) is not None:
                     continue  # outer PSD is INC050
                 hits = []
                 direct = _fft_value_line(
@@ -9217,7 +9217,7 @@ def _inc042_fft_weight_lines(tree):
                 or _dct_source(value, pair_names) is not None \
                 or _dst_source(value, pair_names) is not None \
                 or _hfft_source(value, pair_names) is not None \
-                or _dctn_source(value, pair_names) is not None or _fft2_source(value, pair_names) is not None or _fftn_source(value, pair_names) is not None or _hilbert_source(value, pair_names) is not None or _psd_source(value, pair_names) is not None or _csd_source(value, pair_names) is not None or _spec_source(value, pair_names) is not None or _detrend_source(value, pair_names) is not None or _filter_source(value, pair_names) is not None or _resample_source(value, pair_names) is not None or _decimate_source(value, pair_names) is not None
+                or _dctn_source(value, pair_names) is not None or _fft2_source(value, pair_names) is not None or _fftn_source(value, pair_names) is not None or _hilbert_source(value, pair_names) is not None or _psd_source(value, pair_names) is not None or _csd_source(value, pair_names) is not None or _spec_source(value, pair_names) is not None or _detrend_source(value, pair_names) is not None or _filter_source(value, pair_names) is not None or _resample_source(value, pair_names) is not None or _decimate_source(value, pair_names) is not None or _medfilt_source(value, pair_names) is not None
             is_fft = _fft_source(value, pair_names) \
                 is not None
             if (isinstance(value, ast.Call)
@@ -9235,7 +9235,7 @@ def _inc042_fft_weight_lines(tree):
                     or _dct_source(value, pair_names) is not None \
                     or _dst_source(value, pair_names) is not None \
                     or _hfft_source(value, pair_names) is not None \
-                    or _dctn_source(value, pair_names) is not None or _fft2_source(value, pair_names) is not None or _fftn_source(value, pair_names) is not None or _hilbert_source(value, pair_names) is not None or _psd_source(value, pair_names) is not None or _csd_source(value, pair_names) is not None or _spec_source(value, pair_names) is not None or _detrend_source(value, pair_names) is not None or _filter_source(value, pair_names) is not None or _resample_source(value, pair_names) is not None or _decimate_source(value, pair_names) is not None) \
+                    or _dctn_source(value, pair_names) is not None or _fft2_source(value, pair_names) is not None or _fftn_source(value, pair_names) is not None or _hilbert_source(value, pair_names) is not None or _psd_source(value, pair_names) is not None or _csd_source(value, pair_names) is not None or _spec_source(value, pair_names) is not None or _detrend_source(value, pair_names) is not None or _filter_source(value, pair_names) is not None or _resample_source(value, pair_names) is not None or _decimate_source(value, pair_names) is not None or _medfilt_source(value, pair_names) is not None) \
                     and not any(_is_weight_name(name)
                                 for name in names):
                 # An outer index/count/convolution/
@@ -9501,7 +9501,7 @@ def _dct_value_line(node, pair_names, target_name=None):
         # FFT2/RFFT2 magnitude of this vector is INC047
         # (the outer two-dimensional op), not here.
         return None
-    if _fftn_source(node, pair_names) is not None or _hilbert_source(node, pair_names) is not None or _psd_source(node, pair_names) is not None or _csd_source(node, pair_names) is not None or _spec_source(node, pair_names) is not None or _detrend_source(node, pair_names) is not None or _filter_source(node, pair_names) is not None or _resample_source(node, pair_names) is not None or _decimate_source(node, pair_names) is not None:
+    if _fftn_source(node, pair_names) is not None or _hilbert_source(node, pair_names) is not None or _psd_source(node, pair_names) is not None or _csd_source(node, pair_names) is not None or _spec_source(node, pair_names) is not None or _detrend_source(node, pair_names) is not None or _filter_source(node, pair_names) is not None or _resample_source(node, pair_names) is not None or _decimate_source(node, pair_names) is not None or _medfilt_source(node, pair_names) is not None:
         # FFTN/RFFTN magnitude of this vector is INC048
         # (the outer n-dimensional op), not here.
         return None
@@ -9535,7 +9535,7 @@ def _dct_value_line(node, pair_names, target_name=None):
         return None
     source = _dct_source(node, pair_names)
     if source is None and isinstance(node, ast.Call) \
-            and _call_name(node) in ("dct", "dst", "rfft", "fft", "hfft", "dctn", "dstn", "fft2", "rfft2", "fftn", "rfftn", "hilbert", "hilbert2", "welch", "periodogram", "csd", "coherence", "spectrogram", "detrend", "lfilter", "filtfilt", "savgol_filter", "resample", "resample_poly", "decimate", "spectrogram", "detrend"):
+            and _call_name(node) in ("dct", "dst", "rfft", "fft", "hfft", "dctn", "dstn", "fft2", "rfft2", "fftn", "rfftn", "hilbert", "hilbert2", "welch", "periodogram", "csd", "coherence", "spectrogram", "detrend", "lfilter", "filtfilt", "savgol_filter", "resample", "resample_poly", "decimate", "medfilt", "spectrogram", "detrend"):
         # A DCT/FFT form this rule deliberately
         # does not prove (scores.dct, foo.dct,
         # extra arguments, missing source, a
@@ -9588,7 +9588,7 @@ def _dct_value_line(node, pair_names, target_name=None):
                 or _count_weightish(source, pair_names) \
                 or _conv_weightish(source, pair_names) \
                 or _interp_weightish(source, pair_names) \
-                or _fft_weightish(source, pair_names) or _dct_weightish(source, pair_names) or _dst_weightish(source, pair_names) or _hfft_weightish(source, pair_names) or _dctn_weightish(source, pair_names) or _fft2_weightish(source, pair_names) or _fftn_weightish(source, pair_names) or _hilbert_weightish(source, pair_names) or _psd_weightish(source, pair_names) or _csd_weightish(source, pair_names) or _spec_weightish(source, pair_names) or _detrend_weightish(source, pair_names) or _filter_weightish(source, pair_names) or _resample_weightish(source, pair_names) or _decimate_weightish(source, pair_names) or (
+                or _fft_weightish(source, pair_names) or _dct_weightish(source, pair_names) or _dst_weightish(source, pair_names) or _hfft_weightish(source, pair_names) or _dctn_weightish(source, pair_names) or _fft2_weightish(source, pair_names) or _fftn_weightish(source, pair_names) or _hilbert_weightish(source, pair_names) or _psd_weightish(source, pair_names) or _csd_weightish(source, pair_names) or _spec_weightish(source, pair_names) or _detrend_weightish(source, pair_names) or _filter_weightish(source, pair_names) or _resample_weightish(source, pair_names) or _decimate_weightish(source, pair_names) or _medfilt_weightish(source, pair_names) or (
                 target_name and _is_weight_name(target_name)
                 and not _nonzero_source_uidish(source)
                 and not isinstance(
@@ -9744,7 +9744,7 @@ def _inc043_dct_weight_lines(tree):
                 if _fftn_source(weights, pair_names) is not None or _hilbert_source(weights, pair_names) \
                         is not None:
                     continue  # outer FFTN/RFFTN magnitude is INC048
-                if _psd_source(weights, pair_names) is not None or _csd_source(weights, pair_names) is not None or _spec_source(weights, pair_names) is not None or _detrend_source(weights, pair_names) is not None or _filter_source(weights, pair_names) is not None or _resample_source(weights, pair_names) is not None or _decimate_source(weights, pair_names) is not None:
+                if _psd_source(weights, pair_names) is not None or _csd_source(weights, pair_names) is not None or _spec_source(weights, pair_names) is not None or _detrend_source(weights, pair_names) is not None or _filter_source(weights, pair_names) is not None or _resample_source(weights, pair_names) is not None or _decimate_source(weights, pair_names) is not None or _medfilt_source(weights, pair_names) is not None:
                     continue  # outer PSD is INC050
                 hits = []
                 direct = _dct_value_line(
@@ -9783,7 +9783,7 @@ def _inc043_dct_weight_lines(tree):
                 or _dct_source(value, pair_names) is not None \
                 or _dst_source(value, pair_names) is not None \
                 or _hfft_source(value, pair_names) is not None \
-                or _dctn_source(value, pair_names) is not None or _fft2_source(value, pair_names) is not None or _fftn_source(value, pair_names) is not None or _hilbert_source(value, pair_names) is not None or _psd_source(value, pair_names) is not None or _csd_source(value, pair_names) is not None or _spec_source(value, pair_names) is not None or _detrend_source(value, pair_names) is not None or _filter_source(value, pair_names) is not None or _resample_source(value, pair_names) is not None or _decimate_source(value, pair_names) is not None
+                or _dctn_source(value, pair_names) is not None or _fft2_source(value, pair_names) is not None or _fftn_source(value, pair_names) is not None or _hilbert_source(value, pair_names) is not None or _psd_source(value, pair_names) is not None or _csd_source(value, pair_names) is not None or _spec_source(value, pair_names) is not None or _detrend_source(value, pair_names) is not None or _filter_source(value, pair_names) is not None or _resample_source(value, pair_names) is not None or _decimate_source(value, pair_names) is not None or _medfilt_source(value, pair_names) is not None
             is_dct = _dct_source(value, pair_names) \
                 is not None
             if (isinstance(value, ast.Call)
@@ -9802,7 +9802,7 @@ def _inc043_dct_weight_lines(tree):
                     or _dct_source(value, pair_names) is not None \
                     or _dst_source(value, pair_names) is not None \
                     or _hfft_source(value, pair_names) is not None \
-                    or _dctn_source(value, pair_names) is not None or _fft2_source(value, pair_names) is not None or _fftn_source(value, pair_names) is not None or _hilbert_source(value, pair_names) is not None or _psd_source(value, pair_names) is not None or _csd_source(value, pair_names) is not None or _spec_source(value, pair_names) is not None or _detrend_source(value, pair_names) is not None or _filter_source(value, pair_names) is not None or _resample_source(value, pair_names) is not None or _decimate_source(value, pair_names) is not None) \
+                    or _dctn_source(value, pair_names) is not None or _fft2_source(value, pair_names) is not None or _fftn_source(value, pair_names) is not None or _hilbert_source(value, pair_names) is not None or _psd_source(value, pair_names) is not None or _csd_source(value, pair_names) is not None or _spec_source(value, pair_names) is not None or _detrend_source(value, pair_names) is not None or _filter_source(value, pair_names) is not None or _resample_source(value, pair_names) is not None or _decimate_source(value, pair_names) is not None or _medfilt_source(value, pair_names) is not None) \
                     and not any(_is_weight_name(name)
                                 for name in names):
                 # An outer index/count/convolution/
@@ -10068,7 +10068,7 @@ def _dst_value_line(node, pair_names, target_name=None):
         # FFT2/RFFT2 magnitude of this vector is INC047
         # (the outer two-dimensional op), not here.
         return None
-    if _fftn_source(node, pair_names) is not None or _hilbert_source(node, pair_names) is not None or _psd_source(node, pair_names) is not None or _csd_source(node, pair_names) is not None or _spec_source(node, pair_names) is not None or _detrend_source(node, pair_names) is not None or _filter_source(node, pair_names) is not None or _resample_source(node, pair_names) is not None or _decimate_source(node, pair_names) is not None:
+    if _fftn_source(node, pair_names) is not None or _hilbert_source(node, pair_names) is not None or _psd_source(node, pair_names) is not None or _csd_source(node, pair_names) is not None or _spec_source(node, pair_names) is not None or _detrend_source(node, pair_names) is not None or _filter_source(node, pair_names) is not None or _resample_source(node, pair_names) is not None or _decimate_source(node, pair_names) is not None or _medfilt_source(node, pair_names) is not None:
         # FFTN/RFFTN magnitude of this vector is INC048
         # (the outer n-dimensional op), not here.
         return None
@@ -10102,7 +10102,7 @@ def _dst_value_line(node, pair_names, target_name=None):
         return None
     source = _dst_source(node, pair_names)
     if source is None and isinstance(node, ast.Call) \
-            and _call_name(node) in ("dst", "dct", "rfft", "fft", "hfft", "dctn", "dstn", "fft2", "rfft2", "fftn", "rfftn", "hilbert", "hilbert2", "welch", "periodogram", "csd", "coherence", "spectrogram", "detrend", "lfilter", "filtfilt", "savgol_filter", "resample", "resample_poly", "decimate", "spectrogram", "detrend"):
+            and _call_name(node) in ("dst", "dct", "rfft", "fft", "hfft", "dctn", "dstn", "fft2", "rfft2", "fftn", "rfftn", "hilbert", "hilbert2", "welch", "periodogram", "csd", "coherence", "spectrogram", "detrend", "lfilter", "filtfilt", "savgol_filter", "resample", "resample_poly", "decimate", "medfilt", "spectrogram", "detrend"):
         # A DST/FFT form this rule deliberately
         # does not prove (scores.dst, foo.dst,
         # extra arguments, missing source, a
@@ -10155,7 +10155,7 @@ def _dst_value_line(node, pair_names, target_name=None):
                 or _count_weightish(source, pair_names) \
                 or _conv_weightish(source, pair_names) \
                 or _interp_weightish(source, pair_names) \
-                or _fft_weightish(source, pair_names) or _dst_weightish(source, pair_names) or _hfft_weightish(source, pair_names) or _dctn_weightish(source, pair_names) or _fft2_weightish(source, pair_names) or _fftn_weightish(source, pair_names) or _hilbert_weightish(source, pair_names) or _psd_weightish(source, pair_names) or _csd_weightish(source, pair_names) or _spec_weightish(source, pair_names) or _detrend_weightish(source, pair_names) or _filter_weightish(source, pair_names) or _resample_weightish(source, pair_names) or _decimate_weightish(source, pair_names) or _dct_weightish(source, pair_names) or (
+                or _fft_weightish(source, pair_names) or _dst_weightish(source, pair_names) or _hfft_weightish(source, pair_names) or _dctn_weightish(source, pair_names) or _fft2_weightish(source, pair_names) or _fftn_weightish(source, pair_names) or _hilbert_weightish(source, pair_names) or _psd_weightish(source, pair_names) or _csd_weightish(source, pair_names) or _spec_weightish(source, pair_names) or _detrend_weightish(source, pair_names) or _filter_weightish(source, pair_names) or _resample_weightish(source, pair_names) or _decimate_weightish(source, pair_names) or _medfilt_weightish(source, pair_names) or _dct_weightish(source, pair_names) or (
                 target_name and _is_weight_name(target_name)
                 and not _nonzero_source_uidish(source)
                 and not isinstance(
@@ -10312,7 +10312,7 @@ def _inc044_dst_weight_lines(tree):
                 if _fftn_source(weights, pair_names) is not None or _hilbert_source(weights, pair_names) \
                         is not None:
                     continue  # outer FFTN/RFFTN magnitude is INC048
-                if _psd_source(weights, pair_names) is not None or _csd_source(weights, pair_names) is not None or _spec_source(weights, pair_names) is not None or _detrend_source(weights, pair_names) is not None or _filter_source(weights, pair_names) is not None or _resample_source(weights, pair_names) is not None or _decimate_source(weights, pair_names) is not None:
+                if _psd_source(weights, pair_names) is not None or _csd_source(weights, pair_names) is not None or _spec_source(weights, pair_names) is not None or _detrend_source(weights, pair_names) is not None or _filter_source(weights, pair_names) is not None or _resample_source(weights, pair_names) is not None or _decimate_source(weights, pair_names) is not None or _medfilt_source(weights, pair_names) is not None:
                     continue  # outer PSD is INC050
                 hits = []
                 direct = _dst_value_line(
@@ -10351,7 +10351,7 @@ def _inc044_dst_weight_lines(tree):
                 or _dst_source(value, pair_names) is not None \
                 or _dct_source(value, pair_names) is not None \
                 or _hfft_source(value, pair_names) is not None \
-                or _dctn_source(value, pair_names) is not None or _fft2_source(value, pair_names) is not None or _fftn_source(value, pair_names) is not None or _hilbert_source(value, pair_names) is not None or _psd_source(value, pair_names) is not None or _csd_source(value, pair_names) is not None or _spec_source(value, pair_names) is not None or _detrend_source(value, pair_names) is not None or _filter_source(value, pair_names) is not None or _resample_source(value, pair_names) is not None or _decimate_source(value, pair_names) is not None
+                or _dctn_source(value, pair_names) is not None or _fft2_source(value, pair_names) is not None or _fftn_source(value, pair_names) is not None or _hilbert_source(value, pair_names) is not None or _psd_source(value, pair_names) is not None or _csd_source(value, pair_names) is not None or _spec_source(value, pair_names) is not None or _detrend_source(value, pair_names) is not None or _filter_source(value, pair_names) is not None or _resample_source(value, pair_names) is not None or _decimate_source(value, pair_names) is not None or _medfilt_source(value, pair_names) is not None
             is_dst = _dst_source(value, pair_names) \
                 is not None
             if (isinstance(value, ast.Call)
@@ -10370,7 +10370,7 @@ def _inc044_dst_weight_lines(tree):
                     or _dst_source(value, pair_names) is not None \
                     or _dct_source(value, pair_names) is not None \
                     or _hfft_source(value, pair_names) is not None \
-                    or _dctn_source(value, pair_names) is not None or _fft2_source(value, pair_names) is not None or _fftn_source(value, pair_names) is not None or _hilbert_source(value, pair_names) is not None or _psd_source(value, pair_names) is not None or _csd_source(value, pair_names) is not None or _spec_source(value, pair_names) is not None or _detrend_source(value, pair_names) is not None or _filter_source(value, pair_names) is not None or _resample_source(value, pair_names) is not None or _decimate_source(value, pair_names) is not None) \
+                    or _dctn_source(value, pair_names) is not None or _fft2_source(value, pair_names) is not None or _fftn_source(value, pair_names) is not None or _hilbert_source(value, pair_names) is not None or _psd_source(value, pair_names) is not None or _csd_source(value, pair_names) is not None or _spec_source(value, pair_names) is not None or _detrend_source(value, pair_names) is not None or _filter_source(value, pair_names) is not None or _resample_source(value, pair_names) is not None or _decimate_source(value, pair_names) is not None or _medfilt_source(value, pair_names) is not None) \
                     and not any(_is_weight_name(name)
                                 for name in names):
                 # An outer index/count/convolution/
@@ -10668,7 +10668,7 @@ def _hfft_value_line(node, pair_names, target_name=None):
         return None
     source = _hfft_source(node, pair_names)
     if source is None and isinstance(node, ast.Call) \
-            and _call_name(node) in ("hfft", "dct", "dst", "rfft", "fft", "dctn", "dstn", "fft2", "rfft2", "fftn", "rfftn", "hilbert", "hilbert2", "welch", "periodogram", "csd", "coherence", "spectrogram", "detrend", "lfilter", "filtfilt", "savgol_filter", "resample", "resample_poly", "decimate", "spectrogram", "detrend"):
+            and _call_name(node) in ("hfft", "dct", "dst", "rfft", "fft", "dctn", "dstn", "fft2", "rfft2", "fftn", "rfftn", "hilbert", "hilbert2", "welch", "periodogram", "csd", "coherence", "spectrogram", "detrend", "lfilter", "filtfilt", "savgol_filter", "resample", "resample_poly", "decimate", "medfilt", "spectrogram", "detrend"):
         # A HFFT/FFT form this rule deliberately
         # does not prove (scores.hfft, foo.hfft,
         # extra arguments, missing source, a
@@ -10721,7 +10721,7 @@ def _hfft_value_line(node, pair_names, target_name=None):
                 or _count_weightish(source, pair_names) \
                 or _conv_weightish(source, pair_names) \
                 or _interp_weightish(source, pair_names) \
-                or _fft_weightish(source, pair_names) or _hfft_weightish(source, pair_names) or _dctn_weightish(source, pair_names) or _fft2_weightish(source, pair_names) or _fftn_weightish(source, pair_names) or _hilbert_weightish(source, pair_names) or _psd_weightish(source, pair_names) or _csd_weightish(source, pair_names) or _spec_weightish(source, pair_names) or _detrend_weightish(source, pair_names) or _filter_weightish(source, pair_names) or _resample_weightish(source, pair_names) or _decimate_weightish(source, pair_names) or _dct_weightish(source, pair_names) or _dst_weightish(source, pair_names) or (
+                or _fft_weightish(source, pair_names) or _hfft_weightish(source, pair_names) or _dctn_weightish(source, pair_names) or _fft2_weightish(source, pair_names) or _fftn_weightish(source, pair_names) or _hilbert_weightish(source, pair_names) or _psd_weightish(source, pair_names) or _csd_weightish(source, pair_names) or _spec_weightish(source, pair_names) or _detrend_weightish(source, pair_names) or _filter_weightish(source, pair_names) or _resample_weightish(source, pair_names) or _decimate_weightish(source, pair_names) or _medfilt_weightish(source, pair_names) or _dct_weightish(source, pair_names) or _dst_weightish(source, pair_names) or (
                 target_name and _is_weight_name(target_name)
                 and not _nonzero_source_uidish(source)
                 and not isinstance(
@@ -10879,7 +10879,7 @@ def _inc045_hfft_weight_lines(tree):
                 if _fftn_source(weights, pair_names) is not None or _hilbert_source(weights, pair_names) \
                         is not None:
                     continue  # outer FFTN/RFFTN magnitude is INC048
-                if _psd_source(weights, pair_names) is not None or _csd_source(weights, pair_names) is not None or _spec_source(weights, pair_names) is not None or _detrend_source(weights, pair_names) is not None or _filter_source(weights, pair_names) is not None or _resample_source(weights, pair_names) is not None or _decimate_source(weights, pair_names) is not None:
+                if _psd_source(weights, pair_names) is not None or _csd_source(weights, pair_names) is not None or _spec_source(weights, pair_names) is not None or _detrend_source(weights, pair_names) is not None or _filter_source(weights, pair_names) is not None or _resample_source(weights, pair_names) is not None or _decimate_source(weights, pair_names) is not None or _medfilt_source(weights, pair_names) is not None:
                     continue  # outer PSD is INC050
                 hits = []
                 direct = _hfft_value_line(
@@ -10918,7 +10918,7 @@ def _inc045_hfft_weight_lines(tree):
                 or _hfft_source(value, pair_names) is not None \
                 or _dst_source(value, pair_names) is not None \
                 or _dct_source(value, pair_names) is not None \
-                or _dctn_source(value, pair_names) is not None or _fft2_source(value, pair_names) is not None or _fftn_source(value, pair_names) is not None or _hilbert_source(value, pair_names) is not None or _psd_source(value, pair_names) is not None or _csd_source(value, pair_names) is not None or _spec_source(value, pair_names) is not None or _detrend_source(value, pair_names) is not None or _filter_source(value, pair_names) is not None or _resample_source(value, pair_names) is not None or _decimate_source(value, pair_names) is not None
+                or _dctn_source(value, pair_names) is not None or _fft2_source(value, pair_names) is not None or _fftn_source(value, pair_names) is not None or _hilbert_source(value, pair_names) is not None or _psd_source(value, pair_names) is not None or _csd_source(value, pair_names) is not None or _spec_source(value, pair_names) is not None or _detrend_source(value, pair_names) is not None or _filter_source(value, pair_names) is not None or _resample_source(value, pair_names) is not None or _decimate_source(value, pair_names) is not None or _medfilt_source(value, pair_names) is not None
             is_hfft = _hfft_source(value, pair_names) \
                 is not None
             if (isinstance(value, ast.Call)
@@ -10937,7 +10937,7 @@ def _inc045_hfft_weight_lines(tree):
                     or _hfft_source(value, pair_names) is not None \
                     or _dst_source(value, pair_names) is not None \
                     or _dct_source(value, pair_names) is not None \
-                    or _dctn_source(value, pair_names) is not None or _fft2_source(value, pair_names) is not None or _fftn_source(value, pair_names) is not None or _hilbert_source(value, pair_names) is not None or _psd_source(value, pair_names) is not None or _csd_source(value, pair_names) is not None or _spec_source(value, pair_names) is not None or _detrend_source(value, pair_names) is not None or _filter_source(value, pair_names) is not None or _resample_source(value, pair_names) is not None or _decimate_source(value, pair_names) is not None) \
+                    or _dctn_source(value, pair_names) is not None or _fft2_source(value, pair_names) is not None or _fftn_source(value, pair_names) is not None or _hilbert_source(value, pair_names) is not None or _psd_source(value, pair_names) is not None or _csd_source(value, pair_names) is not None or _spec_source(value, pair_names) is not None or _detrend_source(value, pair_names) is not None or _filter_source(value, pair_names) is not None or _resample_source(value, pair_names) is not None or _decimate_source(value, pair_names) is not None or _medfilt_source(value, pair_names) is not None) \
                     and not any(_is_weight_name(name)
                                 for name in names):
                 # An outer index/count/convolution/
@@ -11249,7 +11249,7 @@ def _dctn_value_line(node, pair_names, target_name=None):
         return None
     source = _dctn_source(node, pair_names)
     if source is None and isinstance(node, ast.Call) \
-            and _call_name(node) in ("dctn", "dstn", "hfft", "dct", "dst", "rfft", "fft", "fft2", "rfft2", "fftn", "rfftn", "hilbert", "hilbert2", "welch", "periodogram", "csd", "coherence", "spectrogram", "detrend", "lfilter", "filtfilt", "savgol_filter", "resample", "resample_poly", "decimate", "spectrogram", "detrend"):
+            and _call_name(node) in ("dctn", "dstn", "hfft", "dct", "dst", "rfft", "fft", "fft2", "rfft2", "fftn", "rfftn", "hilbert", "hilbert2", "welch", "periodogram", "csd", "coherence", "spectrogram", "detrend", "lfilter", "filtfilt", "savgol_filter", "resample", "resample_poly", "decimate", "medfilt", "spectrogram", "detrend"):
         # A DCTN/DSTN/FFT form this rule deliberately
         # does not prove (scores.dctn, foo.dctn,
         # extra arguments, missing source, a
@@ -11302,7 +11302,7 @@ def _dctn_value_line(node, pair_names, target_name=None):
                 or _count_weightish(source, pair_names) \
                 or _conv_weightish(source, pair_names) \
                 or _interp_weightish(source, pair_names) \
-                or _fft_weightish(source, pair_names) or _dctn_weightish(source, pair_names) or _fft2_weightish(source, pair_names) or _fftn_weightish(source, pair_names) or _hilbert_weightish(source, pair_names) or _psd_weightish(source, pair_names) or _csd_weightish(source, pair_names) or _spec_weightish(source, pair_names) or _detrend_weightish(source, pair_names) or _filter_weightish(source, pair_names) or _resample_weightish(source, pair_names) or _decimate_weightish(source, pair_names) or _dct_weightish(source, pair_names) or _dst_weightish(source, pair_names) or _hfft_weightish(source, pair_names) or (
+                or _fft_weightish(source, pair_names) or _dctn_weightish(source, pair_names) or _fft2_weightish(source, pair_names) or _fftn_weightish(source, pair_names) or _hilbert_weightish(source, pair_names) or _psd_weightish(source, pair_names) or _csd_weightish(source, pair_names) or _spec_weightish(source, pair_names) or _detrend_weightish(source, pair_names) or _filter_weightish(source, pair_names) or _resample_weightish(source, pair_names) or _decimate_weightish(source, pair_names) or _medfilt_weightish(source, pair_names) or _dct_weightish(source, pair_names) or _dst_weightish(source, pair_names) or _hfft_weightish(source, pair_names) or (
                 target_name and _is_weight_name(target_name)
                 and not _nonzero_source_uidish(source)
                 and not isinstance(
@@ -11460,7 +11460,7 @@ def _inc046_dctn_weight_lines(tree):
                 if _fftn_source(weights, pair_names) is not None or _hilbert_source(weights, pair_names) \
                         is not None:
                     continue  # outer FFTN/RFFTN magnitude is INC048
-                if _psd_source(weights, pair_names) is not None or _csd_source(weights, pair_names) is not None or _spec_source(weights, pair_names) is not None or _detrend_source(weights, pair_names) is not None or _filter_source(weights, pair_names) is not None or _resample_source(weights, pair_names) is not None or _decimate_source(weights, pair_names) is not None:
+                if _psd_source(weights, pair_names) is not None or _csd_source(weights, pair_names) is not None or _spec_source(weights, pair_names) is not None or _detrend_source(weights, pair_names) is not None or _filter_source(weights, pair_names) is not None or _resample_source(weights, pair_names) is not None or _decimate_source(weights, pair_names) is not None or _medfilt_source(weights, pair_names) is not None:
                     continue  # outer PSD is INC050
                 hits = []
                 direct = _dctn_value_line(
@@ -11496,7 +11496,7 @@ def _inc046_dctn_weight_lines(tree):
                 or _conv_source(value, pair_names) is not None \
                 or _interp_source(value, pair_names) is not None \
                 or _fft_source(value, pair_names) is not None \
-                or _dctn_source(value, pair_names) is not None or _fft2_source(value, pair_names) is not None or _fftn_source(value, pair_names) is not None or _hilbert_source(value, pair_names) is not None or _psd_source(value, pair_names) is not None or _csd_source(value, pair_names) is not None or _spec_source(value, pair_names) is not None or _detrend_source(value, pair_names) is not None or _filter_source(value, pair_names) is not None or _resample_source(value, pair_names) is not None or _decimate_source(value, pair_names) is not None \
+                or _dctn_source(value, pair_names) is not None or _fft2_source(value, pair_names) is not None or _fftn_source(value, pair_names) is not None or _hilbert_source(value, pair_names) is not None or _psd_source(value, pair_names) is not None or _csd_source(value, pair_names) is not None or _spec_source(value, pair_names) is not None or _detrend_source(value, pair_names) is not None or _filter_source(value, pair_names) is not None or _resample_source(value, pair_names) is not None or _decimate_source(value, pair_names) is not None or _medfilt_source(value, pair_names) is not None \
                 or _hfft_source(value, pair_names) is not None \
                 or _dst_source(value, pair_names) is not None \
                 or _dct_source(value, pair_names) is not None
@@ -11515,7 +11515,7 @@ def _inc046_dctn_weight_lines(tree):
                     or _interp_source(value, pair_names)
                     is not None
                     or _fft_source(value, pair_names) is not None \
-                    or _dctn_source(value, pair_names) is not None or _fft2_source(value, pair_names) is not None or _fftn_source(value, pair_names) is not None or _hilbert_source(value, pair_names) is not None or _psd_source(value, pair_names) is not None or _csd_source(value, pair_names) is not None or _spec_source(value, pair_names) is not None or _detrend_source(value, pair_names) is not None or _filter_source(value, pair_names) is not None or _resample_source(value, pair_names) is not None or _decimate_source(value, pair_names) is not None \
+                    or _dctn_source(value, pair_names) is not None or _fft2_source(value, pair_names) is not None or _fftn_source(value, pair_names) is not None or _hilbert_source(value, pair_names) is not None or _psd_source(value, pair_names) is not None or _csd_source(value, pair_names) is not None or _spec_source(value, pair_names) is not None or _detrend_source(value, pair_names) is not None or _filter_source(value, pair_names) is not None or _resample_source(value, pair_names) is not None or _decimate_source(value, pair_names) is not None or _medfilt_source(value, pair_names) is not None \
                     or _hfft_source(value, pair_names) is not None \
                     or _dst_source(value, pair_names) is not None \
                     or _dct_source(value, pair_names) is not None) \
@@ -11874,7 +11874,7 @@ def _fft2_value_line(node, pair_names, target_name=None):
         return None
     source = _fft2_source(node, pair_names)
     if source is None and isinstance(node, ast.Call) \
-            and _call_name(node) in ("fft2", "rfft2", "fftn", "rfftn", "hilbert", "hilbert2", "welch", "periodogram", "csd", "coherence", "spectrogram", "detrend", "lfilter", "filtfilt", "savgol_filter", "resample", "resample_poly", "decimate", "dctn", "dstn", "hfft", "dct", "dst", "rfft", "fft"):
+            and _call_name(node) in ("fft2", "rfft2", "fftn", "rfftn", "hilbert", "hilbert2", "welch", "periodogram", "csd", "coherence", "spectrogram", "detrend", "lfilter", "filtfilt", "savgol_filter", "resample", "resample_poly", "decimate", "medfilt", "dctn", "dstn", "hfft", "dct", "dst", "rfft", "fft"):
         # An FFT2/RFFT2/transform form this rule deliberately
         # does not prove (scores.fft2, foo.fft2,
         # extra arguments, missing source, a
@@ -11927,7 +11927,7 @@ def _fft2_value_line(node, pair_names, target_name=None):
                 or _count_weightish(source, pair_names) \
                 or _conv_weightish(source, pair_names) \
                 or _interp_weightish(source, pair_names) \
-                or _fft_weightish(source, pair_names) or _fft2_weightish(source, pair_names) or _fftn_weightish(source, pair_names) or _hilbert_weightish(source, pair_names) or _psd_weightish(source, pair_names) or _csd_weightish(source, pair_names) or _spec_weightish(source, pair_names) or _detrend_weightish(source, pair_names) or _filter_weightish(source, pair_names) or _resample_weightish(source, pair_names) or _decimate_weightish(source, pair_names) or _dctn_weightish(source, pair_names) or _dct_weightish(source, pair_names) or _dst_weightish(source, pair_names) or _hfft_weightish(source, pair_names) or (
+                or _fft_weightish(source, pair_names) or _fft2_weightish(source, pair_names) or _fftn_weightish(source, pair_names) or _hilbert_weightish(source, pair_names) or _psd_weightish(source, pair_names) or _csd_weightish(source, pair_names) or _spec_weightish(source, pair_names) or _detrend_weightish(source, pair_names) or _filter_weightish(source, pair_names) or _resample_weightish(source, pair_names) or _decimate_weightish(source, pair_names) or _medfilt_weightish(source, pair_names) or _dctn_weightish(source, pair_names) or _dct_weightish(source, pair_names) or _dst_weightish(source, pair_names) or _hfft_weightish(source, pair_names) or (
                 target_name and _is_weight_name(target_name)
                 and not _nonzero_source_uidish(source)
                 and not isinstance(
@@ -12087,7 +12087,7 @@ def _inc047_fft2_weight_lines(tree):
                 if _fftn_source(weights, pair_names) is not None or _hilbert_source(weights, pair_names) \
                         is not None:
                     continue  # outer FFTN/RFFTN magnitude is INC048
-                if _psd_source(weights, pair_names) is not None or _csd_source(weights, pair_names) is not None or _spec_source(weights, pair_names) is not None or _detrend_source(weights, pair_names) is not None or _filter_source(weights, pair_names) is not None or _resample_source(weights, pair_names) is not None or _decimate_source(weights, pair_names) is not None:
+                if _psd_source(weights, pair_names) is not None or _csd_source(weights, pair_names) is not None or _spec_source(weights, pair_names) is not None or _detrend_source(weights, pair_names) is not None or _filter_source(weights, pair_names) is not None or _resample_source(weights, pair_names) is not None or _decimate_source(weights, pair_names) is not None or _medfilt_source(weights, pair_names) is not None:
                     continue  # outer PSD is INC050
                 hits = []
                 direct = _fft2_value_line(
@@ -12123,7 +12123,7 @@ def _inc047_fft2_weight_lines(tree):
                 or _conv_source(value, pair_names) is not None \
                 or _interp_source(value, pair_names) is not None \
                 or _fft_source(value, pair_names) is not None \
-                or _fft2_source(value, pair_names) is not None or _fftn_source(value, pair_names) is not None or _hilbert_source(value, pair_names) is not None or _psd_source(value, pair_names) is not None or _csd_source(value, pair_names) is not None or _spec_source(value, pair_names) is not None or _detrend_source(value, pair_names) is not None or _filter_source(value, pair_names) is not None or _resample_source(value, pair_names) is not None or _decimate_source(value, pair_names) is not None or _dctn_source(value, pair_names) is not None \
+                or _fft2_source(value, pair_names) is not None or _fftn_source(value, pair_names) is not None or _hilbert_source(value, pair_names) is not None or _psd_source(value, pair_names) is not None or _csd_source(value, pair_names) is not None or _spec_source(value, pair_names) is not None or _detrend_source(value, pair_names) is not None or _filter_source(value, pair_names) is not None or _resample_source(value, pair_names) is not None or _decimate_source(value, pair_names) is not None or _medfilt_source(value, pair_names) is not None or _dctn_source(value, pair_names) is not None \
                 or _hfft_source(value, pair_names) is not None \
                 or _dst_source(value, pair_names) is not None \
                 or _dct_source(value, pair_names) is not None
@@ -12142,7 +12142,7 @@ def _inc047_fft2_weight_lines(tree):
                     or _interp_source(value, pair_names)
                     is not None
                     or _fft_source(value, pair_names) is not None \
-                    or _fft2_source(value, pair_names) is not None or _fftn_source(value, pair_names) is not None or _hilbert_source(value, pair_names) is not None or _psd_source(value, pair_names) is not None or _csd_source(value, pair_names) is not None or _spec_source(value, pair_names) is not None or _detrend_source(value, pair_names) is not None or _filter_source(value, pair_names) is not None or _resample_source(value, pair_names) is not None or _decimate_source(value, pair_names) is not None or _dctn_source(value, pair_names) is not None \
+                    or _fft2_source(value, pair_names) is not None or _fftn_source(value, pair_names) is not None or _hilbert_source(value, pair_names) is not None or _psd_source(value, pair_names) is not None or _csd_source(value, pair_names) is not None or _spec_source(value, pair_names) is not None or _detrend_source(value, pair_names) is not None or _filter_source(value, pair_names) is not None or _resample_source(value, pair_names) is not None or _decimate_source(value, pair_names) is not None or _medfilt_source(value, pair_names) is not None or _dctn_source(value, pair_names) is not None \
                     or _hfft_source(value, pair_names) is not None \
                     or _dst_source(value, pair_names) is not None \
                     or _dct_source(value, pair_names) is not None) \
@@ -12480,7 +12480,7 @@ def _fftn_value_line(node, pair_names, target_name=None):
         # FFT2/RFFT2 magnitude of this vector is INC047
         # (the outer two-dimensional op), not here.
         return None
-    if _hilbert_source(node, pair_names) is not None or _psd_source(node, pair_names) is not None or _csd_source(node, pair_names) is not None or _spec_source(node, pair_names) is not None or _detrend_source(node, pair_names) is not None or _filter_source(node, pair_names) is not None or _resample_source(node, pair_names) is not None or _decimate_source(node, pair_names) is not None:
+    if _hilbert_source(node, pair_names) is not None or _psd_source(node, pair_names) is not None or _csd_source(node, pair_names) is not None or _spec_source(node, pair_names) is not None or _detrend_source(node, pair_names) is not None or _filter_source(node, pair_names) is not None or _resample_source(node, pair_names) is not None or _decimate_source(node, pair_names) is not None or _medfilt_source(node, pair_names) is not None:
         # Hilbert envelope of this vector is INC049
         # (the outer analytic-signal op), not here.
         return None
@@ -12514,7 +12514,7 @@ def _fftn_value_line(node, pair_names, target_name=None):
         return None
     source = _fftn_source(node, pair_names)
     if source is None and isinstance(node, ast.Call) \
-            and _call_name(node) in ("hilbert", "hilbert2", "welch", "periodogram", "csd", "coherence", "spectrogram", "detrend", "lfilter", "filtfilt", "savgol_filter", "resample", "resample_poly", "decimate", "fftn", "rfftn", "fft2", "rfft2", "dctn", "dstn", "hfft", "dct", "dst", "rfft", "fft"):
+            and _call_name(node) in ("hilbert", "hilbert2", "welch", "periodogram", "csd", "coherence", "spectrogram", "detrend", "lfilter", "filtfilt", "savgol_filter", "resample", "resample_poly", "decimate", "medfilt", "fftn", "rfftn", "fft2", "rfft2", "dctn", "dstn", "hfft", "dct", "dst", "rfft", "fft"):
         # An FFTN/RFFTN/transform form this rule deliberately
         # does not prove (scores.fftn, foo.fftn,
         # extra arguments, missing source, a
@@ -12567,7 +12567,7 @@ def _fftn_value_line(node, pair_names, target_name=None):
                 or _count_weightish(source, pair_names) \
                 or _conv_weightish(source, pair_names) \
                 or _interp_weightish(source, pair_names) \
-                or _fft_weightish(source, pair_names) or _fftn_weightish(source, pair_names) or _hilbert_weightish(source, pair_names) or _psd_weightish(source, pair_names) or _csd_weightish(source, pair_names) or _spec_weightish(source, pair_names) or _detrend_weightish(source, pair_names) or _filter_weightish(source, pair_names) or _resample_weightish(source, pair_names) or _decimate_weightish(source, pair_names) or _fft2_weightish(source, pair_names) or _dctn_weightish(source, pair_names) or _dct_weightish(source, pair_names) or _dst_weightish(source, pair_names) or _hfft_weightish(source, pair_names) or (
+                or _fft_weightish(source, pair_names) or _fftn_weightish(source, pair_names) or _hilbert_weightish(source, pair_names) or _psd_weightish(source, pair_names) or _csd_weightish(source, pair_names) or _spec_weightish(source, pair_names) or _detrend_weightish(source, pair_names) or _filter_weightish(source, pair_names) or _resample_weightish(source, pair_names) or _decimate_weightish(source, pair_names) or _medfilt_weightish(source, pair_names) or _fft2_weightish(source, pair_names) or _dctn_weightish(source, pair_names) or _dct_weightish(source, pair_names) or _dst_weightish(source, pair_names) or _hfft_weightish(source, pair_names) or (
                 target_name and _is_weight_name(target_name)
                 and not _nonzero_source_uidish(source)
                 and not isinstance(
@@ -12765,7 +12765,7 @@ def _inc048_fftn_weight_lines(tree):
                 or _conv_source(value, pair_names) is not None \
                 or _interp_source(value, pair_names) is not None \
                 or _fft_source(value, pair_names) is not None \
-                or _fftn_source(value, pair_names) is not None or _hilbert_source(value, pair_names) is not None or _psd_source(value, pair_names) is not None or _csd_source(value, pair_names) is not None or _spec_source(value, pair_names) is not None or _detrend_source(value, pair_names) is not None or _filter_source(value, pair_names) is not None or _resample_source(value, pair_names) is not None or _decimate_source(value, pair_names) is not None or _fft2_source(value, pair_names) is not None or _dctn_source(value, pair_names) is not None \
+                or _fftn_source(value, pair_names) is not None or _hilbert_source(value, pair_names) is not None or _psd_source(value, pair_names) is not None or _csd_source(value, pair_names) is not None or _spec_source(value, pair_names) is not None or _detrend_source(value, pair_names) is not None or _filter_source(value, pair_names) is not None or _resample_source(value, pair_names) is not None or _decimate_source(value, pair_names) is not None or _medfilt_source(value, pair_names) is not None or _fft2_source(value, pair_names) is not None or _dctn_source(value, pair_names) is not None \
                 or _hfft_source(value, pair_names) is not None \
                 or _dst_source(value, pair_names) is not None \
                 or _dct_source(value, pair_names) is not None
@@ -12784,7 +12784,7 @@ def _inc048_fftn_weight_lines(tree):
                     or _interp_source(value, pair_names)
                     is not None
                     or _fft_source(value, pair_names) is not None \
-                    or _fftn_source(value, pair_names) is not None or _hilbert_source(value, pair_names) is not None or _psd_source(value, pair_names) is not None or _csd_source(value, pair_names) is not None or _spec_source(value, pair_names) is not None or _detrend_source(value, pair_names) is not None or _filter_source(value, pair_names) is not None or _resample_source(value, pair_names) is not None or _decimate_source(value, pair_names) is not None or _fft2_source(value, pair_names) is not None or _dctn_source(value, pair_names) is not None \
+                    or _fftn_source(value, pair_names) is not None or _hilbert_source(value, pair_names) is not None or _psd_source(value, pair_names) is not None or _csd_source(value, pair_names) is not None or _spec_source(value, pair_names) is not None or _detrend_source(value, pair_names) is not None or _filter_source(value, pair_names) is not None or _resample_source(value, pair_names) is not None or _decimate_source(value, pair_names) is not None or _medfilt_source(value, pair_names) is not None or _fft2_source(value, pair_names) is not None or _dctn_source(value, pair_names) is not None \
                     or _hfft_source(value, pair_names) is not None \
                     or _dst_source(value, pair_names) is not None \
                     or _dct_source(value, pair_names) is not None) \
@@ -13111,7 +13111,7 @@ def _hilbert_value_line(node, pair_names, target_name=None):
         # FFTN/RFFTN magnitude of this vector is INC048
         # (the outer n-dimensional op), not here.
         return None
-    if _psd_source(node, pair_names) is not None or _csd_source(node, pair_names) is not None or _spec_source(node, pair_names) is not None or _detrend_source(node, pair_names) is not None or _filter_source(node, pair_names) is not None or _resample_source(node, pair_names) is not None or _decimate_source(node, pair_names) is not None:
+    if _psd_source(node, pair_names) is not None or _csd_source(node, pair_names) is not None or _spec_source(node, pair_names) is not None or _detrend_source(node, pair_names) is not None or _filter_source(node, pair_names) is not None or _resample_source(node, pair_names) is not None or _decimate_source(node, pair_names) is not None or _medfilt_source(node, pair_names) is not None:
         # PSD of this vector is INC050 (the outer
         # spectral-density op), not here.
         return None
@@ -13145,7 +13145,7 @@ def _hilbert_value_line(node, pair_names, target_name=None):
         return None
     source = _hilbert_source(node, pair_names)
     if source is None and isinstance(node, ast.Call) \
-            and _call_name(node) in ("hilbert", "hilbert2", "welch", "periodogram", "csd", "coherence", "spectrogram", "detrend", "lfilter", "filtfilt", "savgol_filter", "resample", "resample_poly", "decimate", "fftn", "rfftn", "fft2", "rfft2", "dctn", "dstn", "hfft", "dct", "dst", "rfft", "fft"):
+            and _call_name(node) in ("hilbert", "hilbert2", "welch", "periodogram", "csd", "coherence", "spectrogram", "detrend", "lfilter", "filtfilt", "savgol_filter", "resample", "resample_poly", "decimate", "medfilt", "fftn", "rfftn", "fft2", "rfft2", "dctn", "dstn", "hfft", "dct", "dst", "rfft", "fft"):
         # A Hilbert/transform form this rule deliberately
         # does not prove (scores.hilbert, foo.hilbert,
         # extra arguments, missing source, a
@@ -13198,7 +13198,7 @@ def _hilbert_value_line(node, pair_names, target_name=None):
                 or _count_weightish(source, pair_names) \
                 or _conv_weightish(source, pair_names) \
                 or _interp_weightish(source, pair_names) \
-                or _fft_weightish(source, pair_names) or _fftn_weightish(source, pair_names) or _hilbert_weightish(source, pair_names) or _psd_weightish(source, pair_names) or _csd_weightish(source, pair_names) or _spec_weightish(source, pair_names) or _detrend_weightish(source, pair_names) or _filter_weightish(source, pair_names) or _resample_weightish(source, pair_names) or _decimate_weightish(source, pair_names) or _fft2_weightish(source, pair_names) or _dctn_weightish(source, pair_names) or _dct_weightish(source, pair_names) or _dst_weightish(source, pair_names) or _hfft_weightish(source, pair_names) or (
+                or _fft_weightish(source, pair_names) or _fftn_weightish(source, pair_names) or _hilbert_weightish(source, pair_names) or _psd_weightish(source, pair_names) or _csd_weightish(source, pair_names) or _spec_weightish(source, pair_names) or _detrend_weightish(source, pair_names) or _filter_weightish(source, pair_names) or _resample_weightish(source, pair_names) or _decimate_weightish(source, pair_names) or _medfilt_weightish(source, pair_names) or _fft2_weightish(source, pair_names) or _dctn_weightish(source, pair_names) or _dct_weightish(source, pair_names) or _dst_weightish(source, pair_names) or _hfft_weightish(source, pair_names) or (
                 target_name and _is_weight_name(target_name)
                 and not _nonzero_source_uidish(source)
                 and not isinstance(
@@ -13363,7 +13363,7 @@ def _inc049_hilbert_weight_lines(tree):
                 if _fftn_source(weights, pair_names) \
                         is not None:
                     continue  # outer FFTN/RFFTN magnitude is INC048
-                if _psd_source(weights, pair_names) is not None or _csd_source(weights, pair_names) is not None or _spec_source(weights, pair_names) is not None or _detrend_source(weights, pair_names) is not None or _filter_source(weights, pair_names) is not None or _resample_source(weights, pair_names) is not None or _decimate_source(weights, pair_names) is not None:
+                if _psd_source(weights, pair_names) is not None or _csd_source(weights, pair_names) is not None or _spec_source(weights, pair_names) is not None or _detrend_source(weights, pair_names) is not None or _filter_source(weights, pair_names) is not None or _resample_source(weights, pair_names) is not None or _decimate_source(weights, pair_names) is not None or _medfilt_source(weights, pair_names) is not None:
                     continue  # outer PSD is INC050
                 hits = []
                 direct = _hilbert_value_line(
@@ -13399,7 +13399,7 @@ def _inc049_hilbert_weight_lines(tree):
                 or _conv_source(value, pair_names) is not None \
                 or _interp_source(value, pair_names) is not None \
                 or _fft_source(value, pair_names) is not None \
-                or _fftn_source(value, pair_names) is not None or _hilbert_source(value, pair_names) is not None or _psd_source(value, pair_names) is not None or _csd_source(value, pair_names) is not None or _spec_source(value, pair_names) is not None or _detrend_source(value, pair_names) is not None or _filter_source(value, pair_names) is not None or _resample_source(value, pair_names) is not None or _decimate_source(value, pair_names) is not None or _fft2_source(value, pair_names) is not None or _dctn_source(value, pair_names) is not None \
+                or _fftn_source(value, pair_names) is not None or _hilbert_source(value, pair_names) is not None or _psd_source(value, pair_names) is not None or _csd_source(value, pair_names) is not None or _spec_source(value, pair_names) is not None or _detrend_source(value, pair_names) is not None or _filter_source(value, pair_names) is not None or _resample_source(value, pair_names) is not None or _decimate_source(value, pair_names) is not None or _medfilt_source(value, pair_names) is not None or _fft2_source(value, pair_names) is not None or _dctn_source(value, pair_names) is not None \
                 or _hfft_source(value, pair_names) is not None \
                 or _dst_source(value, pair_names) is not None \
                 or _dct_source(value, pair_names) is not None
@@ -13418,7 +13418,7 @@ def _inc049_hilbert_weight_lines(tree):
                     or _interp_source(value, pair_names)
                     is not None
                     or _fft_source(value, pair_names) is not None \
-                    or _fftn_source(value, pair_names) is not None or _hilbert_source(value, pair_names) is not None or _psd_source(value, pair_names) is not None or _csd_source(value, pair_names) is not None or _spec_source(value, pair_names) is not None or _detrend_source(value, pair_names) is not None or _filter_source(value, pair_names) is not None or _resample_source(value, pair_names) is not None or _decimate_source(value, pair_names) is not None or _fft2_source(value, pair_names) is not None or _dctn_source(value, pair_names) is not None \
+                    or _fftn_source(value, pair_names) is not None or _hilbert_source(value, pair_names) is not None or _psd_source(value, pair_names) is not None or _csd_source(value, pair_names) is not None or _spec_source(value, pair_names) is not None or _detrend_source(value, pair_names) is not None or _filter_source(value, pair_names) is not None or _resample_source(value, pair_names) is not None or _decimate_source(value, pair_names) is not None or _medfilt_source(value, pair_names) is not None or _fft2_source(value, pair_names) is not None or _dctn_source(value, pair_names) is not None \
                     or _hfft_source(value, pair_names) is not None \
                     or _dst_source(value, pair_names) is not None \
                     or _dct_source(value, pair_names) is not None) \
@@ -13750,7 +13750,7 @@ def _psd_value_line(node, pair_names, target_name=None):
         # Hilbert envelope of this vector is INC049
         # (the outer PSD op), not here.
         return None
-    if _csd_source(node, pair_names) is not None or _spec_source(node, pair_names) is not None or _detrend_source(node, pair_names) is not None or _filter_source(node, pair_names) is not None or _resample_source(node, pair_names) is not None or _decimate_source(node, pair_names) is not None:
+    if _csd_source(node, pair_names) is not None or _spec_source(node, pair_names) is not None or _detrend_source(node, pair_names) is not None or _filter_source(node, pair_names) is not None or _resample_source(node, pair_names) is not None or _decimate_source(node, pair_names) is not None or _medfilt_source(node, pair_names) is not None:
         # Cross-spectrum/coherence of this vector is
         # INC051 (the outer cross-spectral op), not here.
         return None
@@ -13784,7 +13784,7 @@ def _psd_value_line(node, pair_names, target_name=None):
         return None
     source = _psd_source(node, pair_names)
     if source is None and isinstance(node, ast.Call) \
-            and _call_name(node) in ("welch", "periodogram", "csd", "coherence", "spectrogram", "detrend", "lfilter", "filtfilt", "savgol_filter", "resample", "resample_poly", "decimate", "hilbert", "hilbert2", "fftn", "rfftn", "fft2", "rfft2", "dctn", "dstn", "hfft", "dct", "dst", "rfft", "fft"):
+            and _call_name(node) in ("welch", "periodogram", "csd", "coherence", "spectrogram", "detrend", "lfilter", "filtfilt", "savgol_filter", "resample", "resample_poly", "decimate", "medfilt", "hilbert", "hilbert2", "fftn", "rfftn", "fft2", "rfft2", "dctn", "dstn", "hfft", "dct", "dst", "rfft", "fft"):
         # A PSD/transform form this rule deliberately
         # does not prove (scores.psd, foo.psd,
         # extra arguments, missing source, a
@@ -13837,7 +13837,7 @@ def _psd_value_line(node, pair_names, target_name=None):
                 or _count_weightish(source, pair_names) \
                 or _conv_weightish(source, pair_names) \
                 or _interp_weightish(source, pair_names) \
-                or _fft_weightish(source, pair_names) or _fftn_weightish(source, pair_names) or _psd_weightish(source, pair_names) or _csd_weightish(source, pair_names) or _spec_weightish(source, pair_names) or _detrend_weightish(source, pair_names) or _filter_weightish(source, pair_names) or _resample_weightish(source, pair_names) or _decimate_weightish(source, pair_names) or _hilbert_weightish(source, pair_names) or _fft2_weightish(source, pair_names) or _dctn_weightish(source, pair_names) or _dct_weightish(source, pair_names) or _dst_weightish(source, pair_names) or _hfft_weightish(source, pair_names) or (
+                or _fft_weightish(source, pair_names) or _fftn_weightish(source, pair_names) or _psd_weightish(source, pair_names) or _csd_weightish(source, pair_names) or _spec_weightish(source, pair_names) or _detrend_weightish(source, pair_names) or _filter_weightish(source, pair_names) or _resample_weightish(source, pair_names) or _decimate_weightish(source, pair_names) or _medfilt_weightish(source, pair_names) or _hilbert_weightish(source, pair_names) or _fft2_weightish(source, pair_names) or _dctn_weightish(source, pair_names) or _dct_weightish(source, pair_names) or _dst_weightish(source, pair_names) or _hfft_weightish(source, pair_names) or (
                 target_name and _is_weight_name(target_name)
                 and not _nonzero_source_uidish(source)
                 and not isinstance(
@@ -14185,7 +14185,7 @@ def _inc050_psd_weight_lines(tree):
                     or _interp_weightish(source, pair_names) \
                     or _fft_weightish(source, pair_names) \
                     or _fftn_weightish(source, pair_names) \
-                    or _psd_weightish(source, pair_names) or _csd_weightish(source, pair_names) or _spec_weightish(source, pair_names) or _detrend_weightish(source, pair_names) or _filter_weightish(source, pair_names) or _resample_weightish(source, pair_names) or _decimate_weightish(source, pair_names) \
+                    or _psd_weightish(source, pair_names) or _csd_weightish(source, pair_names) or _spec_weightish(source, pair_names) or _detrend_weightish(source, pair_names) or _filter_weightish(source, pair_names) or _resample_weightish(source, pair_names) or _decimate_weightish(source, pair_names) or _medfilt_weightish(source, pair_names) \
                     or _hilbert_weightish(source, pair_names) \
                     or _fft2_weightish(source, pair_names) \
                     or _dctn_weightish(source, pair_names) \
@@ -14250,7 +14250,7 @@ def _inc050_psd_weight_lines(tree):
                     continue  # outer FFTN/RFFTN magnitude is INC048
                 if _hilbert_source(weights, pair_names) is not None:
                     continue  # outer Hilbert envelope is INC049
-                if _csd_source(weights, pair_names) is not None or _spec_source(weights, pair_names) is not None or _detrend_source(weights, pair_names) is not None or _filter_source(weights, pair_names) is not None or _resample_source(weights, pair_names) is not None or _decimate_source(weights, pair_names) is not None:
+                if _csd_source(weights, pair_names) is not None or _spec_source(weights, pair_names) is not None or _detrend_source(weights, pair_names) is not None or _filter_source(weights, pair_names) is not None or _resample_source(weights, pair_names) is not None or _decimate_source(weights, pair_names) is not None or _medfilt_source(weights, pair_names) is not None:
                     continue  # outer cross-spectrum is INC051
                 hits = []
                 direct = _psd_value_line(
@@ -14288,7 +14288,7 @@ def _inc050_psd_weight_lines(tree):
                 or _conv_source(value, pair_names) is not None \
                 or _interp_source(value, pair_names) is not None \
                 or _fft_source(value, pair_names) is not None \
-                or _fftn_source(value, pair_names) is not None or _psd_source(value, pair_names) is not None or _csd_source(value, pair_names) is not None or _spec_source(value, pair_names) is not None or _detrend_source(value, pair_names) is not None or _filter_source(value, pair_names) is not None or _resample_source(value, pair_names) is not None or _decimate_source(value, pair_names) is not None or _hilbert_source(value, pair_names) is not None or _fft2_source(value, pair_names) is not None or _dctn_source(value, pair_names) is not None \
+                or _fftn_source(value, pair_names) is not None or _psd_source(value, pair_names) is not None or _csd_source(value, pair_names) is not None or _spec_source(value, pair_names) is not None or _detrend_source(value, pair_names) is not None or _filter_source(value, pair_names) is not None or _resample_source(value, pair_names) is not None or _decimate_source(value, pair_names) is not None or _medfilt_source(value, pair_names) is not None or _hilbert_source(value, pair_names) is not None or _fft2_source(value, pair_names) is not None or _dctn_source(value, pair_names) is not None \
                 or _hfft_source(value, pair_names) is not None \
                 or _dst_source(value, pair_names) is not None \
                 or _dct_source(value, pair_names) is not None
@@ -14307,7 +14307,7 @@ def _inc050_psd_weight_lines(tree):
                     or _interp_source(value, pair_names)
                     is not None
                     or _fft_source(value, pair_names) is not None \
-                    or _fftn_source(value, pair_names) is not None or _psd_source(value, pair_names) is not None or _csd_source(value, pair_names) is not None or _spec_source(value, pair_names) is not None or _detrend_source(value, pair_names) is not None or _filter_source(value, pair_names) is not None or _resample_source(value, pair_names) is not None or _decimate_source(value, pair_names) is not None or _hilbert_source(value, pair_names) is not None or _fft2_source(value, pair_names) is not None or _dctn_source(value, pair_names) is not None \
+                    or _fftn_source(value, pair_names) is not None or _psd_source(value, pair_names) is not None or _csd_source(value, pair_names) is not None or _spec_source(value, pair_names) is not None or _detrend_source(value, pair_names) is not None or _filter_source(value, pair_names) is not None or _resample_source(value, pair_names) is not None or _decimate_source(value, pair_names) is not None or _medfilt_source(value, pair_names) is not None or _hilbert_source(value, pair_names) is not None or _fft2_source(value, pair_names) is not None or _dctn_source(value, pair_names) is not None \
                     or _hfft_source(value, pair_names) is not None \
                     or _dst_source(value, pair_names) is not None \
                     or _dct_source(value, pair_names) is not None) \
@@ -14701,7 +14701,7 @@ def _csd_value_line(node, pair_names, target_name=None):
         # Welch/periodogram PSD of this vector is
         # INC050 (the outer spectral-density op), not here.
         return None
-    if _spec_source(node, pair_names) is not None or _detrend_source(node, pair_names) is not None or _filter_source(node, pair_names) is not None or _resample_source(node, pair_names) is not None or _decimate_source(node, pair_names) is not None:
+    if _spec_source(node, pair_names) is not None or _detrend_source(node, pair_names) is not None or _filter_source(node, pair_names) is not None or _resample_source(node, pair_names) is not None or _decimate_source(node, pair_names) is not None or _medfilt_source(node, pair_names) is not None:
         # Spectrogram of this vector is INC052 (the
         # outer spectrogram op), not here.
         return None
@@ -14735,7 +14735,7 @@ def _csd_value_line(node, pair_names, target_name=None):
         return None
     sources = _csd_sources(node, pair_names)
     if sources is None and isinstance(node, ast.Call) \
-            and _call_name(node) in ("csd", "coherence", "spectrogram", "detrend", "lfilter", "filtfilt", "savgol_filter", "resample", "resample_poly", "decimate", "welch", "periodogram", "hilbert", "hilbert2", "fftn", "rfftn", "fft2", "rfft2", "dctn", "dstn", "hfft", "dct", "dst", "rfft", "fft"):
+            and _call_name(node) in ("csd", "coherence", "spectrogram", "detrend", "lfilter", "filtfilt", "savgol_filter", "resample", "resample_poly", "decimate", "medfilt", "welch", "periodogram", "hilbert", "hilbert2", "fftn", "rfftn", "fft2", "rfft2", "dctn", "dstn", "hfft", "dct", "dst", "rfft", "fft"):
         # A CSD/transform form this rule deliberately
         # does not prove (scores.csd, foo.csd,
         # extra arguments, missing source, a
@@ -14783,7 +14783,7 @@ def _csd_value_line(node, pair_names, target_name=None):
                or _fft_weightish(s, pair_names)
                or _fftn_weightish(s, pair_names)
                or _psd_weightish(s, pair_names)
-               or _csd_weightish(s, pair_names) or _spec_weightish(s, pair_names) or _detrend_weightish(s, pair_names) or _filter_weightish(s, pair_names) or _resample_weightish(s, pair_names) or _decimate_weightish(s, pair_names)
+               or _csd_weightish(s, pair_names) or _spec_weightish(s, pair_names) or _detrend_weightish(s, pair_names) or _filter_weightish(s, pair_names) or _resample_weightish(s, pair_names) or _decimate_weightish(s, pair_names) or _medfilt_weightish(s, pair_names)
                or _hilbert_weightish(s, pair_names)
                or _fft2_weightish(s, pair_names)
                or _dctn_weightish(s, pair_names)
@@ -15128,7 +15128,7 @@ def _inc051_csd_weight_lines(tree):
                    or _fft_weightish(s, pair_names)
                    or _fftn_weightish(s, pair_names)
                    or _psd_weightish(s, pair_names)
-                   or _csd_weightish(s, pair_names) or _spec_weightish(s, pair_names) or _detrend_weightish(s, pair_names) or _filter_weightish(s, pair_names) or _resample_weightish(s, pair_names) or _decimate_weightish(s, pair_names)
+                   or _csd_weightish(s, pair_names) or _spec_weightish(s, pair_names) or _detrend_weightish(s, pair_names) or _filter_weightish(s, pair_names) or _resample_weightish(s, pair_names) or _decimate_weightish(s, pair_names) or _medfilt_weightish(s, pair_names)
                    or _hilbert_weightish(s, pair_names)
                    or _fft2_weightish(s, pair_names)
                    or _dctn_weightish(s, pair_names)
@@ -15197,7 +15197,7 @@ def _inc051_csd_weight_lines(tree):
                     continue  # outer Hilbert envelope is INC049
                 if _psd_source(weights, pair_names) is not None:
                     continue  # outer Welch/periodogram PSD is INC050
-                if _spec_source(weights, pair_names) is not None or _detrend_source(weights, pair_names) is not None or _filter_source(weights, pair_names) is not None or _resample_source(weights, pair_names) is not None or _decimate_source(weights, pair_names) is not None:
+                if _spec_source(weights, pair_names) is not None or _detrend_source(weights, pair_names) is not None or _filter_source(weights, pair_names) is not None or _resample_source(weights, pair_names) is not None or _decimate_source(weights, pair_names) is not None or _medfilt_source(weights, pair_names) is not None:
                     continue  # outer spectrogram is INC052
                 hits = []
                 direct = _csd_value_line(
@@ -15235,7 +15235,7 @@ def _inc051_csd_weight_lines(tree):
                 or _conv_source(value, pair_names) is not None \
                 or _interp_source(value, pair_names) is not None \
                 or _fft_source(value, pair_names) is not None \
-                or _fftn_source(value, pair_names) is not None or _psd_source(value, pair_names) is not None or _csd_source(value, pair_names) is not None or _spec_source(value, pair_names) is not None or _detrend_source(value, pair_names) is not None or _filter_source(value, pair_names) is not None or _resample_source(value, pair_names) is not None or _decimate_source(value, pair_names) is not None or _hilbert_source(value, pair_names) is not None or _fft2_source(value, pair_names) is not None or _dctn_source(value, pair_names) is not None \
+                or _fftn_source(value, pair_names) is not None or _psd_source(value, pair_names) is not None or _csd_source(value, pair_names) is not None or _spec_source(value, pair_names) is not None or _detrend_source(value, pair_names) is not None or _filter_source(value, pair_names) is not None or _resample_source(value, pair_names) is not None or _decimate_source(value, pair_names) is not None or _medfilt_source(value, pair_names) is not None or _hilbert_source(value, pair_names) is not None or _fft2_source(value, pair_names) is not None or _dctn_source(value, pair_names) is not None \
                 or _hfft_source(value, pair_names) is not None \
                 or _dst_source(value, pair_names) is not None \
                 or _dct_source(value, pair_names) is not None
@@ -15254,7 +15254,7 @@ def _inc051_csd_weight_lines(tree):
                     or _interp_source(value, pair_names)
                     is not None
                     or _fft_source(value, pair_names) is not None \
-                    or _fftn_source(value, pair_names) is not None or _psd_source(value, pair_names) is not None or _csd_source(value, pair_names) is not None or _spec_source(value, pair_names) is not None or _detrend_source(value, pair_names) is not None or _filter_source(value, pair_names) is not None or _resample_source(value, pair_names) is not None or _decimate_source(value, pair_names) is not None or _hilbert_source(value, pair_names) is not None or _fft2_source(value, pair_names) is not None or _dctn_source(value, pair_names) is not None \
+                    or _fftn_source(value, pair_names) is not None or _psd_source(value, pair_names) is not None or _csd_source(value, pair_names) is not None or _spec_source(value, pair_names) is not None or _detrend_source(value, pair_names) is not None or _filter_source(value, pair_names) is not None or _resample_source(value, pair_names) is not None or _decimate_source(value, pair_names) is not None or _medfilt_source(value, pair_names) is not None or _hilbert_source(value, pair_names) is not None or _fft2_source(value, pair_names) is not None or _dctn_source(value, pair_names) is not None \
                     or _hfft_source(value, pair_names) is not None \
                     or _dst_source(value, pair_names) is not None \
                     or _dct_source(value, pair_names) is not None) \
@@ -15640,7 +15640,7 @@ def _spec_value_line(node, pair_names, target_name=None):
         return None
     source = _spec_source(node, pair_names)
     if source is None and isinstance(node, ast.Call) \
-            and _call_name(node) in ("spectrogram", "detrend", "lfilter", "filtfilt", "savgol_filter", "resample", "resample_poly", "decimate", "welch", "periodogram", "csd", "coherence", "hilbert", "hilbert2", "fftn", "rfftn", "fft2", "rfft2", "dctn", "dstn", "hfft", "dct", "dst", "rfft", "fft"):
+            and _call_name(node) in ("spectrogram", "detrend", "lfilter", "filtfilt", "savgol_filter", "resample", "resample_poly", "decimate", "medfilt", "welch", "periodogram", "csd", "coherence", "hilbert", "hilbert2", "fftn", "rfftn", "fft2", "rfft2", "dctn", "dstn", "hfft", "dct", "dst", "rfft", "fft"):
         # A spectrogram/transform form this rule deliberately
         # does not prove (scores.spectrogram, foo.spectrogram,
         # extra arguments, missing source, a
@@ -15693,7 +15693,7 @@ def _spec_value_line(node, pair_names, target_name=None):
                 or _count_weightish(source, pair_names) \
                 or _conv_weightish(source, pair_names) \
                 or _interp_weightish(source, pair_names) \
-                or _fft_weightish(source, pair_names) or _fftn_weightish(source, pair_names) or _spec_weightish(source, pair_names) or _detrend_weightish(source, pair_names) or _filter_weightish(source, pair_names) or _resample_weightish(source, pair_names) or _decimate_weightish(source, pair_names) or _csd_weightish(source, pair_names) or _spec_weightish(source, pair_names) or _detrend_weightish(source, pair_names) or _filter_weightish(source, pair_names) or _resample_weightish(source, pair_names) or _decimate_weightish(source, pair_names) or _hilbert_weightish(source, pair_names) or _fft2_weightish(source, pair_names) or _dctn_weightish(source, pair_names) or _dct_weightish(source, pair_names) or _dst_weightish(source, pair_names) or _hfft_weightish(source, pair_names) or (
+                or _fft_weightish(source, pair_names) or _fftn_weightish(source, pair_names) or _spec_weightish(source, pair_names) or _detrend_weightish(source, pair_names) or _filter_weightish(source, pair_names) or _resample_weightish(source, pair_names) or _decimate_weightish(source, pair_names) or _medfilt_weightish(source, pair_names) or _csd_weightish(source, pair_names) or _spec_weightish(source, pair_names) or _detrend_weightish(source, pair_names) or _filter_weightish(source, pair_names) or _resample_weightish(source, pair_names) or _decimate_weightish(source, pair_names) or _medfilt_weightish(source, pair_names) or _hilbert_weightish(source, pair_names) or _fft2_weightish(source, pair_names) or _dctn_weightish(source, pair_names) or _dct_weightish(source, pair_names) or _dst_weightish(source, pair_names) or _hfft_weightish(source, pair_names) or (
                 target_name and _is_weight_name(target_name)
                 and not _nonzero_source_uidish(source)
                 and not isinstance(
@@ -16045,7 +16045,7 @@ def _inc052_spec_weight_lines(tree):
                     or _interp_weightish(source, pair_names) \
                     or _fft_weightish(source, pair_names) \
                     or _fftn_weightish(source, pair_names) \
-                    or _spec_weightish(source, pair_names) or _detrend_weightish(source, pair_names) or _filter_weightish(source, pair_names) or _resample_weightish(source, pair_names) or _decimate_weightish(source, pair_names) or _csd_weightish(source, pair_names) or _spec_weightish(source, pair_names) or _detrend_weightish(source, pair_names) or _filter_weightish(source, pair_names) or _resample_weightish(source, pair_names) or _decimate_weightish(source, pair_names) \
+                    or _spec_weightish(source, pair_names) or _detrend_weightish(source, pair_names) or _filter_weightish(source, pair_names) or _resample_weightish(source, pair_names) or _decimate_weightish(source, pair_names) or _medfilt_weightish(source, pair_names) or _csd_weightish(source, pair_names) or _spec_weightish(source, pair_names) or _detrend_weightish(source, pair_names) or _filter_weightish(source, pair_names) or _resample_weightish(source, pair_names) or _decimate_weightish(source, pair_names) or _medfilt_weightish(source, pair_names) \
                     or _hilbert_weightish(source, pair_names) \
                     or _fft2_weightish(source, pair_names) \
                     or _dctn_weightish(source, pair_names) \
@@ -16150,7 +16150,7 @@ def _inc052_spec_weight_lines(tree):
                 or _conv_source(value, pair_names) is not None \
                 or _interp_source(value, pair_names) is not None \
                 or _fft_source(value, pair_names) is not None \
-                or _fftn_source(value, pair_names) is not None or _psd_source(value, pair_names) is not None or _csd_source(value, pair_names) is not None or _spec_source(value, pair_names) is not None or _detrend_source(value, pair_names) is not None or _filter_source(value, pair_names) is not None or _resample_source(value, pair_names) is not None or _decimate_source(value, pair_names) is not None or _hilbert_source(value, pair_names) is not None or _fft2_source(value, pair_names) is not None or _dctn_source(value, pair_names) is not None \
+                or _fftn_source(value, pair_names) is not None or _psd_source(value, pair_names) is not None or _csd_source(value, pair_names) is not None or _spec_source(value, pair_names) is not None or _detrend_source(value, pair_names) is not None or _filter_source(value, pair_names) is not None or _resample_source(value, pair_names) is not None or _decimate_source(value, pair_names) is not None or _medfilt_source(value, pair_names) is not None or _hilbert_source(value, pair_names) is not None or _fft2_source(value, pair_names) is not None or _dctn_source(value, pair_names) is not None \
                 or _hfft_source(value, pair_names) is not None \
                 or _dst_source(value, pair_names) is not None \
                 or _dct_source(value, pair_names) is not None
@@ -16169,7 +16169,7 @@ def _inc052_spec_weight_lines(tree):
                     or _interp_source(value, pair_names)
                     is not None
                     or _fft_source(value, pair_names) is not None \
-                    or _fftn_source(value, pair_names) is not None or _psd_source(value, pair_names) is not None or _csd_source(value, pair_names) is not None or _spec_source(value, pair_names) is not None or _detrend_source(value, pair_names) is not None or _filter_source(value, pair_names) is not None or _resample_source(value, pair_names) is not None or _decimate_source(value, pair_names) is not None or _hilbert_source(value, pair_names) is not None or _fft2_source(value, pair_names) is not None or _dctn_source(value, pair_names) is not None \
+                    or _fftn_source(value, pair_names) is not None or _psd_source(value, pair_names) is not None or _csd_source(value, pair_names) is not None or _spec_source(value, pair_names) is not None or _detrend_source(value, pair_names) is not None or _filter_source(value, pair_names) is not None or _resample_source(value, pair_names) is not None or _decimate_source(value, pair_names) is not None or _medfilt_source(value, pair_names) is not None or _hilbert_source(value, pair_names) is not None or _fft2_source(value, pair_names) is not None or _dctn_source(value, pair_names) is not None \
                     or _hfft_source(value, pair_names) is not None \
                     or _dst_source(value, pair_names) is not None \
                     or _dct_source(value, pair_names) is not None) \
@@ -16511,7 +16511,7 @@ def _detrend_value_line(node, pair_names, target_name=None):
         # FFTN/RFFTN magnitude of this vector is INC048
         # (the outer n-dimensional op), not here.
         return None
-    if _hilbert_source(node, pair_names) is not None or _psd_source(node, pair_names) is not None or _csd_source(node, pair_names) is not None or _spec_source(node, pair_names) is not None or _filter_source(node, pair_names) is not None or _resample_source(node, pair_names) is not None or _decimate_source(node, pair_names) is not None:
+    if _hilbert_source(node, pair_names) is not None or _psd_source(node, pair_names) is not None or _csd_source(node, pair_names) is not None or _spec_source(node, pair_names) is not None or _filter_source(node, pair_names) is not None or _resample_source(node, pair_names) is not None or _decimate_source(node, pair_names) is not None or _medfilt_source(node, pair_names) is not None:
         # PSD of this vector is INC050 (the outer
         # spectral-density op), not here.
         return None
@@ -16547,7 +16547,7 @@ def _detrend_value_line(node, pair_names, target_name=None):
         return None
     source = _detrend_source(node, pair_names)
     if source is None and isinstance(node, ast.Call) \
-            and _call_name(node) in ("hilbert", "hilbert2", "welch", "periodogram", "csd", "coherence", "spectrogram", "detrend", "lfilter", "filtfilt", "savgol_filter", "resample", "resample_poly", "decimate", "fftn", "rfftn", "fft2", "rfft2", "dctn", "dstn", "hfft", "dct", "dst", "rfft", "fft"):
+            and _call_name(node) in ("hilbert", "hilbert2", "welch", "periodogram", "csd", "coherence", "spectrogram", "detrend", "lfilter", "filtfilt", "savgol_filter", "resample", "resample_poly", "decimate", "medfilt", "fftn", "rfftn", "fft2", "rfft2", "dctn", "dstn", "hfft", "dct", "dst", "rfft", "fft"):
         # A detrend/transform form this rule deliberately
         # does not prove (scores.detrend, foo.detrend,
         # extra arguments, missing source, a
@@ -16600,7 +16600,7 @@ def _detrend_value_line(node, pair_names, target_name=None):
                 or _count_weightish(source, pair_names) \
                 or _conv_weightish(source, pair_names) \
                 or _interp_weightish(source, pair_names) \
-                or _fft_weightish(source, pair_names) or _fftn_weightish(source, pair_names) or _detrend_weightish(source, pair_names) or _filter_weightish(source, pair_names) or _resample_weightish(source, pair_names) or _decimate_weightish(source, pair_names) or _psd_weightish(source, pair_names) or _csd_weightish(source, pair_names) or _spec_weightish(source, pair_names) or _detrend_weightish(source, pair_names) or _filter_weightish(source, pair_names) or _resample_weightish(source, pair_names) or _decimate_weightish(source, pair_names) or _fft2_weightish(source, pair_names) or _dctn_weightish(source, pair_names) or _dct_weightish(source, pair_names) or _dst_weightish(source, pair_names) or _hfft_weightish(source, pair_names) or (
+                or _fft_weightish(source, pair_names) or _fftn_weightish(source, pair_names) or _detrend_weightish(source, pair_names) or _filter_weightish(source, pair_names) or _resample_weightish(source, pair_names) or _decimate_weightish(source, pair_names) or _medfilt_weightish(source, pair_names) or _psd_weightish(source, pair_names) or _csd_weightish(source, pair_names) or _spec_weightish(source, pair_names) or _detrend_weightish(source, pair_names) or _filter_weightish(source, pair_names) or _resample_weightish(source, pair_names) or _decimate_weightish(source, pair_names) or _medfilt_weightish(source, pair_names) or _fft2_weightish(source, pair_names) or _dctn_weightish(source, pair_names) or _dct_weightish(source, pair_names) or _dst_weightish(source, pair_names) or _hfft_weightish(source, pair_names) or (
                 target_name and _is_weight_name(target_name)
                 and not _nonzero_source_uidish(source)
                 and not isinstance(
@@ -16765,7 +16765,7 @@ def _inc053_detrend_weight_lines(tree):
                 if _fftn_source(weights, pair_names) \
                         is not None:
                     continue  # outer FFTN/RFFTN magnitude is INC048
-                if _hilbert_source(weights, pair_names) is not None or _psd_source(weights, pair_names) is not None or _csd_source(weights, pair_names) is not None or _spec_source(weights, pair_names) is not None or _filter_source(weights, pair_names) is not None or _resample_source(weights, pair_names) is not None or _decimate_source(weights, pair_names) is not None:
+                if _hilbert_source(weights, pair_names) is not None or _psd_source(weights, pair_names) is not None or _csd_source(weights, pair_names) is not None or _spec_source(weights, pair_names) is not None or _filter_source(weights, pair_names) is not None or _resample_source(weights, pair_names) is not None or _decimate_source(weights, pair_names) is not None or _medfilt_source(weights, pair_names) is not None:
                     continue  # outer Hilbert/PSD/CSD/spectrogram is INC049-INC052
                 hits = []
                 direct = _detrend_value_line(
@@ -16801,7 +16801,7 @@ def _inc053_detrend_weight_lines(tree):
                 or _conv_source(value, pair_names) is not None \
                 or _interp_source(value, pair_names) is not None \
                 or _fft_source(value, pair_names) is not None \
-                or _fftn_source(value, pair_names) is not None or _detrend_source(value, pair_names) is not None or _filter_source(value, pair_names) is not None or _resample_source(value, pair_names) is not None or _decimate_source(value, pair_names) is not None or _psd_source(value, pair_names) is not None or _csd_source(value, pair_names) is not None or _spec_source(value, pair_names) is not None or _detrend_source(value, pair_names) is not None or _filter_source(value, pair_names) is not None or _resample_source(value, pair_names) is not None or _decimate_source(value, pair_names) is not None or _fft2_source(value, pair_names) is not None or _dctn_source(value, pair_names) is not None \
+                or _fftn_source(value, pair_names) is not None or _detrend_source(value, pair_names) is not None or _filter_source(value, pair_names) is not None or _resample_source(value, pair_names) is not None or _decimate_source(value, pair_names) is not None or _medfilt_source(value, pair_names) is not None or _psd_source(value, pair_names) is not None or _csd_source(value, pair_names) is not None or _spec_source(value, pair_names) is not None or _detrend_source(value, pair_names) is not None or _filter_source(value, pair_names) is not None or _resample_source(value, pair_names) is not None or _decimate_source(value, pair_names) is not None or _medfilt_source(value, pair_names) is not None or _fft2_source(value, pair_names) is not None or _dctn_source(value, pair_names) is not None \
                 or _hfft_source(value, pair_names) is not None \
                 or _dst_source(value, pair_names) is not None \
                 or _dct_source(value, pair_names) is not None
@@ -16820,7 +16820,7 @@ def _inc053_detrend_weight_lines(tree):
                     or _interp_source(value, pair_names)
                     is not None
                     or _fft_source(value, pair_names) is not None \
-                    or _fftn_source(value, pair_names) is not None or _detrend_source(value, pair_names) is not None or _filter_source(value, pair_names) is not None or _resample_source(value, pair_names) is not None or _decimate_source(value, pair_names) is not None or _psd_source(value, pair_names) is not None or _csd_source(value, pair_names) is not None or _spec_source(value, pair_names) is not None or _detrend_source(value, pair_names) is not None or _filter_source(value, pair_names) is not None or _resample_source(value, pair_names) is not None or _decimate_source(value, pair_names) is not None or _fft2_source(value, pair_names) is not None or _dctn_source(value, pair_names) is not None \
+                    or _fftn_source(value, pair_names) is not None or _detrend_source(value, pair_names) is not None or _filter_source(value, pair_names) is not None or _resample_source(value, pair_names) is not None or _decimate_source(value, pair_names) is not None or _medfilt_source(value, pair_names) is not None or _psd_source(value, pair_names) is not None or _csd_source(value, pair_names) is not None or _spec_source(value, pair_names) is not None or _detrend_source(value, pair_names) is not None or _filter_source(value, pair_names) is not None or _resample_source(value, pair_names) is not None or _decimate_source(value, pair_names) is not None or _medfilt_source(value, pair_names) is not None or _fft2_source(value, pair_names) is not None or _dctn_source(value, pair_names) is not None \
                     or _hfft_source(value, pair_names) is not None \
                     or _dst_source(value, pair_names) is not None \
                     or _dct_source(value, pair_names) is not None) \
@@ -17165,7 +17165,7 @@ def _filter_value_line(node, pair_names, target_name=None):
         # FFTN/RFFTN magnitude of this vector is INC048
         # (the outer n-dimensional op), not here.
         return None
-    if _hilbert_source(node, pair_names) is not None or _psd_source(node, pair_names) is not None or _csd_source(node, pair_names) is not None or _spec_source(node, pair_names) is not None or _detrend_source(node, pair_names) is not None or _resample_source(node, pair_names) is not None or _decimate_source(node, pair_names) is not None:
+    if _hilbert_source(node, pair_names) is not None or _psd_source(node, pair_names) is not None or _csd_source(node, pair_names) is not None or _spec_source(node, pair_names) is not None or _detrend_source(node, pair_names) is not None or _resample_source(node, pair_names) is not None or _decimate_source(node, pair_names) is not None or _medfilt_source(node, pair_names) is not None:
         # PSD of this vector is INC050 (the outer
         # spectral-density op), not here.
         return None
@@ -17199,7 +17199,7 @@ def _filter_value_line(node, pair_names, target_name=None):
         return None
     source = _filter_source(node, pair_names)
     if source is None and isinstance(node, ast.Call) \
-            and _call_name(node) in ("hilbert", "hilbert2", "welch", "periodogram", "csd", "coherence", "spectrogram", "detrend", "lfilter", "filtfilt", "savgol_filter", "resample", "resample_poly", "decimate", "fftn", "rfftn", "fft2", "rfft2", "dctn", "dstn", "hfft", "dct", "dst", "rfft", "fft"):
+            and _call_name(node) in ("hilbert", "hilbert2", "welch", "periodogram", "csd", "coherence", "spectrogram", "detrend", "lfilter", "filtfilt", "savgol_filter", "resample", "resample_poly", "decimate", "medfilt", "fftn", "rfftn", "fft2", "rfft2", "dctn", "dstn", "hfft", "dct", "dst", "rfft", "fft"):
         # A filter/transform form this rule deliberately
         # does not prove (scores.filter, foo.filter,
         # extra arguments, missing source, a
@@ -17252,7 +17252,7 @@ def _filter_value_line(node, pair_names, target_name=None):
                 or _count_weightish(source, pair_names) \
                 or _conv_weightish(source, pair_names) \
                 or _interp_weightish(source, pair_names) \
-                or _fft_weightish(source, pair_names) or _fftn_weightish(source, pair_names) or _detrend_weightish(source, pair_names) or _psd_weightish(source, pair_names) or _csd_weightish(source, pair_names) or _spec_weightish(source, pair_names) or _filter_weightish(source, pair_names) or _resample_weightish(source, pair_names) or _decimate_weightish(source, pair_names) or _fft2_weightish(source, pair_names) or _dctn_weightish(source, pair_names) or _dct_weightish(source, pair_names) or _dst_weightish(source, pair_names) or _hfft_weightish(source, pair_names) or (
+                or _fft_weightish(source, pair_names) or _fftn_weightish(source, pair_names) or _detrend_weightish(source, pair_names) or _psd_weightish(source, pair_names) or _csd_weightish(source, pair_names) or _spec_weightish(source, pair_names) or _filter_weightish(source, pair_names) or _resample_weightish(source, pair_names) or _decimate_weightish(source, pair_names) or _medfilt_weightish(source, pair_names) or _fft2_weightish(source, pair_names) or _dctn_weightish(source, pair_names) or _dct_weightish(source, pair_names) or _dst_weightish(source, pair_names) or _hfft_weightish(source, pair_names) or (
                 target_name and _is_weight_name(target_name)
                 and not _nonzero_source_uidish(source)
                 and not isinstance(
@@ -17417,7 +17417,7 @@ def _inc054_filter_weight_lines(tree):
                 if _fftn_source(weights, pair_names) \
                         is not None:
                     continue  # outer FFTN/RFFTN magnitude is INC048
-                if _hilbert_source(weights, pair_names) is not None or _psd_source(weights, pair_names) is not None or _csd_source(weights, pair_names) is not None or _spec_source(weights, pair_names) is not None or _detrend_source(weights, pair_names) is not None or _resample_source(weights, pair_names) is not None or _decimate_source(weights, pair_names) is not None:
+                if _hilbert_source(weights, pair_names) is not None or _psd_source(weights, pair_names) is not None or _csd_source(weights, pair_names) is not None or _spec_source(weights, pair_names) is not None or _detrend_source(weights, pair_names) is not None or _resample_source(weights, pair_names) is not None or _decimate_source(weights, pair_names) is not None or _medfilt_source(weights, pair_names) is not None:
                     continue  # outer Hilbert/PSD/CSD/spectrogram is INC049-INC052
                 hits = []
                 direct = _filter_value_line(
@@ -17453,7 +17453,7 @@ def _inc054_filter_weight_lines(tree):
                 or _conv_source(value, pair_names) is not None \
                 or _interp_source(value, pair_names) is not None \
                 or _fft_source(value, pair_names) is not None \
-                or _fftn_source(value, pair_names) is not None or _detrend_source(value, pair_names) is not None or _psd_source(value, pair_names) is not None or _csd_source(value, pair_names) is not None or _spec_source(value, pair_names) is not None or _filter_source(value, pair_names) is not None or _resample_source(value, pair_names) is not None or _decimate_source(value, pair_names) is not None or _fft2_source(value, pair_names) is not None or _dctn_source(value, pair_names) is not None \
+                or _fftn_source(value, pair_names) is not None or _detrend_source(value, pair_names) is not None or _psd_source(value, pair_names) is not None or _csd_source(value, pair_names) is not None or _spec_source(value, pair_names) is not None or _filter_source(value, pair_names) is not None or _resample_source(value, pair_names) is not None or _decimate_source(value, pair_names) is not None or _medfilt_source(value, pair_names) is not None or _fft2_source(value, pair_names) is not None or _dctn_source(value, pair_names) is not None \
                 or _hfft_source(value, pair_names) is not None \
                 or _dst_source(value, pair_names) is not None \
                 or _dct_source(value, pair_names) is not None
@@ -17472,7 +17472,7 @@ def _inc054_filter_weight_lines(tree):
                     or _interp_source(value, pair_names)
                     is not None
                     or _fft_source(value, pair_names) is not None \
-                    or _fftn_source(value, pair_names) is not None or _detrend_source(value, pair_names) is not None or _psd_source(value, pair_names) is not None or _csd_source(value, pair_names) is not None or _spec_source(value, pair_names) is not None or _filter_source(value, pair_names) is not None or _resample_source(value, pair_names) is not None or _decimate_source(value, pair_names) is not None or _fft2_source(value, pair_names) is not None or _dctn_source(value, pair_names) is not None \
+                    or _fftn_source(value, pair_names) is not None or _detrend_source(value, pair_names) is not None or _psd_source(value, pair_names) is not None or _csd_source(value, pair_names) is not None or _spec_source(value, pair_names) is not None or _filter_source(value, pair_names) is not None or _resample_source(value, pair_names) is not None or _decimate_source(value, pair_names) is not None or _medfilt_source(value, pair_names) is not None or _fft2_source(value, pair_names) is not None or _dctn_source(value, pair_names) is not None \
                     or _hfft_source(value, pair_names) is not None \
                     or _dst_source(value, pair_names) is not None \
                     or _dct_source(value, pair_names) is not None) \
@@ -17841,7 +17841,7 @@ def _resample_value_line(node, pair_names, target_name=None):
         return None
     source = _resample_source(node, pair_names)
     if source is None and isinstance(node, ast.Call) \
-            and _call_name(node) in ("hilbert", "hilbert2", "welch", "periodogram", "csd", "coherence", "spectrogram", "detrend", "lfilter", "filtfilt", "savgol_filter", "resample", "resample_poly", "decimate", "fftn", "rfftn", "fft2", "rfft2", "dctn", "dstn", "hfft", "dct", "dst", "rfft", "fft"):
+            and _call_name(node) in ("hilbert", "hilbert2", "welch", "periodogram", "csd", "coherence", "spectrogram", "detrend", "lfilter", "filtfilt", "savgol_filter", "resample", "resample_poly", "decimate", "medfilt", "fftn", "rfftn", "fft2", "rfft2", "dctn", "dstn", "hfft", "dct", "dst", "rfft", "fft"):
         # A resample/transform form this rule deliberately
         # does not prove (scores.resample, foo.resample,
         # extra arguments, missing source, a
@@ -17894,7 +17894,7 @@ def _resample_value_line(node, pair_names, target_name=None):
                 or _count_weightish(source, pair_names) \
                 or _conv_weightish(source, pair_names) \
                 or _interp_weightish(source, pair_names) \
-                or _fft_weightish(source, pair_names) or _fftn_weightish(source, pair_names) or _detrend_weightish(source, pair_names) or _psd_weightish(source, pair_names) or _csd_weightish(source, pair_names) or _spec_weightish(source, pair_names) or _filter_weightish(source, pair_names) or _resample_weightish(source, pair_names) or _decimate_weightish(source, pair_names) or _fft2_weightish(source, pair_names) or _dctn_weightish(source, pair_names) or _dct_weightish(source, pair_names) or _dst_weightish(source, pair_names) or _hfft_weightish(source, pair_names) or (
+                or _fft_weightish(source, pair_names) or _fftn_weightish(source, pair_names) or _detrend_weightish(source, pair_names) or _psd_weightish(source, pair_names) or _csd_weightish(source, pair_names) or _spec_weightish(source, pair_names) or _filter_weightish(source, pair_names) or _resample_weightish(source, pair_names) or _decimate_weightish(source, pair_names) or _medfilt_weightish(source, pair_names) or _fft2_weightish(source, pair_names) or _dctn_weightish(source, pair_names) or _dct_weightish(source, pair_names) or _dst_weightish(source, pair_names) or _hfft_weightish(source, pair_names) or (
                 target_name and _is_weight_name(target_name)
                 and not _nonzero_source_uidish(source)
                 and not isinstance(
@@ -18095,7 +18095,7 @@ def _inc055_resample_weight_lines(tree):
                 or _conv_source(value, pair_names) is not None \
                 or _interp_source(value, pair_names) is not None \
                 or _fft_source(value, pair_names) is not None \
-                or _fftn_source(value, pair_names) is not None or _detrend_source(value, pair_names) is not None or _psd_source(value, pair_names) is not None or _csd_source(value, pair_names) is not None or _spec_source(value, pair_names) is not None or _filter_source(value, pair_names) is not None or _resample_source(value, pair_names) is not None or _decimate_source(value, pair_names) is not None or _fft2_source(value, pair_names) is not None or _dctn_source(value, pair_names) is not None \
+                or _fftn_source(value, pair_names) is not None or _detrend_source(value, pair_names) is not None or _psd_source(value, pair_names) is not None or _csd_source(value, pair_names) is not None or _spec_source(value, pair_names) is not None or _filter_source(value, pair_names) is not None or _resample_source(value, pair_names) is not None or _decimate_source(value, pair_names) is not None or _medfilt_source(value, pair_names) is not None or _fft2_source(value, pair_names) is not None or _dctn_source(value, pair_names) is not None \
                 or _hfft_source(value, pair_names) is not None \
                 or _dst_source(value, pair_names) is not None \
                 or _dct_source(value, pair_names) is not None
@@ -18114,7 +18114,7 @@ def _inc055_resample_weight_lines(tree):
                     or _interp_source(value, pair_names)
                     is not None
                     or _fft_source(value, pair_names) is not None \
-                    or _fftn_source(value, pair_names) is not None or _detrend_source(value, pair_names) is not None or _psd_source(value, pair_names) is not None or _csd_source(value, pair_names) is not None or _spec_source(value, pair_names) is not None or _filter_source(value, pair_names) is not None or _resample_source(value, pair_names) is not None or _decimate_source(value, pair_names) is not None or _fft2_source(value, pair_names) is not None or _dctn_source(value, pair_names) is not None \
+                    or _fftn_source(value, pair_names) is not None or _detrend_source(value, pair_names) is not None or _psd_source(value, pair_names) is not None or _csd_source(value, pair_names) is not None or _spec_source(value, pair_names) is not None or _filter_source(value, pair_names) is not None or _resample_source(value, pair_names) is not None or _decimate_source(value, pair_names) is not None or _medfilt_source(value, pair_names) is not None or _fft2_source(value, pair_names) is not None or _dctn_source(value, pair_names) is not None \
                     or _hfft_source(value, pair_names) is not None \
                     or _dst_source(value, pair_names) is not None \
                     or _dct_source(value, pair_names) is not None) \
@@ -18471,7 +18471,7 @@ def _decimate_value_line(node, pair_names, target_name=None):
         return None
     source = _decimate_source(node, pair_names)
     if source is None and isinstance(node, ast.Call) \
-            and _call_name(node) in ("hilbert", "hilbert2", "welch", "periodogram", "csd", "coherence", "spectrogram", "detrend", "lfilter", "filtfilt", "savgol_filter", "resample", "resample_poly", "decimate", "fftn", "rfftn", "fft2", "rfft2", "dctn", "dstn", "hfft", "dct", "dst", "rfft", "fft"):
+            and _call_name(node) in ("hilbert", "hilbert2", "welch", "periodogram", "csd", "coherence", "spectrogram", "detrend", "lfilter", "filtfilt", "savgol_filter", "resample", "resample_poly", "decimate", "medfilt", "fftn", "rfftn", "fft2", "rfft2", "dctn", "dstn", "hfft", "dct", "dst", "rfft", "fft"):
         # A decimate/transform form this rule deliberately
         # does not prove (scores.decimate, foo.decimate,
         # extra arguments, missing source, a
@@ -18524,7 +18524,7 @@ def _decimate_value_line(node, pair_names, target_name=None):
                 or _count_weightish(source, pair_names) \
                 or _conv_weightish(source, pair_names) \
                 or _interp_weightish(source, pair_names) \
-                or _fft_weightish(source, pair_names) or _fftn_weightish(source, pair_names) or _detrend_weightish(source, pair_names) or _psd_weightish(source, pair_names) or _csd_weightish(source, pair_names) or _spec_weightish(source, pair_names) or _filter_weightish(source, pair_names) or _decimate_weightish(source, pair_names) or _resample_weightish(source, pair_names) or _fft2_weightish(source, pair_names) or _dctn_weightish(source, pair_names) or _dct_weightish(source, pair_names) or _dst_weightish(source, pair_names) or _hfft_weightish(source, pair_names) or (
+                or _fft_weightish(source, pair_names) or _fftn_weightish(source, pair_names) or _detrend_weightish(source, pair_names) or _psd_weightish(source, pair_names) or _csd_weightish(source, pair_names) or _spec_weightish(source, pair_names) or _filter_weightish(source, pair_names) or _decimate_weightish(source, pair_names) or _medfilt_weightish(source, pair_names) or _resample_weightish(source, pair_names) or _fft2_weightish(source, pair_names) or _dctn_weightish(source, pair_names) or _dct_weightish(source, pair_names) or _dst_weightish(source, pair_names) or _hfft_weightish(source, pair_names) or (
                 target_name and _is_weight_name(target_name)
                 and not _nonzero_source_uidish(source)
                 and not isinstance(
@@ -18721,7 +18721,7 @@ def _inc056_decimate_weight_lines(tree):
                 or _conv_source(value, pair_names) is not None \
                 or _interp_source(value, pair_names) is not None \
                 or _fft_source(value, pair_names) is not None \
-                or _fftn_source(value, pair_names) is not None or _detrend_source(value, pair_names) is not None or _psd_source(value, pair_names) is not None or _csd_source(value, pair_names) is not None or _spec_source(value, pair_names) is not None or _filter_source(value, pair_names) is not None or _decimate_source(value, pair_names) is not None or _resample_source(value, pair_names) is not None or _fft2_source(value, pair_names) is not None or _dctn_source(value, pair_names) is not None \
+                or _fftn_source(value, pair_names) is not None or _detrend_source(value, pair_names) is not None or _psd_source(value, pair_names) is not None or _csd_source(value, pair_names) is not None or _spec_source(value, pair_names) is not None or _filter_source(value, pair_names) is not None or _decimate_source(value, pair_names) is not None or _medfilt_source(value, pair_names) is not None or _resample_source(value, pair_names) is not None or _fft2_source(value, pair_names) is not None or _dctn_source(value, pair_names) is not None \
                 or _hfft_source(value, pair_names) is not None \
                 or _dst_source(value, pair_names) is not None \
                 or _dct_source(value, pair_names) is not None
@@ -18740,7 +18740,7 @@ def _inc056_decimate_weight_lines(tree):
                     or _interp_source(value, pair_names)
                     is not None
                     or _fft_source(value, pair_names) is not None \
-                    or _fftn_source(value, pair_names) is not None or _detrend_source(value, pair_names) is not None or _psd_source(value, pair_names) is not None or _csd_source(value, pair_names) is not None or _spec_source(value, pair_names) is not None or _filter_source(value, pair_names) is not None or _decimate_source(value, pair_names) is not None or _resample_source(value, pair_names) is not None or _fft2_source(value, pair_names) is not None or _dctn_source(value, pair_names) is not None \
+                    or _fftn_source(value, pair_names) is not None or _detrend_source(value, pair_names) is not None or _psd_source(value, pair_names) is not None or _csd_source(value, pair_names) is not None or _spec_source(value, pair_names) is not None or _filter_source(value, pair_names) is not None or _decimate_source(value, pair_names) is not None or _medfilt_source(value, pair_names) is not None or _resample_source(value, pair_names) is not None or _fft2_source(value, pair_names) is not None or _dctn_source(value, pair_names) is not None \
                     or _hfft_source(value, pair_names) is not None \
                     or _dst_source(value, pair_names) is not None \
                     or _dct_source(value, pair_names) is not None) \
@@ -18831,6 +18831,626 @@ def _inc056_decimate_weight_lines(tree):
                                set(pair_names),
                                set(permuted_names))
     return lines
+
+def _medfilt_source(node, pair_names):
+    """Source expr of a provable median-filtered vector.
+
+    Forms: scipy.signal.medfilt(scores) /
+    signal.medfilt(scores, kernel_size), with
+    keyword spellings of the real signature
+    (volume, kernel_size=None; default window
+    3), volume required, a literal kernel only
+    an odd integer >= 3 or a one-element
+    tuple/list of one (kernel_size=1 is the
+    identity and even/non-positive kernels
+    raise), plus the magnitude spellings
+    abs(...), np.square(...), np.abs(...) ** 2,
+    np.power(..., 2), and np.sqrt(np.abs(...)).
+    Median filtering treats the score vector as
+    a signal in UID order -- an order with no
+    meaning between miners -- and replaces each
+    entry with the median of its neighbouring
+    miners' scores (zero-padded at the edges),
+    same length, so no entry is that miner's
+    measured score. Distinct from INC054 (the
+    linear lfilter/filtfilt/savgol_filter
+    family), INC056 (decimation keeps every
+    q-th anti-alias-filtered sample and shrinks
+    the length), INC055, INC041, INC040,
+    INC032/INC034, and INC042-INC053. Not
+    provable here: scores.medfilt() /
+    foo.medfilt / np.medfilt (no such APIs
+    proven), a bare medfilt, a missing volume,
+    a literal kernel that is the identity or
+    not a real median window, extra positional
+    arguments beyond the real signature,
+    unknown or duplicated keywords, a missing
+    source, and uid/weight pairs as the source.
+    """
+    if isinstance(node, ast.BinOp) \
+            and isinstance(node.op, ast.Pow) \
+            and _number_literal_value(node.right) == 2:
+        return _medfilt_source(node.left, pair_names)
+    if not isinstance(node, ast.Call):
+        return None
+    name = _call_name(node)
+    if name in ("abs", "absolute", "square", "sqrt", "real"):
+        if len(node.args) != 1:
+            return None
+        return _medfilt_source(node.args[0], pair_names)
+    if name == "power":
+        if len(node.args) != 2 \
+                or _number_literal_value(node.args[1]) != 2:
+            return None
+        return _medfilt_source(node.args[0], pair_names)
+    if not isinstance(node.func, ast.Attribute) \
+            or node.func.attr != "medfilt":
+        return None
+    receiver = node.func.value
+    if isinstance(receiver, ast.Name) \
+            and receiver.id == "signal":
+        pass
+    elif isinstance(receiver, ast.Attribute) \
+            and receiver.attr == "signal" \
+            and isinstance(receiver.value, ast.Name) \
+            and receiver.value.id == "scipy":
+        pass
+    else:
+        return None
+    params = ("volume", "kernel_size")
+    if len(node.args) > len(params):
+        return None
+    keywords = {kw.arg: kw.value for kw in node.keywords}
+    if None in keywords or set(keywords) - set(params):
+        return None
+    if set(keywords) & set(params[:len(node.args)]):
+        return None
+    bound = dict(zip(params, node.args))
+    bound.update(keywords)
+    if "volume" not in bound:
+        return None
+    kernel = bound.get("kernel_size")
+    if kernel is not None and not (
+            isinstance(kernel, ast.Constant)
+            and kernel.value is None):
+        # A literal kernel must be a provable
+        # median window over the miner axis: an
+        # odd integer >= 3 (kernel_size=1 is the
+        # identity, even/non-positive/float/str
+        # kernels raise in SciPy), or a one-element
+        # tuple/list of one. A non-literal kernel
+        # (a variable) stays provable.
+        if isinstance(kernel, (ast.Tuple, ast.List)):
+            if len(kernel.elts) != 1:
+                return None
+            kernel = kernel.elts[0]
+        k = _literal_int(kernel)
+        if k is not None:
+            if k < 3 or k % 2 == 0:
+                return None
+        elif isinstance(kernel, ast.Constant):
+            return None
+    source = bound.get("volume")
+    if source is None:
+        return None
+    if isinstance(source, ast.Call) \
+            and _call_name(source) == "zip":
+        return None
+    if isinstance(source, ast.Name) \
+            and source.id in pair_names:
+        return None
+    return source
+
+def _medfilt_weightish(node, pair_names):
+    """True for a median-filtered vector of weights/scores."""
+    source = _medfilt_source(node, pair_names)
+    return source is not None \
+        and _nonzero_source_weightish(source)
+
+
+def _medfilt_value_line(node, pair_names, target_name=None):
+    """Line of a median-filtered vector producing this value.
+
+    Unwraps conversion/normalization wrappers
+    (list(scipy.signal.medfilt(scores, 3)),
+    normalize(scipy.signal.medfilt(scores, 3)),
+    .tolist(), scipy.signal.medfilt(scores, 3) /
+    len(scores), [float(w) for w in
+    scipy.signal.medfilt(scores, 3)]). A
+    reduction/extraction wrapper carries no
+    pairing: len(...), sum(...), np.mean(...),
+    np.argmax(scipy.signal.medfilt(scores, 3))
+    (the dominant entry, for analysis), and one
+    element (scipy.signal.medfilt(scores,
+    3)[-1]) are clean, as is a medfilt only for
+    logging -- it never reaches set_weights as
+    values. Sorting/reversing/slicing/
+    deduplicating/merging/repeating/rolling/
+    accumulating/differencing the median-
+    filtered vector (or taking its gradient or
+    argsorting/argpartitioning/partitioning/
+    nonzero-ing/binning/counting/convolving/
+    interpolating/transforming it) is
+    INC022-INC056, not a second finding here; a
+    bare already-transformed source inside the
+    medfilt likewise stays the inner
+    transform's rule. A medfilt of an argsort/
+    argpartition/partition/nonzero/bin/count/
+    convolution/interpolation/FFT/DCT/DST/
+    HFFT/DCTN/DSTN/FFT2/RFFT2/FFTN/RFFTN/
+    Hilbert/Welch/CSD/spectrogram/detrend/
+    filter/resample/decimate result is this
+    rule (the outer median-filter op). The
+    source must name weights/scores (or land in
+    a weight/score target from a non-UID,
+    non-literal source), so transforming an
+    unknown series through a neutral variable,
+    one value extracted per miner from that
+    miner's own history, and transforming the
+    UID list itself stay clean.
+    """
+    if node is None:
+        return None
+    if isinstance(node, ast.Call) and _call_name(node) in (
+            "sum", "len", "min", "max", "any", "all", "bool",
+            "take", "index_select", "gather", "zip",
+            "argmax", "argmin", "mean", "median", "std",
+            "var", "average", "norm"):
+        return None
+    if isinstance(node, ast.Call) and _call_name(node) in (
+            "irfft", "ifft", "ihfft", "idct", "idst",
+            "idctn", "idstn", "ifft2", "irfft2", "ifftn", "irfftn"):
+        # The inverse transform returns to the miner
+        # domain (round-trip / n-dimensional decimating).
+        return None
+    if isinstance(node, ast.Call) and _call_name(node) in (
+            "argsort", "argpartition", "partition"):
+        # Argsorting/argpartitioning/partitioning a
+        # medfiltd vector is INC033/INC035/INC036
+        # (the outer op), not a second finding here.
+        return None
+    if _nonzero_source(node, pair_names) is not None:
+        # Nonzero indices of a medfiltd vector are
+        # INC037 (the outer index op), not here.
+        return None
+    if _bin_source(node, pair_names) is not None:
+        # Bin indices of a medfiltd vector are
+        # INC038 (the outer index op), not here.
+        return None
+    if _count_source(node, pair_names) is not None:
+        # Per-bin counts of a medfiltd vector are
+        # INC039 (the outer count op), not here.
+        return None
+    if _conv_source(node, pair_names) is not None:
+        # Convolution/correlation of a magnitude
+        # vector is INC040 (the outer mixing op),
+        # not here.
+        return None
+    if _interp_source(node, pair_names) is not None:
+        # Interpolation of a medfiltd vector is
+        # INC041 (the outer decimating op), not here.
+        return None
+    if _fft_source(node, pair_names) is not None:
+        # FFT magnitude of this vector is INC042
+        # (the outer frequency op), not here.
+        return None
+    if _dct_source(node, pair_names) is not None:
+        # DCT magnitude of this vector is INC043
+        # (the outer cosine op), not here.
+        return None
+    if _dst_source(node, pair_names) is not None:
+        # DST magnitude of this vector is INC044
+        # (the outer sine op), not here.
+        return None
+    if _hfft_source(node, pair_names) is not None:
+        # HFFT magnitude of this vector is INC045
+        # (the outer Hermitian op), not here.
+        return None
+    if _dctn_source(node, pair_names) is not None:
+        # DCTN/DSTN magnitude of this vector is INC046
+        # (the outer n-dimensional op), not here.
+        return None
+    if _fft2_source(node, pair_names) is not None:
+        # FFT2/RFFT2 magnitude of this vector is INC047
+        # (the outer two-dimensional op), not here.
+        return None
+    if _fftn_source(node, pair_names) is not None:
+        # FFTN/RFFTN magnitude of this vector is INC048
+        # (the outer n-dimensional op), not here.
+        return None
+    if _hilbert_source(node, pair_names) is not None or _psd_source(node, pair_names) is not None or _csd_source(node, pair_names) is not None or _spec_source(node, pair_names) is not None or _detrend_source(node, pair_names) is not None or _filter_source(node, pair_names) is not None or _resample_source(node, pair_names) is not None or _decimate_source(node, pair_names) is not None:
+        # PSD of this vector is INC050 (the outer
+        # spectral-density op), not here.
+        return None
+    if _functional_sort_source(node, pair_names) is not None \
+            or _permutation_source(node, pair_names) is not None:
+        return None
+    if _dedup_source(node, pair_names) is not None:
+        return None
+    if _resize_source(node, pair_names) is not None:
+        return None
+    if isinstance(node, ast.Call) and _call_name(node) in (
+            "filter", "masked_select", "compress", "topk"):
+        return None
+    if _merge_segments(node, pair_names) is not None:
+        return None
+    if _repeat_source(node, pair_names) is not None \
+            or _roll_source(node, pair_names) is not None \
+            or _cum_source(node, pair_names) is not None:
+        return None
+    if isinstance(node, (ast.ListComp, ast.SetComp,
+                         ast.GeneratorExp, ast.Subscript)) \
+            and _filtered_value_line(
+                node, pair_names, target_name) is not None:
+        return None
+    if isinstance(node, ast.Subscript) \
+            and _literal_int(node.slice) is not None \
+            and _medfilt_source(node.value, pair_names) \
+            is not None:
+        # One element of a medfiltd vector is a
+        # scalar extraction, not the whole vector.
+        return None
+    source = _medfilt_source(node, pair_names)
+    if source is None and isinstance(node, ast.Call) \
+            and _call_name(node) in ("hilbert", "hilbert2", "welch", "periodogram", "csd", "coherence", "spectrogram", "detrend", "lfilter", "filtfilt", "savgol_filter", "resample", "resample_poly", "medfilt", "decimate", "fftn", "rfftn", "fft2", "rfft2", "dctn", "dstn", "hfft", "dct", "dst", "rfft", "fft"):
+        # A medfilt/transform form this rule deliberately
+        # does not prove (scores.medfilt, foo.medfilt,
+        # extra arguments, missing source, a
+        # non-miner axis): do not unwrap into its
+        # argument and flag an inner call.
+        return None
+    if source is not None:
+        if _sorted_value_line(source, pair_names,
+                              target_name) is not None \
+                or _permuted_value_line(
+                    source, pair_names, target_name) \
+                is not None \
+                or _resized_value_line(
+                    source, pair_names, target_name) \
+                is not None \
+                or _filtered_value_line(
+                    source, pair_names, target_name) \
+                is not None \
+                or _dedup_value_line(
+                    source, pair_names, target_name) \
+                is not None \
+                or _merged_value_line(
+                    source, pair_names, target_name) \
+                is not None \
+                or _repeated_value_line(
+                    source, pair_names, target_name) \
+                is not None \
+                or _rolled_value_line(
+                    source, pair_names, target_name) \
+                is not None \
+                or _cumsum_value_line(
+                    source, pair_names, target_name) \
+                is not None \
+                or _cumprod_value_line(
+                    source, pair_names, target_name) \
+                is not None \
+                or _diff_value_line(
+                    source, pair_names, target_name) \
+                is not None \
+                or _gradient_value_line(
+                    source, pair_names, target_name) \
+                is not None:
+            return None
+        if _nonzero_source_weightish(source) \
+                or _argsort_weightish(source, pair_names) \
+                or _argpartition_weightish(source, pair_names) \
+                or _partition_weightish(source, pair_names) \
+                or _nonzero_weightish(source, pair_names) \
+                or _bin_weightish(source, pair_names) \
+                or _count_weightish(source, pair_names) \
+                or _conv_weightish(source, pair_names) \
+                or _interp_weightish(source, pair_names) \
+                or _fft_weightish(source, pair_names) or _fftn_weightish(source, pair_names) or _detrend_weightish(source, pair_names) or _psd_weightish(source, pair_names) or _csd_weightish(source, pair_names) or _spec_weightish(source, pair_names) or _filter_weightish(source, pair_names) or _medfilt_weightish(source, pair_names) or _decimate_weightish(source, pair_names) or _resample_weightish(source, pair_names) or _fft2_weightish(source, pair_names) or _dctn_weightish(source, pair_names) or _dct_weightish(source, pair_names) or _dst_weightish(source, pair_names) or _hfft_weightish(source, pair_names) or (
+                target_name and _is_weight_name(target_name)
+                and not _nonzero_source_uidish(source)
+                and not isinstance(
+                    source, (ast.List, ast.Tuple))):
+            return node.lineno
+        return None
+    if isinstance(node, (ast.ListComp, ast.GeneratorExp)):
+        if any(gen.ifs for gen in node.generators):
+            return None  # filtering the result is INC025
+        if _comp_index_use(node):
+            return None
+        for gen in node.generators:
+            line = _medfilt_value_line(gen.iter, pair_names,
+                                   target_name)
+            if line is not None:
+                return line
+        return None
+    if isinstance(node, ast.Subscript):
+        # tier_weights[idx] maps indices to weights
+        # (clean); only the subscripted value itself
+        # can be a medfiltd vector.
+        return _medfilt_value_line(node.value, pair_names,
+                               target_name)
+    if isinstance(node, (ast.List, ast.Tuple)):
+        for elt in node.elts:
+            value = elt.value if isinstance(elt, ast.Starred) \
+                else elt
+            line = _medfilt_value_line(value, pair_names,
+                                   target_name)
+            if line is not None:
+                return line
+        return None
+    if isinstance(node, (ast.BinOp, ast.UnaryOp)):
+        for child in ast.iter_child_nodes(node):
+            if isinstance(child, ast.expr):
+                line = _medfilt_value_line(child, pair_names,
+                                       target_name)
+                if line is not None:
+                    return line
+        return None
+    if isinstance(node, ast.Attribute):
+        return _medfilt_value_line(node.value, pair_names,
+                               target_name)
+    if isinstance(node, ast.Call):
+        parts = []
+        if isinstance(node.func, ast.Attribute):
+            parts.append(node.func.value)
+        parts.extend(node.args)
+        parts.extend(kw.value for kw in node.keywords)
+        for part in parts:
+            line = _medfilt_value_line(part, pair_names,
+                                   target_name)
+            if line is not None:
+                return line
+    return None
+
+
+def _inc057_medfilt_weight_lines(tree):
+    """Median-filtered lines whose result reaches set_weights.
+
+    Sending the median filter of the scores
+    themselves as weights -- weights =
+    scipy.signal.medfilt(scores, 3) -- replaces
+    each miner's weight with the median of its
+    neighbouring miners' scores in UID order
+    (zero-padded at the edges): every entry
+    mixes neighbouring miners in an order with
+    no meaning between miners. Distinct from
+    INC054 (linear lfilter/filtfilt/
+    savgol_filter smoothing), INC056
+    (decimation shrinks the length), INC055,
+    INC041, INC040, and INC042-INC053. Narrow
+    flow-based trigger per scope, in source
+    order: only provable scipy.signal.medfilt
+    forms fire, the median-filtered vector
+    must reach a set_weights weights argument
+    as values, and median filtering only for
+    logging/analysis (including a dominant-
+    entry argmax or a mean entry), one value
+    extracted per miner from that miner's own
+    history, a scalar extraction, and
+    reassigning plain weights are not flagged.
+    Transforming on the UID side does not
+    suppress it: those values are unrelated.
+    """
+    parents = {}
+    for node in ast.walk(tree):
+        for child in ast.iter_child_nodes(node):
+            parents[child] = node
+
+    def scope_of(node):
+        ancestor = node
+        while ancestor in parents:
+            ancestor = parents[ancestor]
+            if isinstance(ancestor, (ast.FunctionDef,
+                                     ast.AsyncFunctionDef,
+                                     ast.ClassDef, ast.Module)):
+                return ancestor
+        return tree
+
+    events = {}
+    for node in ast.walk(tree):
+        if isinstance(node, (ast.Assign, ast.AnnAssign,
+                             ast.AugAssign)):
+            if node.value is not None:
+                events.setdefault(id(scope_of(node)), []).append(node)
+        elif isinstance(node, ast.Call) \
+                and _call_name(node) == "set_weights":
+            events.setdefault(id(scope_of(node)), []).append(node)
+
+    def run_scope(scope_events, tainted, pair_names,
+                  permuted_names):
+        lines = []
+        for node in sorted(scope_events,
+                           key=lambda n: (n.lineno, n.col_offset)):
+            if isinstance(node, ast.Call):  # set_weights
+                weights = _weights_arg(node)
+                if isinstance(weights, ast.Call) \
+                        and _call_name(weights) in (
+                            "argsort", "argpartition",
+                            "partition"):
+                    continue  # outer op INC033/INC035/INC036
+                if _nonzero_source(weights, pair_names) \
+                        is not None:
+                    continue  # outer nonzero is INC037
+                if _bin_source(weights, pair_names) \
+                        is not None:
+                    continue  # outer bin index is INC038
+                if _count_source(weights, pair_names) \
+                        is not None:
+                    continue  # outer count is INC039
+                if _conv_source(weights, pair_names) \
+                        is not None:
+                    continue  # outer convolution is INC040
+                if _interp_source(weights, pair_names) \
+                        is not None:
+                    continue  # outer interpolation is INC041
+                if _fft_source(weights, pair_names) \
+                        is not None:
+                    continue  # outer FFT magnitude is INC042
+                if _dct_source(weights, pair_names) \
+                        is not None:
+                    continue  # outer DCT magnitude is INC043
+                if _dst_source(weights, pair_names) \
+                        is not None:
+                    continue  # outer DST magnitude is INC044
+                if _hfft_source(weights, pair_names) \
+                        is not None:
+                    continue  # outer HFFT magnitude is INC045
+                if _dctn_source(weights, pair_names) \
+                        is not None:
+                    continue  # outer DCTN/DSTN magnitude is INC046
+                if _fft2_source(weights, pair_names) \
+                        is not None:
+                    continue  # outer FFT2/RFFT2 magnitude is INC047
+                if _fftn_source(weights, pair_names) \
+                        is not None:
+                    continue  # outer FFTN/RFFTN magnitude is INC048
+                if _hilbert_source(weights, pair_names) is not None or _psd_source(weights, pair_names) is not None or _csd_source(weights, pair_names) is not None or _spec_source(weights, pair_names) is not None or _detrend_source(weights, pair_names) is not None or _filter_source(weights, pair_names) is not None or _resample_source(weights, pair_names) is not None or _decimate_source(weights, pair_names) is not None:
+                    continue  # outer Hilbert/PSD/CSD/spectrogram is INC049-INC052
+                hits = []
+                direct = _medfilt_value_line(
+                    weights, pair_names, "weights")
+                if direct is not None:
+                    hits.append(direct)
+                if weights is not None:
+                    hits += [tainted[name] for name in
+                             _value_referenced_names(weights)
+                             if name in tainted]
+                if hits:
+                    lines.append(min(hits))
+                continue
+            targets = node.targets if isinstance(node, ast.Assign) \
+                else [node.target]
+            names = [t.id for t in targets
+                     if isinstance(t, ast.Name)]
+            value = node.value
+            has_zip = any(isinstance(sub, ast.Call)
+                          and _call_name(sub) == "zip"
+                          for sub in ast.walk(value))
+            if has_zip:
+                pair_names.update(names)
+            referenced = _value_referenced_names(value)
+            is_permuted = _argsort_source(value, pair_names) \
+                is not None or _argpartition_source(
+                    value, pair_names) is not None \
+                or _partition_source(value, pair_names) \
+                is not None or _nonzero_source(
+                    value, pair_names) is not None \
+                or _bin_source(value, pair_names) is not None \
+                or _count_source(value, pair_names) is not None \
+                or _conv_source(value, pair_names) is not None \
+                or _interp_source(value, pair_names) is not None \
+                or _fft_source(value, pair_names) is not None \
+                or _fftn_source(value, pair_names) is not None or _detrend_source(value, pair_names) is not None or _psd_source(value, pair_names) is not None or _csd_source(value, pair_names) is not None or _spec_source(value, pair_names) is not None or _filter_source(value, pair_names) is not None or _medfilt_source(value, pair_names) is not None or _decimate_source(value, pair_names) is not None or _resample_source(value, pair_names) is not None or _fft2_source(value, pair_names) is not None or _dctn_source(value, pair_names) is not None \
+                or _hfft_source(value, pair_names) is not None \
+                or _dst_source(value, pair_names) is not None \
+                or _dct_source(value, pair_names) is not None
+            is_medfilt = _medfilt_source(value, pair_names) \
+                is not None
+            if (isinstance(value, ast.Call)
+                    and _call_name(value) in (
+                        "argsort", "argpartition",
+                        "partition", "nonzero",
+                        "flatnonzero", "argwhere",
+                        "searchsorted", "digitize",
+                        "bucketize", "bincount",
+                        "histogram", "histc")
+                    or _conv_source(value, pair_names)
+                    is not None
+                    or _interp_source(value, pair_names)
+                    is not None
+                    or _fft_source(value, pair_names) is not None \
+                    or _fftn_source(value, pair_names) is not None or _detrend_source(value, pair_names) is not None or _psd_source(value, pair_names) is not None or _csd_source(value, pair_names) is not None or _spec_source(value, pair_names) is not None or _filter_source(value, pair_names) is not None or _medfilt_source(value, pair_names) is not None or _decimate_source(value, pair_names) is not None or _resample_source(value, pair_names) is not None or _fft2_source(value, pair_names) is not None or _dctn_source(value, pair_names) is not None \
+                    or _hfft_source(value, pair_names) is not None \
+                    or _dst_source(value, pair_names) is not None \
+                    or _dct_source(value, pair_names) is not None) \
+                    and not any(_is_weight_name(name)
+                                for name in names):
+                # An outer index/count/convolution/
+                # interpolation/transform op on an
+                # medfiltd vector
+                # vector into a neutral variable
+                # carries that op's taint, not this
+                # rule's; transforming into a neutral
+                # variable is this rule's own taint
+                # (is_medfilt below). Reassigning the
+                # weight vector itself keeps the
+                # earlier taint, as with every other
+                # transform in the chain.
+                if not is_medfilt:
+                    referenced = set()
+            if isinstance(value, ast.Call) \
+                    and _call_name(value) in (
+                        "irfft", "ifft", "ihfft", "idct", "idst",
+                        "idctn", "idstn", "ifft2", "irfft2", "ifftn", "irfftn",
+                        "sum", "len", "min", "max",
+                        "argmax", "argmin", "mean",
+                        "median", "std", "var",
+                        "average", "norm"):
+                # The inverse transform returns to
+                # the miner domain and a reduction
+                # is one analysis value: neither
+                # carries the analytic-signal taint.
+                referenced = set()
+            if isinstance(value, ast.Subscript) \
+                    and _literal_int(value.slice) is not None \
+                    and not ((_literal_int(value.slice) in (1, -1)
+                             and (_psd_call_source(
+                                 value.value, pair_names)
+                             is not None or _csd_call_source(
+                                 value.value, pair_names)
+                             is not None))
+                             or (_literal_int(value.slice) in (2, -1)
+                             and _spec_call_source(
+                                 value.value, pair_names)
+                             is not None)):
+                # One extracted entry is a scalar, not
+                # the medfiltd vector.
+                referenced = set()
+            for name in names:
+                line = _medfilt_value_line(value, pair_names, name)
+                if is_medfilt and _value_referenced_names(
+                        _medfilt_source(value, pair_names)
+                ) & permuted_names:
+                    # A medfilt of an argsort/
+                    # argpartition/partition/nonzero/
+                    # bin/count/convolution/
+                    # interpolation/transform result held in
+                    # a neutral variable is still the
+                    # outer analytic-signal op.
+                    line = value.lineno
+                carried = []
+                if not has_zip:
+                    carried = [tainted[ref] for ref in referenced
+                               if ref in tainted]
+                if isinstance(node, ast.AugAssign) \
+                        and name in tainted:
+                    carried.append(tainted[name])
+                hits = carried + ([line] if line is not None
+                                  else [])
+                if hits:
+                    tainted[name] = min(hits)
+                elif not isinstance(node, ast.AugAssign):
+                    tainted.pop(name, None)
+                if is_permuted:
+                    permuted_names.add(name)
+                elif not isinstance(node, ast.AugAssign):
+                    permuted_names.discard(name)
+        return lines
+
+    lines = []
+    module_state = ({}, set(), set())
+    module_id = id(tree)
+    for scope_id, scope_events in events.items():
+        if scope_id == module_id:
+            lines += run_scope(scope_events, *module_state)
+    for scope_id, scope_events in events.items():
+        if scope_id != module_id:
+            tainted, pair_names, permuted_names = module_state
+            lines += run_scope(scope_events, dict(tainted),
+                               set(pair_names),
+                               set(permuted_names))
+    return lines
+
 
 def _assignments_from(nodes):
     result = {}
@@ -20255,4 +20875,29 @@ def check(ctx):
             findings.append(Finding(CAT, "INC056", "medium", f.rel_path, min(decimate_lines),
                 "Weights/scores are decimated before set_weights (scipy.signal.decimate(scores, q)); each weight is an anti-alias-filtered sample every q-th position in UID order, mixing neighbouring miners, not that miner's measured score.",
                 "Use decimation only for logging/analysis, extract one value per miner from that miner's own history, or submit each miner's own measured score; never send a UID-order-decimated vector as weights."))
+        # INC057: the median-filtered scores
+        # themselves are sent as weights (weights
+        # = scipy.signal.medfilt(scores, 3)) and
+        # reach set_weights as values, so each
+        # weight is the median of neighbouring
+        # miners' scores in UID order, not that
+        # miner's measured score. Distinct from
+        # INC054 (linear lfilter/filtfilt/
+        # savgol_filter smoothing), INC056
+        # (decimation shrinks the length), INC055,
+        # INC041, INC040, and INC042-INC053.
+        # Narrow flow-based trigger: only
+        # provable scipy.signal.medfilt forms
+        # fire, the median-filtered vector must
+        # reach set_weights as values, and median
+        # filtering only for logging/analysis, one
+        # value per miner from that miner's own
+        # history, and median filtering the UID
+        # list itself are not flagged. One finding
+        # per file at the first medfilt line.
+        medfilt_lines = _inc057_medfilt_weight_lines(f.tree)
+        if medfilt_lines:
+            findings.append(Finding(CAT, "INC057", "medium", f.rel_path, min(medfilt_lines),
+                "Weights/scores are median-filtered before set_weights (scipy.signal.medfilt(scores, 3)); each weight is the median of neighbouring miners' scores in UID order, not that miner's measured score.",
+                "Use median filtering only for logging/analysis, extract one value per miner from that miner's own history, or submit each miner's own measured score; never send a UID-order-median-filtered vector as weights."))
     return findings
