@@ -4,8 +4,9 @@
 One command scores a subnet repo before testnet/mainnet launch and fails
 CI when the basics are missing: no miner/validator entrypoint, no
 protocol, a committed mnemonic or wallet file, a validator that never
-calls `set_weights`, hardcoded netuid/port, and 20+ similar launch
-blockers — each finding with `file:line`, severity, and a concrete fix.
+calls `set_weights`, hardcoded netuid/port, and 60 other launch
+blockers (68 rules in total) — each finding with `file:line`, severity,
+and a concrete fix.
 
 > Honest label: this is a **static checker with a fixture-based demo**.
 > It does not connect to the Bittensor chain, testnet, or any wallet,
