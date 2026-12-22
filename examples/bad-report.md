@@ -3,13 +3,13 @@
 - Target: `fixtures/bad-subnet`
 - Verdict: **FAIL** (gate: score >= 70 and no critical findings)
 - Readiness score: **22.9/100** (grade E)
-- Findings: 2 critical, 7 high, 59 medium, 5 low
+- Findings: 2 critical, 7 high, 60 medium, 5 low
 
 | Category | Score | Findings |
 | --- | ---: | ---: |
 | security | 0 | 10 |
 | structure | 66 | 3 |
-| incentive | 0 | 53 |
+| incentive | 0 | 54 |
 | config | 32 | 7 |
 
 ## security — 0/100
@@ -84,6 +84,7 @@
 - **[MEDIUM] INC052** `neurons/validator.py:21` — Weights/scores are replaced by their spectrogram before set_weights (scipy.signal.spectrogram(scores)[2]); each weight is power in a frequency/time cell mixing every miner in UID order, not that miner's measured score. _Fix: Use a spectrogram only for logging/analysis, extract one value per miner from that miner's own history, or submit each miner's own measured score; never send a spectrogram matrix as weights._
 - **[MEDIUM] INC053** `neurons/validator.py:21` — Weights/scores are detrended before set_weights (scipy.signal.detrend(scores)); each weight is a residual from a trend fitted along UID order mixing every miner, not that miner's measured score. _Fix: Use detrending only for logging/analysis, extract one value per miner from that miner's own history, or submit each miner's own measured score; never send detrended residuals as weights._
 - **[MEDIUM] INC054** `neurons/validator.py:21` — Weights/scores are filtered/smoothed before set_weights (scipy.signal.lfilter(b, a, scores), filtfilt, or savgol_filter(scores, 5, 2)); each weight mixes neighbouring miners in UID order, not that miner's measured score. _Fix: Use filtering/smoothing only for logging/analysis, extract one value per miner from that miner's own history, or submit each miner's own measured score; never send a UID-order-filtered vector as weights._
+- **[MEDIUM] INC055** `neurons/validator.py:21` — Weights/scores are resampled before set_weights (scipy.signal.resample(scores, num) or resample_poly(scores, up, down)); each weight is a rebuilt sample mixing miners across UID order, not that miner's measured score. _Fix: Use resampling only for logging/analysis, extract one value per miner from that miner's own history, or submit each miner's own measured score; never send a UID-order-resampled vector as weights._
 - **[MEDIUM] INC021** `neurons/validator.py:22` — set_weights is called per-UID inside a loop (uids=[uid]); each call is a full weight submission, not an additive per-miner update, and repeated calls hit the set-weights rate limit, so only one miner's weight survives. _Fix: Accumulate all uids/weights during the scoring loop, normalize once, and call set_weights(uids=all_uids, weights=all_weights) once outside the loop._
 - **[LOW] INC006** `neurons/validator.py` — No score/weight logging pattern found in validator code. _Fix: Log per-UID scores and weights for auditability._
 
