@@ -1,0 +1,4 @@
+.env
+*.wallet
+.bittensor/
+__pycache__/
