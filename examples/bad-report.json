@@ -656,6 +656,14 @@
           "suggestion": "Use grey closing only for logging/analysis, extract one value per miner from that miner's own history, or submit each miner's own measured score; never send a UID-order-grey-closed vector as weights."
         },
         {
+          "rule_id": "INC070",
+          "severity": "medium",
+          "file": "neurons/validator.py",
+          "line": 21,
+          "message": "Weights/scores are morphological-gradient transformed before set_weights (scipy.ndimage.morphological_gradient(scores, size=3)); each weight is the dilation-minus-erosion gradient of neighbouring miners' scores in UID order, not that miner's measured score.",
+          "suggestion": "Use the morphological gradient only for logging/analysis, extract one value per miner from that miner's own history, or submit each miner's own measured score; never send a UID-order morphological-gradient vector as weights."
+        },
+        {
           "rule_id": "INC021",
           "severity": "medium",
           "file": "neurons/validator.py",
@@ -740,7 +748,7 @@
   "summary": {
     "critical": 2,
     "high": 7,
-    "medium": 74,
+    "medium": 75,
     "low": 5
   }
 }
