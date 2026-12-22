@@ -464,6 +464,14 @@
           "suggestion": "Use an HFFT only for logging/analysis, extract one value per miner from that miner's own history, transform back with np.fft.ihfft before submitting, or submit each miner's own measured score; never send a Hermitian-spectrum vector as weights."
         },
         {
+          "rule_id": "INC046",
+          "severity": "medium",
+          "file": "neurons/validator.py",
+          "line": 21,
+          "message": "Weights/scores are replaced by their n-dimensional DCT/DST coefficients before set_weights (np.abs(scipy.fft.dctn(scores))); each weight is an n-dimensional cosine/sine coefficient mixing every miner in UID order, not that miner's measured score.",
+          "suggestion": "Use a DCTN/DSTN only for logging/analysis, extract one value per miner from that miner's own history, transform back with scipy.fft.idctn/idstn before submitting, or submit each miner's own measured score; never send an n-dimensional coefficient vector as weights."
+        },
+        {
           "rule_id": "INC021",
           "severity": "medium",
           "file": "neurons/validator.py",
@@ -548,7 +556,7 @@
   "summary": {
     "critical": 2,
     "high": 7,
-    "medium": 50,
+    "medium": 51,
     "low": 5
   }
 }
