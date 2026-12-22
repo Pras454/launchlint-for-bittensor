@@ -1,0 +1,3933 @@
+"""Tests for LaunchLint for Bittensor. Stdlib unittest only.
+
+Run: python3 -m unittest discover -s tests
+"""
+import json
+import os
+import shutil
+import sys
+import tempfile
+import unittest
+
+sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
+
+from preflight.cli import main, run_check
+from preflight.models import Finding
+from preflight.report import render_json, render_markdown
+from preflight.scoring import build_report, category_score, grade_for
+
+ROOT = os.path.join(os.path.dirname(__file__), "..")
+GOOD = os.path.join(ROOT, "fixtures", "good-subnet")
+BAD = os.path.join(ROOT, "fixtures", "bad-subnet")
+
+
+def rule_ids(report):
+    return {f.rule_id for f in report.findings}
+
+
+class FixtureE2E(unittest.TestCase):
+    def test_good_fixture_passes_high(self):
+        report = run_check(GOOD)
+        self.assertEqual(report.verdict, "PASS")
+        self.assertGreaterEqual(report.score, 90)
+        self.assertEqual(report.summary()["critical"], 0)
+        self.assertEqual(report.summary()["high"], 0)
+
+    def test_bad_fixture_fails_low_with_designed_rules(self):
+        report = run_check(BAD)
+        self.assertEqual(report.verdict, "FAIL")
+        self.assertLess(report.score, 40)
+        expected = {"STR003", "STR004", "SEC001", "SEC002", "SEC003", "SEC004",
+                    "SEC005", "SEC006", "SEC007", "SEC008", "SEC009", "SEC010", "INC002", "INC003", "INC004",
+                    "INC005", "INC006", "INC007", "INC008", "INC009", "INC010", "INC011", "INC012", "INC013", "INC014", "INC015", "INC016", "INC017", "INC018", "INC019", "INC020", "INC021", "INC022", "INC023", "INC024", "INC025", "INC026", "INC027", "INC028", "INC029", "INC030", "INC031", "INC032", "INC033", "INC034", "INC035", "INC036", "INC037", "INC038", "INC039", "INC040", "INC041", "INC042", "INC043", "INC044", "INC045", "CFG001", "CFG002", "CFG003", "CFG004",
+                    "CFG005", "CFG006", "CFG007"}
+        self.assertTrue(expected.issubset(rule_ids(report)), rule_ids(report))
+
+    def test_fixing_bad_fixture_raises_score(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            target = os.path.join(tmp, "subnet")
+            shutil.copytree(BAD, target)
+            before = run_check(target).score
+            os.remove(os.path.join(target, ".env"))
+            shutil.rmtree(os.path.join(target, "wallets"))
+            with open(os.path.join(target, ".gitignore"), "w") as fh:
+                fh.write(".env\n*.wallet\n.bittensor/\n")
+            after = run_check(target).score
+            self.assertGreater(after, before)
+
+    def test_secret_values_never_in_reports(self):
+        report = run_check(BAD)
+        for rendered in (render_markdown(report), render_json(report)):
+            self.assertNotIn("fixture-fake-key", rendered)
+            self.assertNotIn("fixture words only", rendered)
+
+    def test_json_schema(self):
+        data = json.loads(render_json(run_check(BAD)))
+        for key in ("tool", "version", "target", "score", "grade", "verdict",
+                    "categories", "summary"):
+            self.assertIn(key, data)
+        self.assertEqual(data["tool"], "launchlint-for-bittensor")
+
+    def test_deterministic(self):
+        self.assertEqual(render_json(run_check(BAD)), render_json(run_check(BAD)))
+
+
+class RuleSnippets(unittest.TestCase):
+    def check_snippet(self, files):
+        tmp = tempfile.mkdtemp()
+        self.addCleanup(shutil.rmtree, tmp)
+        for rel, content in files.items():
+            path = os.path.join(tmp, rel)
+            os.makedirs(os.path.dirname(path), exist_ok=True)
+            with open(path, "w") as fh:
+                fh.write(content)
+        return run_check(tmp)
+
+    def test_missing_neurons_are_critical(self):
+        report = self.check_snippet({"main.py": "print('hi')\n"})
+        self.assertIn("STR001", rule_ids(report))
+        self.assertIn("STR002", rule_ids(report))
+        self.assertEqual(report.verdict, "FAIL")
+
+    def test_placeholder_secret_not_flagged(self):
+        report = self.check_snippet({
+            "neurons/miner.py": "api_key = 'your-key-here'\n",
+            "neurons/validator.py": "pass\n",
+        })
+        self.assertNotIn("SEC003", rule_ids(report))
+
+    def test_secret_in_tests_not_flagged(self):
+        report = self.check_snippet({
+            "neurons/miner.py": "pass\n",
+            "neurons/validator.py": "pass\n",
+            "tests/test_x.py": "api_key = 'fixture-fake-key-0000000000'\n",
+        })
+        self.assertNotIn("SEC003", rule_ids(report))
+
+    def test_netuid_from_env_not_flagged(self):
+        report = self.check_snippet({
+            "neurons/miner.py": "import os\nnetuid = int(os.environ.get('NETUID', '1'))\n",
+            "neurons/validator.py": "pass\n",
+        })
+        self.assertNotIn("CFG001", rule_ids(report))
+
+    def test_axon_without_blacklist_flagged(self):
+        report = self.check_snippet({
+            "neurons/miner.py": "def serve(axon):\n    axon.attach(forward_fn=run).serve(netuid=1)\n",
+            "neurons/validator.py": "pass\n",
+        })
+        self.assertIn("SEC008", rule_ids(report))
+
+    def test_axon_with_blacklist_not_flagged(self):
+        report = self.check_snippet({
+            "neurons/miner.py": (
+                "def blacklist(synapse):\n    return False, 'ok'\n"
+                "def serve(axon):\n"
+                "    axon.attach(forward_fn=run, blacklist_fn=blacklist).serve(netuid=1)\n"
+            ),
+            "neurons/validator.py": "pass\n",
+        })
+        self.assertNotIn("SEC008", rule_ids(report))
+
+    def test_no_axon_serve_not_flagged_sec008(self):
+        report = self.check_snippet({
+            "neurons/miner.py": "pass\n",
+            "neurons/validator.py": "pass\n",
+        })
+        self.assertNotIn("SEC008", rule_ids(report))
+
+    def test_tls_verify_false_flagged(self):
+        report = self.check_snippet({
+            "neurons/miner.py": "pass\n",
+            "neurons/validator.py": (
+                "import requests\n"
+                "def truth():\n"
+                "    return requests.get('https://example.invalid', verify=False)\n"
+            ),
+        })
+        self.assertIn("SEC009", rule_ids(report))
+
+    def test_tls_verify_true_not_flagged(self):
+        report = self.check_snippet({
+            "neurons/miner.py": "pass\n",
+            "neurons/validator.py": (
+                "import requests\n"
+                "def truth():\n"
+                "    a = requests.get('https://example.invalid', verify=True)\n"
+                "    b = requests.get('https://example.invalid')\n"
+                "    return a, b\n"
+            ),
+        })
+        self.assertNotIn("SEC009", rule_ids(report))
+
+    def test_verify_false_on_non_http_not_flagged(self):
+        report = self.check_snippet({
+            "neurons/miner.py": "def check(model):\n    return model.validate(verify=False)\n",
+            "neurons/validator.py": "pass\n",
+        })
+        self.assertNotIn("SEC009", rule_ids(report))
+
+    def test_torch_load_without_weights_only_flagged(self):
+        report = self.check_snippet({
+            "neurons/miner.py": (
+                "import torch\n"
+                "def load(path):\n"
+                "    a = torch.load(path)\n"
+                "    b = torch.load(path, weights_only=False)\n"
+                "    return a, b\n"
+            ),
+            "neurons/validator.py": "pass\n",
+        })
+        self.assertIn("SEC010", rule_ids(report))
+        self.assertEqual(
+            len([f for f in report.findings if f.rule_id == "SEC010"]), 2)
+
+    def test_torch_load_weights_only_true_not_flagged(self):
+        report = self.check_snippet({
+            "neurons/miner.py": (
+                "import torch\n"
+                "def load(path):\n"
+                "    return torch.load(path, weights_only=True)\n"
+            ),
+            "neurons/validator.py": "pass\n",
+        })
+        self.assertNotIn("SEC010", rule_ids(report))
+
+    def test_non_torch_load_not_flagged_sec010(self):
+        report = self.check_snippet({
+            "neurons/miner.py": (
+                "import json\n"
+                "def load(fh):\n"
+                "    return json.load(fh)\n"
+            ),
+            "neurons/validator.py": "pass\n",
+        })
+        self.assertNotIn("SEC010", rule_ids(report))
+
+    def test_unnormalized_weights_flagged(self):
+        report = self.check_snippet({
+            "neurons/miner.py": "pass\n",
+            "neurons/validator.py": "def go(s):\n    s.set_weights(uids=[1], weights=[1.0])\n",
+        })
+        self.assertIn("INC003", rule_ids(report))
+        self.assertNotIn("INC001", rule_ids(report))
+
+    def test_query_without_metagraph_sync_flagged(self):
+        report = self.check_snippet({
+            "neurons/miner.py": "pass\n",
+            "neurons/validator.py": (
+                "def epoch(dendrite):\n"
+                "    return dendrite.query(uids=[1], timeout=5)\n"
+            ),
+        })
+        self.assertIn("INC007", rule_ids(report))
+
+    def test_metagraph_sync_or_refetch_not_flagged_inc007(self):
+        for body in (
+            "def epoch(dendrite, subtensor, metagraph):\n"
+            "    metagraph.sync(subtensor=subtensor)\n"
+            "    return dendrite.query(uids=[1], timeout=5)\n",
+            "def epoch(dendrite, subtensor):\n"
+            "    metagraph = subtensor.metagraph(netuid=1)\n"
+            "    return dendrite.query(uids=metagraph.uids, timeout=5)\n",
+        ):
+            report = self.check_snippet({
+                "neurons/miner.py": "pass\n",
+                "neurons/validator.py": body,
+            })
+            self.assertNotIn("INC007", rule_ids(report))
+
+    def test_inactive_validator_not_flagged_inc007(self):
+        report = self.check_snippet({
+            "neurons/miner.py": "pass\n",
+            "neurons/validator.py": "pass\n",
+        })
+        self.assertNotIn("INC007", rule_ids(report))
+
+
+    def test_hardcoded_query_uids_flagged(self):
+        report = self.check_snippet({
+            "neurons/miner.py": "pass\n",
+            "neurons/validator.py": (
+                "def epoch(dendrite):\n"
+                "    a = dendrite.query(uids=[0, 1, 2], timeout=5)\n"
+                "    b = dendrite.forward(uids=(3, 4), timeout=5)\n"
+                "    return a, b\n"
+            ),
+        })
+        self.assertIn("INC008", rule_ids(report))
+        self.assertEqual(
+            len([f for f in report.findings if f.rule_id == "INC008"]), 2)
+
+    def test_dynamic_query_uids_not_flagged_inc008(self):
+        report = self.check_snippet({
+            "neurons/miner.py": "pass\n",
+            "neurons/validator.py": (
+                "def epoch(dendrite, metagraph, uids):\n"
+                "    a = dendrite.query(uids=uids, timeout=5)\n"
+                "    b = dendrite.query(uids=metagraph.uids, timeout=5)\n"
+                "    c = dendrite.query(uids=[u for u in metagraph.uids], timeout=5)\n"
+                "    return a, b, c\n"
+            ),
+        })
+        self.assertNotIn("INC008", rule_ids(report))
+
+    def test_http_call_without_timeout_flagged(self):
+        report = self.check_snippet({
+            "neurons/miner.py": "pass\n",
+            "neurons/validator.py": (
+                "import httpx\nimport requests\n"
+                "def truth():\n"
+                "    a = requests.get('https://example.invalid')\n"
+                "    b = httpx.post('https://example.invalid', json={})\n"
+                "    c = requests.get('https://example.invalid', timeout=None)\n"
+                "    return a, b, c\n"
+            ),
+        })
+        self.assertIn("CFG007", rule_ids(report))
+        self.assertEqual(
+            len([f for f in report.findings if f.rule_id == "CFG007"]), 3)
+
+    def test_http_call_with_timeout_not_flagged_cfg007(self):
+        report = self.check_snippet({
+            "neurons/miner.py": "pass\n",
+            "neurons/validator.py": (
+                "import requests\n"
+                "def truth(opts):\n"
+                "    a = requests.get('https://example.invalid', timeout=10)\n"
+                "    b = requests.get('https://example.invalid', **opts)\n"
+                "    return a, b\n"
+            ),
+        })
+        self.assertNotIn("CFG007", rule_ids(report))
+
+    def test_session_or_non_http_get_not_flagged_cfg007(self):
+        report = self.check_snippet({
+            "neurons/miner.py": (
+                "def fetch(session, cache):\n"
+                "    a = session.get('https://example.invalid')\n"
+                "    b = cache.get('key')\n"
+                "    return a, b\n"
+            ),
+            "neurons/validator.py": "pass\n",
+        })
+        self.assertNotIn("CFG007", rule_ids(report))
+
+    def test_literal_uids_on_non_query_call_not_flagged_inc008(self):
+        report = self.check_snippet({
+            "neurons/miner.py": "pass\n",
+            "neurons/validator.py": (
+                "def epoch(subtensor, select):\n"
+                "    subtensor.set_weights(uids=[1], weights=[1.0])\n"
+                "    return select(uids=[0, 1])\n"
+            ),
+        })
+        self.assertNotIn("INC008", rule_ids(report))
+
+    def test_query_without_response_status_check_flagged(self):
+        report = self.check_snippet({
+            "neurons/miner.py": "pass\n",
+            "neurons/validator.py": (
+                "def epoch(dendrite, metagraph):\n"
+                "    metagraph.sync()\n"
+                "    responses = dendrite.query(uids=metagraph.uids, timeout=5)\n"
+                "    return [r.score for r in responses]\n"
+            ),
+        })
+        self.assertIn("INC009", rule_ids(report))
+        self.assertEqual(
+            len([f for f in report.findings if f.rule_id == "INC009"]), 1)
+
+    def test_response_status_check_not_flagged_inc009(self):
+        for body in (
+            "def epoch(dendrite, metagraph):\n"
+            "    responses = dendrite.query(uids=metagraph.uids, timeout=5)\n"
+            "    return [r.score if r.dendrite.status_code == 200 else 0.0\n"
+            "            for r in responses]\n",
+            "def epoch(dendrite, metagraph):\n"
+            "    responses = dendrite.forward(uids=metagraph.uids, timeout=5)\n"
+            "    return [r.score if r.is_success else 0.0 for r in responses]\n",
+        ):
+            report = self.check_snippet({
+                "neurons/miner.py": "pass\n",
+                "neurons/validator.py": body,
+            })
+            self.assertNotIn("INC009", rule_ids(report))
+
+    def test_no_query_not_flagged_inc009(self):
+        report = self.check_snippet({
+            "neurons/miner.py": "pass\n",
+            "neurons/validator.py": "pass\n",
+        })
+        self.assertNotIn("INC009", rule_ids(report))
+
+    def test_query_without_serving_filter_flagged(self):
+        report = self.check_snippet({
+            "neurons/miner.py": "pass\n",
+            "neurons/validator.py": (
+                "def epoch(dendrite, metagraph):\n"
+                "    metagraph.sync()\n"
+                "    responses = dendrite.query(uids=metagraph.uids, timeout=5)\n"
+                "    return [r.score if r.is_success else 0.0 for r in responses]\n"
+            ),
+        })
+        self.assertIn("INC010", rule_ids(report))
+        self.assertEqual(
+            len([f for f in report.findings if f.rule_id == "INC010"]), 1)
+
+    def test_serving_filter_not_flagged_inc010(self):
+        for body in (
+            "def epoch(dendrite, metagraph):\n"
+            "    uids = [u for u in metagraph.uids\n"
+            "            if metagraph.axons[u].is_serving]\n"
+            "    return dendrite.query(uids=uids, timeout=5)\n",
+            "def epoch(dendrite, metagraph):\n"
+            "    uids = [u for u in metagraph.uids\n"
+            "            if metagraph.axons[u].is_serving]\n"
+            "    return dendrite.forward(uids=uids, timeout=5)\n",
+        ):
+            report = self.check_snippet({
+                "neurons/miner.py": "pass\n",
+                "neurons/validator.py": body,
+            })
+            self.assertNotIn("INC010", rule_ids(report))
+
+    def test_no_query_not_flagged_inc010(self):
+        report = self.check_snippet({
+            "neurons/miner.py": "pass\n",
+            "neurons/validator.py": "pass\n",
+        })
+        self.assertNotIn("INC010", rule_ids(report))
+
+    def test_query_without_validator_permit_exclusion_flagged(self):
+        report = self.check_snippet({
+            "neurons/miner.py": "pass\n",
+            "neurons/validator.py": (
+                "def epoch(dendrite, metagraph):\n"
+                "    uids = [u for u in metagraph.uids\n"
+                "            if metagraph.axons[u].is_serving]\n"
+                "    return dendrite.query(uids=uids, timeout=5)\n"
+            ),
+        })
+        self.assertIn("INC011", rule_ids(report))
+        self.assertEqual(
+            len([f for f in report.findings if f.rule_id == "INC011"]), 1)
+
+    def test_validator_permit_exclusion_not_flagged_inc011(self):
+        for body in (
+            "def epoch(dendrite, metagraph):\n"
+            "    uids = [u for u in metagraph.uids\n"
+            "            if not metagraph.validator_permit[u]]\n"
+            "    return dendrite.query(uids=uids, timeout=5)\n",
+            "def epoch(dendrite, metagraph):\n"
+            "    uids = [u for u in metagraph.uids\n"
+            "            if not metagraph.validator_permit[u]]\n"
+            "    return dendrite.forward(uids=uids, timeout=5)\n",
+        ):
+            report = self.check_snippet({
+                "neurons/miner.py": "pass\n",
+                "neurons/validator.py": body,
+            })
+            self.assertNotIn("INC011", rule_ids(report))
+
+    def test_no_query_not_flagged_inc011(self):
+        report = self.check_snippet({
+            "neurons/miner.py": "pass\n",
+            "neurons/validator.py": "pass\n",
+        })
+        self.assertNotIn("INC011", rule_ids(report))
+
+    def test_bare_set_weights_flagged_inc012_once_per_file(self):
+        report = self.check_snippet({
+            "neurons/miner.py": "pass\n",
+            "neurons/validator.py": (
+                "import logging\n"
+                "logger = logging.getLogger(__name__)\n"
+                "async def epoch(subtensor, uids, weights):\n"
+                "    while True:\n"
+                "        subtensor.set_weights(uids=uids, weights=weights)\n"
+                "        logger.info('weights sent')\n"
+                "        await subtensor.set_weights(uids=uids, weights=weights)\n"
+            ),
+        })
+        hits = [f for f in report.findings if f.rule_id == "INC012"]
+        self.assertEqual(len(hits), 1)
+        self.assertEqual(hits[0].severity, "medium")
+        self.assertEqual(hits[0].line, 5)
+
+    def test_checked_set_weights_not_flagged_inc012(self):
+        for body in (
+            "def epoch(subtensor, uids, weights, logger):\n"
+            "    success = subtensor.set_weights(uids=uids, weights=weights)\n"
+            "    if not success:\n"
+            "        logger.error('set_weights failed')\n",
+            "def epoch(subtensor, uids, weights):\n"
+            "    return subtensor.set_weights(uids=uids, weights=weights)\n",
+            "def epoch(subtensor, uids, weights, logger):\n"
+            "    logger.info('result %s',\n"
+            "                subtensor.set_weights(uids=uids, weights=weights))\n",
+        ):
+            report = self.check_snippet({
+                "neurons/miner.py": "pass\n",
+                "neurons/validator.py": body,
+            })
+            self.assertNotIn("INC012", rule_ids(report))
+
+    def test_set_weights_text_and_test_files_not_flagged_inc012(self):
+        report = self.check_snippet({
+            "neurons/miner.py": "pass\n",
+            "neurons/validator.py": (
+                "# subtensor.set_weights(uids=uids, weights=weights)\n"
+                "NOTE = 'subtensor.set_weights(uids=uids, weights=weights)'\n"
+                "def epoch(subtensor, uids, weights):\n"
+                "    success = subtensor.set_weights(\n"
+                "        uids=uids, weights=weights)\n"
+                "    return success\n"
+            ),
+            "tests/test_validator.py": (
+                "def test_epoch(subtensor):\n"
+                "    subtensor.set_weights(uids=[1], weights=[1.0])\n"
+            ),
+            "examples/demo.py": (
+                "def demo(subtensor):\n"
+                "    subtensor.set_weights(uids=[1], weights=[1.0])\n"
+            ),
+        })
+        self.assertNotIn("INC012", rule_ids(report))
+
+    def test_no_set_weights_still_flagged_inc001(self):
+        # The bad fixture now calls set_weights (bare, INC012), so it
+        # no longer exercises INC001; keep that coverage here.
+        report = self.check_snippet({
+            "neurons/miner.py": "pass\n",
+            "neurons/validator.py": "pass\n",
+        })
+        self.assertIn("INC001", rule_ids(report))
+        self.assertNotIn("INC012", rule_ids(report))
+
+    def test_unguarded_dynamic_weights_flagged_inc013_once_per_file(self):
+        report = self.check_snippet({
+            "neurons/miner.py": "pass\n",
+            "neurons/validator.py": (
+                "# weights are checked with isfinite before sending\n"
+                "NOTE = 'nan_to_num applied upstream'\n"
+                "def epoch(subtensor, uids, scores):\n"
+                "    total = sum(scores)\n"
+                "    weights = [score / total for score in scores]\n"
+                "    success = subtensor.set_weights(uids=uids, weights=weights)\n"
+                "    retry = subtensor.set_weights(uids=uids, weights=weights)\n"
+                "    return success and retry\n"
+            ),
+        })
+        hits = [f for f in report.findings if f.rule_id == "INC013"]
+        self.assertEqual(len(hits), 1)
+        self.assertEqual(hits[0].severity, "medium")
+        self.assertEqual(hits[0].line, 6)
+
+    def test_nan_to_num_guard_not_flagged_inc013(self):
+        report = self.check_snippet({
+            "neurons/miner.py": "pass\n",
+            "neurons/validator.py": (
+                "import torch\n"
+                "def epoch(subtensor, uids, weights):\n"
+                "    weights = torch.nan_to_num(\n"
+                "        weights, nan=0.0, posinf=0.0, neginf=0.0)\n"
+                "    return subtensor.set_weights(uids=uids, weights=weights)\n"
+            ),
+        })
+        self.assertNotIn("INC013", rule_ids(report))
+
+    def test_helper_guard_and_literal_weights_not_flagged_inc013(self):
+        # Guard lives in a scoring helper (repo-wide search); the
+        # validator comment mentioning the guard word does not count,
+        # and an unguarded set_weights in a test file is out of scope.
+        report = self.check_snippet({
+            "neurons/miner.py": "pass\n",
+            "neurons/validator.py": (
+                "# isfinite check lives in scoring helper\n"
+                "def epoch(subtensor, uids, weights):\n"
+                "    return subtensor.set_weights(uids=uids, weights=weights)\n"
+            ),
+            "neurons/scoring.py": (
+                "import numpy as np\n"
+                "def clean(scores):\n"
+                "    return [s if np.isfinite(s) else 0.0 for s in scores]\n"
+            ),
+            "tests/test_validator.py": (
+                "def test_epoch(subtensor, weights):\n"
+                "    subtensor.set_weights(uids=[1], weights=weights)\n"
+            ),
+        })
+        self.assertNotIn("INC013", rule_ids(report))
+        # Finite literal weights have no NaN path, guard or not.
+        report = self.check_snippet({
+            "neurons/miner.py": "pass\n",
+            "neurons/validator.py": (
+                "def epoch(subtensor):\n"
+                "    return subtensor.set_weights(\n"
+                "        uids=[0, 1], weights=[0.25, 0.75])\n"
+            ),
+        })
+        self.assertNotIn("INC013", rule_ids(report))
+
+    def test_unguarded_negative_weights_flagged_inc014_once_per_file(self):
+        # A ceiling-only clamp(max=...) is not a floor, and the word
+        # relu in a comment does not count (AST, not text).
+        report = self.check_snippet({
+            "neurons/miner.py": "pass\n",
+            "neurons/validator.py": (
+                "# scores are floored with relu before sending\n"
+                "def epoch(subtensor, uids, rewards, penalties):\n"
+                "    scores = [r - p for r, p in zip(rewards, penalties)]\n"
+                "    total = sum(scores)\n"
+                "    weights = [score / total for score in scores]\n"
+                "    success = subtensor.set_weights(uids=uids, weights=weights)\n"
+                "    retry = subtensor.set_weights(uids=uids, weights=weights)\n"
+                "    return success and retry\n"
+            ),
+            "neurons/scoring.py": (
+                "import torch\n"
+                "def cap(scores):\n"
+                "    return torch.clamp(scores, max=1.0)\n"
+            ),
+        })
+        hits = [f for f in report.findings if f.rule_id == "INC014"]
+        self.assertEqual(len(hits), 1)
+        self.assertEqual(hits[0].severity, "medium")
+        self.assertEqual(hits[0].line, 6)
+
+    def test_clamp_min_zero_guard_not_flagged_inc014(self):
+        report = self.check_snippet({
+            "neurons/miner.py": "pass\n",
+            "neurons/validator.py": (
+                "import torch\n"
+                "def epoch(subtensor, uids, weights):\n"
+                "    weights = torch.clamp(weights, min=0.0)\n"
+                "    total = weights.sum()\n"
+                "    weights = weights / total\n"
+                "    return subtensor.set_weights(uids=uids, weights=weights)\n"
+            ),
+        })
+        self.assertNotIn("INC014", rule_ids(report))
+
+    def test_helper_guard_and_literal_weights_not_flagged_inc014(self):
+        # Guard lives in a scoring helper (repo-wide search); the
+        # validator comment mentioning the guard word does not count,
+        # and an unguarded set_weights in a test file is out of scope.
+        report = self.check_snippet({
+            "neurons/miner.py": "pass\n",
+            "neurons/validator.py": (
+                "# clamp lives in scoring helper\n"
+                "def epoch(subtensor, uids, weights):\n"
+                "    return subtensor.set_weights(uids=uids, weights=weights)\n"
+            ),
+            "neurons/scoring.py": (
+                "import numpy as np\n"
+                "def clean(scores):\n"
+                "    return np.maximum(scores, 0)\n"
+            ),
+            "tests/test_validator.py": (
+                "def test_epoch(subtensor, weights):\n"
+                "    subtensor.set_weights(uids=[1], weights=weights)\n"
+            ),
+        })
+        self.assertNotIn("INC014", rule_ids(report))
+        # Non-negative literal weights have no negative path, and the
+        # builtin max(0.0, score) floor counts as a guard.
+        for body in (
+            "def epoch(subtensor):\n"
+            "    return subtensor.set_weights(\n"
+            "        uids=[0, 1], weights=[0.25, 0.75])\n",
+            "def epoch(subtensor, uids, scores):\n"
+            "    weights = [max(0.0, s) for s in scores]\n"
+            "    return subtensor.set_weights(uids=uids, weights=weights)\n",
+        ):
+            report = self.check_snippet({
+                "neurons/miner.py": "pass\n",
+                "neurons/validator.py": body,
+            })
+            self.assertNotIn("INC014", rule_ids(report))
+
+    def test_unguarded_zero_total_flagged_inc015_once_per_file(self):
+        # Clamp (INC014) and an epsilon denominator do not suppress
+        # INC015: all-zero weights are still sent.
+        report = self.check_snippet({
+            "neurons/miner.py": "pass\n",
+            "neurons/validator.py": (
+                "import torch\n"
+                "def epoch(subtensor, uids, scores):\n"
+                "    weights = torch.clamp(scores, min=0.0)\n"
+                "    weights = weights / (weights.sum() + 1e-9)\n"
+                "    success = subtensor.set_weights(uids=uids, weights=weights)\n"
+                "    retry = subtensor.set_weights(uids=uids, weights=weights)\n"
+                "    return success and retry\n"
+            ),
+        })
+        hits = [f for f in report.findings if f.rule_id == "INC015"]
+        self.assertEqual(len(hits), 1)
+        self.assertEqual(hits[0].severity, "medium")
+        self.assertEqual(hits[0].line, 5)
+
+    def test_zero_total_check_not_flagged_inc015(self):
+        report = self.check_snippet({
+            "neurons/miner.py": "pass\n",
+            "neurons/validator.py": (
+                "import torch\n"
+                "def epoch(subtensor, uids, scores):\n"
+                "    weights = torch.clamp(scores, min=0.0)\n"
+                "    if weights.sum() <= 0:\n"
+                "        weights = torch.ones_like(weights)\n"
+                "    weights = weights / weights.sum()\n"
+                "    return subtensor.set_weights(uids=uids, weights=weights)\n"
+            ),
+        })
+        self.assertNotIn("INC015", rule_ids(report))
+
+    def test_helper_guard_and_literal_weights_not_flagged_inc015(self):
+        # Guard lives in a scoring helper (repo-wide search); the
+        # validator comment mentioning the check does not count,
+        # and an unguarded set_weights in a test file is out of scope.
+        report = self.check_snippet({
+            "neurons/miner.py": "pass\n",
+            "neurons/validator.py": (
+                "# sum() == 0 check lives in scoring helper\n"
+                "def epoch(subtensor, uids, weights):\n"
+                "    return subtensor.set_weights(uids=uids, weights=weights)\n"
+            ),
+            "neurons/scoring.py": (
+                "def clean(scores):\n"
+                "    if not scores.any():\n"
+                "        return [1.0 / len(scores) for _ in scores]\n"
+                "    return scores\n"
+            ),
+            "tests/test_validator.py": (
+                "def test_epoch(subtensor, weights):\n"
+                "    subtensor.set_weights(uids=[1], weights=weights)\n"
+            ),
+        })
+        self.assertNotIn("INC015", rule_ids(report))
+        # Positive literal weights guarantee a positive total, and
+        # softmax guarantees it by construction; an all-zero
+        # literal is a certain bug and stays flagged.
+        for body, flagged in (
+            ("def epoch(subtensor):\n"
+             "    return subtensor.set_weights(\n"
+             "        uids=[0, 1], weights=[0.25, 0.75])\n", False),
+            ("import torch\n"
+             "def epoch(subtensor, uids, scores):\n"
+             "    weights = torch.softmax(scores, dim=0)\n"
+             "    return subtensor.set_weights(uids=uids, weights=weights)\n",
+             False),
+            ("def epoch(subtensor):\n"
+             "    return subtensor.set_weights(\n"
+             "        uids=[0, 1], weights=[0.0, 0.0])\n", True),
+        ):
+            report = self.check_snippet({
+                "neurons/miner.py": "pass\n",
+                "neurons/validator.py": body,
+            })
+            if flagged:
+                self.assertIn("INC015", rule_ids(report))
+            else:
+                self.assertNotIn("INC015", rule_ids(report))
+
+    def test_unguarded_length_mismatch_flagged_inc016_once_per_file(self):
+        # UIDs filtered, weights from whole-metagraph scores, value
+        # guards present -- but no length check, so INC016 fires once
+        # at the first set_weights despite a second call. A len()
+        # comparison against a literal alone is not a pair guard.
+        report = self.check_snippet({
+            "neurons/miner.py": "pass\n",
+            "neurons/validator.py": (
+                "import torch\n"
+                "def epoch(subtensor, metagraph, axons, scores):\n"
+                "    uids = [uid for uid in metagraph.uids\n"
+                "            if axons[uid].is_serving]\n"
+                "    weights = torch.clamp(scores, min=0.0)\n"
+                "    if len(uids) == 0:\n"
+                "        return None\n"
+                "    weights = weights / weights.sum()\n"
+                "    success = subtensor.set_weights(uids=uids, weights=weights)\n"
+                "    retry = subtensor.set_weights(uids=uids, weights=weights)\n"
+                "    return success and retry\n"
+            ),
+        })
+        hits = [f for f in report.findings if f.rule_id == "INC016"]
+        self.assertEqual(len(hits), 1)
+        self.assertEqual(hits[0].severity, "medium")
+        self.assertEqual(hits[0].line, 9)
+
+    def test_length_check_not_flagged_inc016(self):
+        report = self.check_snippet({
+            "neurons/miner.py": "pass\n",
+            "neurons/validator.py": (
+                "import torch\n"
+                "def epoch(subtensor, metagraph, axons, scores):\n"
+                "    uids = [uid for uid in metagraph.uids\n"
+                "            if axons[uid].is_serving]\n"
+                "    weights = torch.clamp(scores[uids], min=0.0)\n"
+                "    if len(uids) != len(weights):\n"
+                "        return None\n"
+                "    weights = weights / weights.sum()\n"
+                "    return subtensor.set_weights(uids=uids, weights=weights)\n"
+            ),
+        })
+        self.assertNotIn("INC016", rule_ids(report))
+
+    def test_helper_construction_and_literal_pair_not_flagged_inc016(self):
+        # Length-guaranteeing construction lives in a scoring helper
+        # (repo-wide search); the validator comment mentioning the
+        # check does not count, and an unguarded set_weights in a
+        # test file is out of scope.
+        report = self.check_snippet({
+            "neurons/miner.py": "pass\n",
+            "neurons/validator.py": (
+                "# len(uids) == len(weights) ensured by scoring helper\n"
+                "def epoch(subtensor, uids, weights):\n"
+                "    return subtensor.set_weights(uids=uids, weights=weights)\n"
+            ),
+            "neurons/scoring.py": (
+                "import torch\n"
+                "def blank(uids):\n"
+                "    return torch.zeros(len(uids))\n"
+            ),
+            "tests/test_validator.py": (
+                "def test_epoch(subtensor, weights):\n"
+                "    subtensor.set_weights(uids=[1], weights=weights)\n"
+            ),
+        })
+        self.assertNotIn("INC016", rule_ids(report))
+        # Equal-length literal pair, zip(strict=True), and
+        # range(len(weights)) construction do not fire; literal
+        # lists of different lengths are a certain bug and do.
+        for body, flagged in (
+            ("def epoch(subtensor):\n"
+             "    return subtensor.set_weights(\n"
+             "        uids=[0, 1], weights=[0.25, 0.75])\n", False),
+            ("def epoch(subtensor, uids, weights):\n"
+             "    pairs = list(zip(uids, weights, strict=True))\n"
+             "    return subtensor.set_weights(uids=uids, weights=weights)\n",
+             False),
+            ("def epoch(subtensor, weights):\n"
+             "    uids = list(range(len(weights)))\n"
+             "    return subtensor.set_weights(uids=uids, weights=weights)\n",
+             False),
+            ("def epoch(subtensor):\n"
+             "    return subtensor.set_weights(\n"
+             "        uids=[0, 1, 2], weights=[0.25, 0.75])\n", True),
+        ):
+            report = self.check_snippet({
+                "neurons/miner.py": "pass\n",
+                "neurons/validator.py": body,
+            })
+            if flagged:
+                self.assertIn("INC016", rule_ids(report))
+            else:
+                self.assertNotIn("INC016", rule_ids(report))
+
+    def test_unguarded_duplicate_uids_flagged_inc017_once_per_file(self):
+        # UIDs merged from two query batches with no dedup, value
+        # and length guards present -- but no uniqueness check, so
+        # INC017 fires once at the first set_weights despite a
+        # second call.
+        report = self.check_snippet({
+            "neurons/miner.py": "pass\n",
+            "neurons/validator.py": (
+                "import torch\n"
+                "def epoch(subtensor, answered_uids, retry_uids, scores):\n"
+                "    uids = answered_uids + retry_uids\n"
+                "    weights = torch.clamp(scores[uids], min=0.0)\n"
+                "    if len(uids) != len(weights):\n"
+                "        return None\n"
+                "    weights = weights / weights.sum()\n"
+                "    success = subtensor.set_weights(uids=uids, weights=weights)\n"
+                "    retry = subtensor.set_weights(uids=uids, weights=weights)\n"
+                "    return success and retry\n"
+            ),
+        })
+        hits = [f for f in report.findings if f.rule_id == "INC017"]
+        self.assertEqual(len(hits), 1)
+        self.assertEqual(hits[0].severity, "medium")
+        self.assertEqual(hits[0].line, 8)
+
+    def test_uniqueness_check_not_flagged_inc017(self):
+        report = self.check_snippet({
+            "neurons/miner.py": "pass\n",
+            "neurons/validator.py": (
+                "import torch\n"
+                "def epoch(subtensor, answered_uids, retry_uids, scores):\n"
+                "    uids = answered_uids + retry_uids\n"
+                "    if len(set(uids)) != len(uids):\n"
+                "        return None\n"
+                "    weights = torch.clamp(scores[uids], min=0.0)\n"
+                "    weights = weights / weights.sum()\n"
+                "    return subtensor.set_weights(uids=uids, weights=weights)\n"
+            ),
+        })
+        self.assertNotIn("INC017", rule_ids(report))
+
+    def test_helper_dedup_and_literal_uids_not_flagged_inc017(self):
+        # Dedup lives in a scoring helper (repo-wide search); the
+        # validator comment mentioning the check does not count,
+        # and an unguarded set_weights in a test file is out of
+        # scope.
+        report = self.check_snippet({
+            "neurons/miner.py": "pass\n",
+            "neurons/validator.py": (
+                "# len(set(uids)) == len(uids) ensured by scoring helper\n"
+                "def epoch(subtensor, uids, weights):\n"
+                "    return subtensor.set_weights(uids=uids, weights=weights)\n"
+            ),
+            "neurons/scoring.py": (
+                "def dedup(uids):\n"
+                "    return list(dict.fromkeys(uids))\n"
+            ),
+            "tests/test_validator.py": (
+                "def test_epoch(subtensor, weights):\n"
+                "    subtensor.set_weights(uids=[1, 1], weights=weights)\n"
+            ),
+        })
+        self.assertNotIn("INC017", rule_ids(report))
+        # sorted(set(...)) dedup, range construction, and a literal
+        # UID list without repeats do not fire; a literal with a
+        # repeated UID is a certain bug and does.
+        for body, flagged in (
+            ("def epoch(subtensor, uids, weights):\n"
+             "    uids = sorted(set(uids))\n"
+             "    return subtensor.set_weights(uids=uids, weights=weights)\n",
+             False),
+            ("def epoch(subtensor, metagraph, weights):\n"
+             "    uids = list(range(metagraph.n))\n"
+             "    return subtensor.set_weights(uids=uids, weights=weights)\n",
+             False),
+            ("def epoch(subtensor):\n"
+             "    return subtensor.set_weights(\n"
+             "        uids=[0, 1], weights=[0.25, 0.75])\n", False),
+            ("def epoch(subtensor):\n"
+             "    return subtensor.set_weights(\n"
+             "        uids=[0, 1, 1], weights=[0.25, 0.25, 0.5])\n", True),
+        ):
+            report = self.check_snippet({
+                "neurons/miner.py": "pass\n",
+                "neurons/validator.py": body,
+            })
+            if flagged:
+                self.assertIn("INC017", rule_ids(report))
+            else:
+                self.assertNotIn("INC017", rule_ids(report))
+    def test_unguarded_uid_range_flagged_inc018_once_per_file(self):
+        # UIDs merged from a saved list and this epoch's answers,
+        # deduped (INC017 passes) with only a one-bound check --
+        # a UID >= metagraph.n still slips through, so INC018
+        # fires once at the first set_weights despite a second
+        # call. The one-bound assert must not suppress it.
+        report = self.check_snippet({
+            "neurons/miner.py": "pass\n",
+            "neurons/validator.py": (
+                "import torch\n"
+                "def epoch(subtensor, saved_uids, answered_uids, scores):\n"
+                "    uids = list(dict.fromkeys(saved_uids + answered_uids))\n"
+                "    assert min(uids) >= 0\n"
+                "    weights = torch.clamp(scores[uids], min=0.0)\n"
+                "    weights = weights / weights.sum()\n"
+                "    success = subtensor.set_weights(uids=uids, weights=weights)\n"
+                "    retry = subtensor.set_weights(uids=uids, weights=weights)\n"
+                "    return success and retry\n"
+            ),
+        })
+        hits = [f for f in report.findings if f.rule_id == "INC018"]
+        self.assertEqual(len(hits), 1)
+        self.assertEqual(hits[0].severity, "medium")
+        self.assertEqual(hits[0].line, 7)
+
+    def test_uid_range_check_not_flagged_inc018(self):
+        report = self.check_snippet({
+            "neurons/miner.py": "pass\n",
+            "neurons/validator.py": (
+                "import torch\n"
+                "def epoch(subtensor, metagraph, saved_uids, answered_uids, scores):\n"
+                "    uids = list(dict.fromkeys(saved_uids + answered_uids))\n"
+                "    if not all(0 <= u < metagraph.n for u in uids):\n"
+                "        return None\n"
+                "    weights = torch.clamp(scores[uids], min=0.0)\n"
+                "    weights = weights / weights.sum()\n"
+                "    return subtensor.set_weights(uids=uids, weights=weights)\n"
+            ),
+        })
+        self.assertNotIn("INC018", rule_ids(report))
+
+    def test_helper_range_filter_and_literal_uids_not_flagged_inc018(self):
+        # Range filtering lives in a scoring helper (repo-wide
+        # search); the validator comment mentioning the check
+        # does not count, and an unguarded set_weights in a test
+        # file is out of scope.
+        report = self.check_snippet({
+            "neurons/miner.py": "pass\n",
+            "neurons/validator.py": (
+                "# 0 <= uid < metagraph.n ensured by scoring helper\n"
+                "def epoch(subtensor, uids, weights):\n"
+                "    return subtensor.set_weights(uids=uids, weights=weights)\n"
+            ),
+            "neurons/scoring.py": (
+                "def in_range(uids, metagraph):\n"
+                "    return [u for u in uids if 0 <= u < metagraph.n]\n"
+            ),
+            "tests/test_validator.py": (
+                "def test_epoch(subtensor, weights):\n"
+                "    subtensor.set_weights(uids=[0, -1], weights=weights)\n"
+            ),
+        })
+        self.assertNotIn("INC018", rule_ids(report))
+        # Detection form, min/max pair, range construction,
+        # metagraph.uids derivation, and a non-negative literal
+        # UID list do not fire; a negative literal, clamping
+        # UIDs into range, and an upper-bound-only check do.
+        for body, flagged in (
+            ("def epoch(subtensor, metagraph, uids, weights):\n"
+             "    if any(u < 0 or u >= metagraph.n for u in uids):\n"
+             "        return None\n"
+             "    return subtensor.set_weights(uids=uids, weights=weights)\n",
+             False),
+            ("def epoch(subtensor, metagraph, uids, weights):\n"
+             "    assert min(uids) >= 0 and max(uids) < metagraph.n\n"
+             "    return subtensor.set_weights(uids=uids, weights=weights)\n",
+             False),
+            ("def epoch(subtensor, metagraph, weights):\n"
+             "    uids = list(range(metagraph.n))\n"
+             "    return subtensor.set_weights(uids=uids, weights=weights)\n",
+             False),
+            ("def epoch(subtensor, metagraph, weights):\n"
+             "    uids = list(metagraph.uids)\n"
+             "    return subtensor.set_weights(uids=uids, weights=weights)\n",
+             False),
+            ("def epoch(subtensor):\n"
+             "    return subtensor.set_weights(\n"
+             "        uids=[0, 1], weights=[0.25, 0.75])\n", False),
+            ("def epoch(subtensor):\n"
+             "    return subtensor.set_weights(\n"
+             "        uids=[0, -1], weights=[0.25, 0.75])\n", True),
+            ("import torch\n"
+             "def epoch(subtensor, metagraph, uids, weights):\n"
+             "    uids = torch.clamp(uids, min=0, max=metagraph.n - 1)\n"
+             "    return subtensor.set_weights(uids=uids, weights=weights)\n",
+             True),
+            ("def epoch(subtensor, metagraph, uids, weights):\n"
+             "    assert max(uids) < metagraph.n\n"
+             "    return subtensor.set_weights(uids=uids, weights=weights)\n",
+             True),
+        ):
+            report = self.check_snippet({
+                "neurons/miner.py": "pass\n",
+                "neurons/validator.py": body,
+            })
+            if flagged:
+                self.assertIn("INC018", rule_ids(report))
+            else:
+                self.assertNotIn("INC018", rule_ids(report))
+
+    def test_float_risk_uids_flagged_inc019_once_per_file(self):
+        # topk .values are float scores, not indices: unique, in
+        # range, and length-matched, so INC016-INC018 all pass,
+        # yet the UID type is wrong. round() over floats stays
+        # float and must not suppress; fires once at the first
+        # float-risk set_weights despite a second call.
+        report = self.check_snippet({
+            "neurons/miner.py": "pass\n",
+            "neurons/validator.py": (
+                "import torch\n"
+                "def epoch(subtensor, scores, k):\n"
+                "    top = scores.topk(k)\n"
+                "    uids = top.values.tolist()\n"
+                "    uids = [round(u) for u in uids]\n"
+                "    weights = torch.clamp(top.values, min=0.0)\n"
+                "    weights = weights / weights.sum()\n"
+                "    success = subtensor.set_weights(uids=uids, weights=weights)\n"
+                "    retry = subtensor.set_weights(uids=uids, weights=weights)\n"
+                "    return success and retry\n"
+            ),
+        })
+        hits = [f for f in report.findings if f.rule_id == "INC019"]
+        self.assertEqual(len(hits), 1)
+        self.assertEqual(hits[0].severity, "medium")
+        self.assertEqual(hits[0].line, 8)
+
+    def test_indices_and_int_validation_not_flagged_inc019(self):
+        report = self.check_snippet({
+            "neurons/miner.py": "pass\n",
+            "neurons/validator.py": (
+                "import torch\n"
+                "def epoch(subtensor, scores, k):\n"
+                "    top = scores.topk(k)\n"
+                "    uids = top.indices.tolist()\n"
+                "    assert all(isinstance(u, int) and not isinstance(u, bool) for u in uids)\n"
+                "    weights = torch.clamp(top.values, min=0.0)\n"
+                "    weights = weights / weights.sum()\n"
+                "    return subtensor.set_weights(uids=uids, weights=weights)\n"
+            ),
+        })
+        self.assertNotIn("INC019", rule_ids(report))
+
+    def test_helper_int_conversion_and_unknown_origin_not_flagged_inc019(self):
+        # Float-risk UIDs in the validator, but a scoring helper
+        # converts per element (repo-wide search); the validator
+        # comment mentioning int(uid) does not count, and an
+        # unguarded float-UID set_weights in a test file is out
+        # of scope.
+        report = self.check_snippet({
+            "neurons/miner.py": "pass\n",
+            "neurons/validator.py": (
+                "# int(uid) conversion ensured by scoring helper\n"
+                "def epoch(subtensor, saved_scores, weights):\n"
+                "    uids = saved_scores.tolist()\n"
+                "    return subtensor.set_weights(uids=uids, weights=weights)\n"
+            ),
+            "neurons/scoring.py": (
+                "def clean(raw_uids):\n"
+                "    return [int(u) for u in raw_uids]\n"
+            ),
+            "tests/test_validator.py": (
+                "def test_epoch(subtensor, weights):\n"
+                "    subtensor.set_weights(uids=[0.0, 1.0], weights=weights)\n"
+            ),
+        })
+        self.assertNotIn("INC019", rule_ids(report))
+        # Unknown-origin and integer-guaranteeing UID sources do
+        # not fire without any conversion; float literals, true
+        # division, float dtype, and read_csv chains do; astype
+        # and is_integer validation suppress.
+        for body, flagged in (
+            ("def epoch(subtensor, answered_uids, weights):\n"
+             "    return subtensor.set_weights(uids=answered_uids, weights=weights)\n",
+             False),
+            ("def epoch(subtensor, metagraph, weights):\n"
+             "    uids = metagraph.uids.tolist()\n"
+             "    return subtensor.set_weights(uids=uids, weights=weights)\n",
+             False),
+            ("def epoch(subtensor, scores, weights):\n"
+             "    uids = scores.argsort().tolist()\n"
+             "    return subtensor.set_weights(uids=uids, weights=weights)\n",
+             False),
+            ("def epoch(subtensor, metagraph, weights):\n"
+             "    uids = list(range(metagraph.n))\n"
+             "    return subtensor.set_weights(uids=uids, weights=weights)\n",
+             False),
+            ("def epoch(subtensor):\n"
+             "    return subtensor.set_weights(uids=[0, 1.0], weights=[0.5, 0.5])\n",
+             True),
+            ("def epoch(subtensor, raw, weights):\n"
+             "    uids = raw / 2\n"
+             "    return subtensor.set_weights(uids=uids, weights=weights)\n",
+             True),
+            ("import numpy as np\n"
+             "def epoch(subtensor, raw, weights):\n"
+             "    uids = np.array(raw, dtype=float)\n"
+             "    return subtensor.set_weights(uids=uids, weights=weights)\n",
+             True),
+            ("import pandas as pd\n"
+             "def epoch(subtensor, weights):\n"
+             "    df = pd.read_csv('uids.csv')\n"
+             "    uids = df['uid'].tolist()\n"
+             "    return subtensor.set_weights(uids=uids, weights=weights)\n",
+             True),
+            ("def epoch(subtensor, saved_scores, weights):\n"
+             "    uids = saved_scores.astype(int).tolist()\n"
+             "    return subtensor.set_weights(uids=uids, weights=weights)\n",
+             False),
+            ("def epoch(subtensor, saved_scores, weights):\n"
+             "    uids = saved_scores.tolist()\n"
+             "    assert all(float(u).is_integer() for u in uids)\n"
+             "    return subtensor.set_weights(uids=[int(u) for u in uids], weights=weights)\n",
+             False),
+        ):
+            report = self.check_snippet({
+                "neurons/miner.py": "pass\n",
+                "neurons/validator.py": body,
+            })
+            if flagged:
+                self.assertIn("INC019", rule_ids(report), body)
+            else:
+                self.assertNotIn("INC019", rule_ids(report), body)
+
+
+    def test_netuid_mismatch_flagged_inc020_once_per_file(self):
+        # Metagraph scored from config, weights sent to a leftover
+        # literal netuid: every UID/weight guard can pass while the
+        # target subnet is wrong. A comment does not suppress, and
+        # a second mismatched call does not add a second finding.
+        report = self.check_snippet({
+            "neurons/miner.py": "pass\n",
+            "neurons/validator.py": (
+                "# netuid subnet 7\n"
+                "def epoch(subtensor, config, uids, weights):\n"
+                "    metagraph = subtensor.metagraph(netuid=config.netuid)\n"
+                "    success = subtensor.set_weights(netuid=1, uids=uids, weights=weights)\n"
+                "    retry = subtensor.set_weights(netuid=1, uids=uids, weights=weights)\n"
+                "    return success and retry\n"
+            ),
+        })
+        hits = [f for f in report.findings if f.rule_id == "INC020"]
+        self.assertEqual(len(hits), 1)
+        self.assertEqual(hits[0].severity, "medium")
+        self.assertEqual(hits[0].line, 4)
+        # Literal against a different literal also fires.
+        report = self.check_snippet({
+            "neurons/miner.py": "pass\n",
+            "neurons/validator.py": (
+                "def epoch(subtensor, uids, weights):\n"
+                "    metagraph = subtensor.metagraph(netuid=7)\n"
+                "    return subtensor.set_weights(netuid=1, uids=uids, weights=weights)\n"
+            ),
+        })
+        self.assertIn("INC020", rule_ids(report))
+
+    def test_shared_netuid_source_not_flagged_inc020(self):
+        report = self.check_snippet({
+            "neurons/miner.py": "pass\n",
+            "neurons/validator.py": (
+                "def epoch(subtensor, config, uids, weights):\n"
+                "    netuid = config.netuid\n"
+                "    metagraph = subtensor.metagraph(netuid=netuid)\n"
+                "    return subtensor.set_weights(netuid=netuid, uids=uids, weights=weights)\n"
+            ),
+        })
+        self.assertNotIn("INC020", rule_ids(report))
+
+    def test_multi_subnet_and_dynamic_netuid_not_flagged_inc020(self):
+        # Two consistent classes, an equality assert declaring the
+        # literal intentional, a mismatch in a test file, a
+        # multi-subnet loop, and an env-derived netuid: none fire.
+        report = self.check_snippet({
+            "neurons/miner.py": "pass\n",
+            "neurons/validator.py": (
+                "import os\n"
+                "class ValidatorA:\n"
+                "    def epoch(self, subtensor, uids, weights):\n"
+                "        metagraph = subtensor.metagraph(netuid=7)\n"
+                "        return subtensor.set_weights(netuid=7, uids=uids, weights=weights)\n"
+                "class ValidatorB:\n"
+                "    def epoch(self, subtensor, uids, weights):\n"
+                "        metagraph = subtensor.metagraph(netuid=1)\n"
+                "        return subtensor.set_weights(netuid=1, uids=uids, weights=weights)\n"
+                "def declared(subtensor, config, uids, weights):\n"
+                "    metagraph = subtensor.metagraph(netuid=config.netuid)\n"
+                "    assert config.netuid == 7\n"
+                "    return subtensor.set_weights(netuid=7, uids=uids, weights=weights)\n"
+                "def multi(subtensor, config, uids, weights):\n"
+                "    for netuid in config.netuids:\n"
+                "        metagraph = subtensor.metagraph(netuid=netuid)\n"
+                "        subtensor.set_weights(netuid=netuid, uids=uids, weights=weights)\n"
+                "def from_env(subtensor, config, uids, weights):\n"
+                "    metagraph = subtensor.metagraph(netuid=config.netuid)\n"
+                "    netuid = int(os.getenv('NETUID'))\n"
+                "    return subtensor.set_weights(netuid=netuid, uids=uids, weights=weights)\n"
+            ),
+            "tests/test_validator.py": (
+                "def test_epoch(subtensor, config, uids, weights):\n"
+                "    metagraph = subtensor.metagraph(netuid=config.netuid)\n"
+                "    subtensor.set_weights(netuid=1, uids=uids, weights=weights)\n"
+            ),
+        })
+        self.assertNotIn("INC020", rule_ids(report))
+
+
+    def test_per_uid_set_weights_in_loop_flagged_inc021_once_per_file(self):
+        # Per-miner set_weights: each one-element call is a full
+        # submission, so rate limit / replacement leaves one miner.
+        # A "batch" comment does not suppress, and a second
+        # per-UID loop does not add a second finding.
+        report = self.check_snippet({
+            "neurons/miner.py": "pass\n",
+            "neurons/validator.py": (
+                "def epoch(subtensor, netuid, scores, metagraph, weights):\n"
+                "    # batch submit\n"
+                "    for uid, score in scores.items():\n"
+                "        subtensor.set_weights(netuid=netuid, uids=[uid], weights=[score])\n"
+                "    for uid in metagraph.uids:\n"
+                "        subtensor.set_weights(netuid=netuid, uids=[uid], weights=[weights[uid]])\n"
+            ),
+        })
+        hits = [f for f in report.findings if f.rule_id == "INC021"]
+        self.assertEqual(len(hits), 1)
+        self.assertEqual(hits[0].severity, "medium")
+        self.assertEqual(hits[0].line, 4)
+
+    def test_accumulated_single_set_weights_not_flagged_inc021(self):
+        report = self.check_snippet({
+            "neurons/miner.py": "pass\n",
+            "neurons/validator.py": (
+                "def epoch(subtensor, netuid, scores):\n"
+                "    uids, weights = [], []\n"
+                "    for uid, score in scores.items():\n"
+                "        uids.append(uid)\n"
+                "        weights.append(score)\n"
+                "    weights = [w / sum(weights) for w in weights]\n"
+                "    return subtensor.set_weights(netuid=netuid, uids=uids, weights=weights)\n"
+            ),
+        })
+        self.assertNotIn("INC021", rule_ids(report))
+
+    def test_epoch_retry_chunking_loops_not_flagged_inc021(self):
+        # Epoch while, retry, multi-subnet, chunking, an
+        # unconditional break after a per-UID call, a one-element
+        # literal loop, and the per-UID pattern in a test file:
+        # none fire.
+        report = self.check_snippet({
+            "neurons/miner.py": "pass\n",
+            "neurons/validator.py": (
+                "def epoch(subtensor, config, uids, weights, best_uid):\n"
+                "    while True:\n"
+                "        subtensor.set_weights(uids=uids, weights=weights)\n"
+                "        break\n"
+                "    for attempt in range(3):\n"
+                "        if subtensor.set_weights(uids=uids, weights=weights):\n"
+                "            break\n"
+                "    for netuid in config.netuids:\n"
+                "        subtensor.set_weights(netuid=netuid, uids=uids, weights=weights)\n"
+                "    for i in range(0, len(uids), 16):\n"
+                "        subtensor.set_weights(uids=uids[i:i + 16], weights=weights[i:i + 16])\n"
+                "    for uid in uids:\n"
+                "        subtensor.set_weights(uids=[uid], weights=weights)\n"
+                "        break\n"
+                "    for uid in [best_uid]:\n"
+                "        subtensor.set_weights(uids=[uid], weights=weights)\n"
+            ),
+            "tests/test_validator.py": (
+                "def test_epoch(subtensor, scores):\n"
+                "    for uid, score in scores.items():\n"
+                "        subtensor.set_weights(uids=[uid], weights=[score])\n"
+            ),
+        })
+        self.assertNotIn("INC021", rule_ids(report))
+
+    def test_weights_sorted_separately_flagged_inc022_once_per_file(self):
+        # Sorted weights reach set_weights while uids keep their
+        # order; a second sorted submission adds no second hit.
+        report = self.check_snippet({
+            "neurons/miner.py": "pass\n",
+            "neurons/validator.py": (
+                "def epoch(subtensor, netuid, uids, scores):\n"
+                "    weights = sorted(scores, reverse=True)\n"
+                "    weights = [w / sum(weights) for w in weights]\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=weights)\n"
+                "    scores.sort()\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scores)\n"
+            ),
+        })
+        hits = [f for f in report.findings if f.rule_id == "INC022"]
+        self.assertEqual(len(hits), 1)
+        self.assertEqual(hits[0].severity, "medium")
+        self.assertEqual(hits[0].line, 2)
+
+    def test_paired_sort_and_argsort_not_flagged_inc022(self):
+        # Sorting zip pairs, one argsort applied to both sides,
+        # and UIDs reordered by the same argsort as sorted
+        # weights all preserve the uid/weight pairing.
+        report = self.check_snippet({
+            "neurons/miner.py": "pass\n",
+            "neurons/validator.py": (
+                "def epoch(subtensor, netuid, uids, scores, np):\n"
+                "    pairs = sorted(zip(uids, scores), key=lambda p: p[1], reverse=True)\n"
+                "    top_uids = [u for u, w in pairs]\n"
+                "    top_weights = [w for u, w in pairs]\n"
+                "    subtensor.set_weights(netuid=netuid, uids=top_uids, weights=top_weights)\n"
+                "    order = np.argsort(-scores)\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids[order], weights=scores[order])\n"
+                "    ranked_uids = uids[order]\n"
+                "    subtensor.set_weights(netuid=netuid, uids=ranked_uids, weights=np.sort(scores))\n"
+            ),
+        })
+        self.assertNotIn("INC022", rule_ids(report))
+
+    def test_sort_for_logging_or_reassigned_not_flagged_inc022(self):
+        # Sorting only for display, sorting after the submission,
+        # reassigning unsorted weights before set_weights, and
+        # the pattern in a test file: none fire.
+        report = self.check_snippet({
+            "neurons/miner.py": "pass\n",
+            "neurons/validator.py": (
+                "def epoch(subtensor, netuid, uids, scores, logger):\n"
+                "    logger.info('ranked %s', sorted(scores, reverse=True))\n"
+                "    weights = sorted(scores)\n"
+                "    weights = [scores[u] for u in uids]\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=weights)\n"
+                "    weights.sort()\n"
+            ),
+            "tests/test_validator.py": (
+                "def test_epoch(subtensor, uids, weights):\n"
+                "    subtensor.set_weights(uids=uids, weights=sorted(weights))\n"
+            ),
+        })
+        self.assertNotIn("INC022", rule_ids(report))
+
+
+    def test_weights_shuffled_or_reversed_separately_flagged_inc023_once(self):
+        # Shuffled weights reach set_weights while uids keep
+        # their order; reversing both sides afterwards does not
+        # undo the shuffle, and a second permuted submission
+        # adds no second hit.
+        report = self.check_snippet({
+            "neurons/miner.py": "pass\n",
+            "neurons/validator.py": (
+                "def epoch(subtensor, netuid, uids, scores, random):\n"
+                "    weights = [s / sum(scores) for s in scores]\n"
+                "    random.shuffle(weights)\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=weights)\n"
+                "    weights = scores[::-1]\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids[::-1], weights=weights)\n"
+            ),
+        })
+        hits = [f for f in report.findings if f.rule_id == "INC023"]
+        self.assertEqual(len(hits), 1)
+        self.assertEqual(hits[0].severity, "medium")
+        self.assertEqual(hits[0].line, 3)
+
+    def test_paired_permutation_and_both_reversed_not_flagged_inc023(self):
+        # Shuffling/reversing zip pairs and reversing both the
+        # UID list and the weights deterministically all keep
+        # the uid/weight pairing.
+        report = self.check_snippet({
+            "neurons/miner.py": "pass\n",
+            "neurons/validator.py": (
+                "def epoch(subtensor, netuid, uids, scores, random):\n"
+                "    pairs = list(zip(uids, scores))\n"
+                "    random.shuffle(pairs)\n"
+                "    top_uids = [u for u, w in pairs]\n"
+                "    top_weights = [w for u, w in pairs]\n"
+                "    subtensor.set_weights(netuid=netuid, uids=top_uids, weights=top_weights)\n"
+                "    ranked_uids = uids[::-1]\n"
+                "    subtensor.set_weights(netuid=netuid, uids=ranked_uids, weights=scores[::-1])\n"
+                "    uids.reverse()\n"
+                "    scores.reverse()\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scores)\n"
+            ),
+        })
+        self.assertNotIn("INC023", rule_ids(report))
+
+    def test_permute_for_logging_or_reassigned_not_flagged_inc023(self):
+        # Permuting only for display, reassigning unpermuted
+        # weights before set_weights, permuting after the
+        # submission, a descending sorted vector (INC022 only),
+        # and the pattern in a test file: none fire INC023.
+        report = self.check_snippet({
+            "neurons/miner.py": "pass\n",
+            "neurons/validator.py": (
+                "def epoch(subtensor, netuid, uids, scores, logger, random):\n"
+                "    logger.info('rev %s', scores[::-1])\n"
+                "    weights = random.sample(scores, len(scores))\n"
+                "    weights = [scores[u] for u in uids]\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=weights)\n"
+                "    random.shuffle(weights)\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=sorted(scores)[::-1])\n"
+            ),
+            "tests/test_validator.py": (
+                "def test_epoch(subtensor, uids, weights, random):\n"
+                "    random.shuffle(weights)\n"
+                "    subtensor.set_weights(uids=uids, weights=weights)\n"
+            ),
+        })
+        self.assertNotIn("INC023", rule_ids(report))
+        self.assertIn("INC022", rule_ids(report))
+
+    def test_weights_resized_separately_flagged_inc024_once(self):
+        # Sliced weights reach set_weights while uids keep
+        # their length; deleting and padding afterwards are
+        # the same one-sided resize and add no second hit.
+        report = self.check_snippet({
+            "neurons/miner.py": "pass\n",
+            "neurons/validator.py": (
+                "def epoch(subtensor, netuid, uids, scores):\n"
+                "    weights = scores[1:]\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=weights)\n"
+                "    del weights[0]\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=weights)\n"
+                "    weights = weights + [0.0]\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=[0.0] + weights)\n"
+            ),
+        })
+        hits = [f for f in report.findings if f.rule_id == "INC024"]
+        self.assertEqual(len(hits), 1)
+        self.assertEqual(hits[0].severity, "medium")
+        self.assertEqual(hits[0].line, 2)
+
+    def test_paired_resize_and_building_not_flagged_inc024(self):
+        # The same resize on both sides, slicing zip pairs,
+        # truncating to the UID length, and building weights
+        # in a for loop all keep the uid/weight pairing.
+        report = self.check_snippet({
+            "neurons/miner.py": "pass\n",
+            "neurons/validator.py": (
+                "def epoch(subtensor, netuid, uids, scores):\n"
+                "    uids = uids[1:]\n"
+                "    weights = scores[1:]\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=weights)\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids + [99], weights=weights + [0.0])\n"
+                "    pairs = list(zip(uids, weights))[1:]\n"
+                "    top_uids = [u for u, w in pairs]\n"
+                "    top_weights = [w for u, w in pairs]\n"
+                "    subtensor.set_weights(netuid=netuid, uids=top_uids, weights=top_weights)\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scores[:len(uids)])\n"
+                "    built_weights = []\n"
+                "    for uid in uids:\n"
+                "        built_weights += [scores[uid]]\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=built_weights)\n"
+            ),
+        })
+        self.assertNotIn("INC024", rule_ids(report))
+
+    def test_resize_for_logging_or_reassigned_not_flagged_inc024(self):
+        # Resizing only for display, reassigning unresized
+        # weights before set_weights, resizing after the
+        # submission, a sliced sorted vector (INC022 only),
+        # and the pattern in a test file: none fire INC024.
+        report = self.check_snippet({
+            "neurons/miner.py": "pass\n",
+            "neurons/validator.py": (
+                "def epoch(subtensor, netuid, uids, scores, logger):\n"
+                "    logger.info('tail %s', scores[1:])\n"
+                "    weights = scores[:-1]\n"
+                "    weights = [scores[u] for u in uids]\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=weights)\n"
+                "    weights = weights[1:]\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=sorted(scores)[1:])\n"
+            ),
+            "tests/test_validator.py": (
+                "def test_epoch(subtensor, uids, weights):\n"
+                "    subtensor.set_weights(uids=uids, weights=weights[1:])\n"
+            ),
+        })
+        self.assertNotIn("INC024", rule_ids(report))
+        self.assertIn("INC022", rule_ids(report))
+
+    def test_weights_filtered_separately_flagged_inc025_once(self):
+        # Filtered weights reach set_weights while uids keep
+        # every miner; mask and topk selections afterwards are
+        # the same one-sided filter and add no second hit.
+        report = self.check_snippet({
+            "neurons/miner.py": "pass\n",
+            "neurons/validator.py": (
+                "def epoch(subtensor, netuid, uids, scores, mask):\n"
+                "    weights = [w for w in scores if w > 0]\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=weights)\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scores[mask])\n"
+                "    top = torch.topk(scores, 10)\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=top.values)\n"
+            ),
+        })
+        hits = [f for f in report.findings if f.rule_id == "INC025"]
+        self.assertEqual(len(hits), 1)
+        self.assertEqual(hits[0].severity, "medium")
+        self.assertEqual(hits[0].line, 2)
+
+    def test_paired_filter_not_flagged_inc025(self):
+        # The same selection on both sides -- mask on uids and
+        # weights, uid/weight extraction from the same filtered
+        # pairs, filtering pairs then unzipping, and topk
+        # indices paired with topk values -- keeps pairing.
+        report = self.check_snippet({
+            "neurons/miner.py": "pass\n",
+            "neurons/validator.py": (
+                "def epoch(subtensor, netuid, uids, scores, mask):\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids[mask], weights=scores[mask])\n"
+                "    pairs = [(u, w) for u, w in zip(uids, scores) if w > 0]\n"
+                "    top_uids = [u for u, w in pairs]\n"
+                "    top_weights = [w for u, w in pairs]\n"
+                "    subtensor.set_weights(netuid=netuid, uids=top_uids, weights=top_weights)\n"
+                "    kept_uids = [u for u, w in zip(uids, scores) if w > 0]\n"
+                "    kept_weights = [w for w in scores if w > 0]\n"
+                "    subtensor.set_weights(netuid=netuid, uids=kept_uids, weights=kept_weights)\n"
+                "    values, indices = torch.topk(scores, 10)\n"
+                "    subtensor.set_weights(netuid=netuid, uids=indices.tolist(), weights=values.tolist())\n"
+            ),
+        })
+        self.assertNotIn("INC025", rule_ids(report))
+
+    def test_filter_for_logging_or_reassigned_not_flagged_inc025(self):
+        # Filtering only for display, reassigning unfiltered
+        # weights, filtering after the submission, a filtered
+        # sorted vector (INC022 only), normalization with no
+        # if, a conditional element keeping length, and the
+        # pattern in a test file: none fire INC025.
+        report = self.check_snippet({
+            "neurons/miner.py": "pass\n",
+            "neurons/validator.py": (
+                "def epoch(subtensor, netuid, uids, scores, logger):\n"
+                "    logger.info('positive %s', [w for w in scores if w > 0])\n"
+                "    weights = [w for w in scores if w > 0]\n"
+                "    weights = [w / sum(scores) for w in scores]\n"
+                "    weights = [w if w > 0 else 0.0 for w in weights]\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=weights)\n"
+                "    weights = [w for w in weights if w > 0]\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=[w for w in sorted(scores) if w > 0])\n"
+            ),
+            "tests/test_validator.py": (
+                "def test_epoch(subtensor, uids, weights):\n"
+                "    subtensor.set_weights(uids=uids, weights=[w for w in weights if w > 0])\n"
+            ),
+        })
+        self.assertNotIn("INC025", rule_ids(report))
+        self.assertIn("INC022", rule_ids(report))
+
+    def test_weights_deduplicated_separately_flagged_inc026_once(self):
+        # Deduplicated weights reach set_weights while uids keep
+        # every miner; unique/dict.fromkeys afterwards are the
+        # same one-sided dedup and add no second hit. Deduping
+        # weights is not the INC017 duplicate-UID guard either.
+        report = self.check_snippet({
+            "neurons/miner.py": "pass\n",
+            "neurons/validator.py": (
+                "def epoch(subtensor, netuid, uids, scores):\n"
+                "    weights = list(set(scores))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=weights)\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.unique(scores))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=list(dict.fromkeys(scores)))\n"
+            ),
+        })
+        hits = [f for f in report.findings if f.rule_id == "INC026"]
+        self.assertEqual(len(hits), 1)
+        self.assertEqual(hits[0].severity, "medium")
+        self.assertEqual(hits[0].line, 2)
+        self.assertIn("INC017", rule_ids(report))
+
+    def test_paired_dedup_and_uid_dedup_not_flagged_inc026(self):
+        # Deduplicating uid/weight pairs then unzipping,
+        # unique(return_index=True) indices applied to the
+        # UIDs, and deduplicating the UIDs themselves (the
+        # correct INC017 guard) all keep the pairing.
+        report = self.check_snippet({
+            "neurons/miner.py": "pass\n",
+            "neurons/validator.py": (
+                "def epoch(subtensor, netuid, uids, scores):\n"
+                "    pairs = list(dict.fromkeys(zip(uids, scores)))\n"
+                "    pair_uids = [u for u, w in pairs]\n"
+                "    pair_weights = [w for u, w in pairs]\n"
+                "    subtensor.set_weights(netuid=netuid, uids=pair_uids, weights=pair_weights)\n"
+                "    values, indices = np.unique(scores, return_index=True)\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids[indices], weights=values)\n"
+                "    unique_uids = list(set(uids))\n"
+                "    weights = [scores[u] / sum(scores) for u in unique_uids]\n"
+                "    subtensor.set_weights(netuid=netuid, uids=unique_uids, weights=weights)\n"
+            ),
+        })
+        self.assertNotIn("INC026", rule_ids(report))
+        self.assertNotIn("INC017", rule_ids(report))
+
+    def test_dedup_for_logging_or_reassigned_not_flagged_inc026(self):
+        # Deduplicating only for display/counting, reassigning
+        # undeduplicated weights, deduplicating after the
+        # submission, a sorted dedup (INC022 only), a deduped
+        # filtered vector (INC025 only), and the pattern in a
+        # test file: none fire INC026.
+        report = self.check_snippet({
+            "neurons/miner.py": "pass\n",
+            "neurons/validator.py": (
+                "def epoch(subtensor, netuid, uids, scores, logger):\n"
+                "    logger.info('distinct %s %s', len(set(scores)), list(set(scores)))\n"
+                "    weights = list(set(scores))\n"
+                "    weights = [s / sum(scores) for s in scores]\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=weights)\n"
+                "    weights = list(set(weights))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=sorted(set(scores)))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=list(set([w for w in scores if w > 0])))\n"
+            ),
+            "tests/test_validator.py": (
+                "def test_epoch(subtensor, uids, weights):\n"
+                "    subtensor.set_weights(uids=uids, weights=list(set(weights)))\n"
+            ),
+        })
+        self.assertNotIn("INC026", rule_ids(report))
+        self.assertIn("INC022", rule_ids(report))
+        self.assertIn("INC025", rule_ids(report))
+
+    def test_weights_merged_separately_flagged_inc027_once(self):
+        # Merged weights reach set_weights while uids cover
+        # only one cohort; cat/starred/list+/append/extend
+        # afterwards are the same one-sided merge and add no
+        # second hit. Appending a whole vector is this rule,
+        # not INC024's literal pad.
+        report = self.check_snippet({
+            "neurons/miner.py": "pass\n",
+            "neurons/validator.py": (
+                "def epoch(subtensor, netuid, uids, scores_a, scores_b, weights_a, weights_b, extra_weights):\n"
+                "    weights = np.concatenate([scores_a, scores_b])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=weights)\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=torch.cat([weights_a, weights_b]))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=[*weights_a, *weights_b])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=list(weights_a) + list(weights_b))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.append(weights_a, extra_weights))\n"
+                "    weights_a.extend(extra_weights)\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=weights_a)\n"
+            ),
+        })
+        hits = [f for f in report.findings if f.rule_id == "INC027"]
+        self.assertEqual(len(hits), 1)
+        self.assertEqual(hits[0].severity, "medium")
+        self.assertEqual(hits[0].line, 2)
+        self.assertNotIn("INC024", rule_ids(report))
+
+    def test_paired_merge_and_elementwise_add_not_flagged_inc027(self):
+        # The same merge on both sides -- concatenate on uids
+        # and weights, merging zip pairs then unzipping, and
+        # extend on both sides -- keeps the pairing. Plain
+        # weights_a + weights_b is elementwise addition for
+        # arrays, not a provable concatenation.
+        report = self.check_snippet({
+            "neurons/miner.py": "pass\n",
+            "neurons/validator.py": (
+                "def epoch(subtensor, netuid, uids_a, uids_b, weights_a, weights_b):\n"
+                "    uids = np.concatenate([uids_a, uids_b])\n"
+                "    weights = np.concatenate([weights_a, weights_b])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=weights)\n"
+                "    pairs_a = list(zip(uids_a, weights_a))\n"
+                "    pairs_b = list(zip(uids_b, weights_b))\n"
+                "    pairs = [*pairs_a, *pairs_b]\n"
+                "    pair_uids = [u for u, w in pairs]\n"
+                "    pair_weights = [w for u, w in pairs]\n"
+                "    subtensor.set_weights(netuid=netuid, uids=pair_uids, weights=pair_weights)\n"
+                "    merged_uids = list(uids_a)\n"
+                "    merged_weights = list(weights_a)\n"
+                "    merged_uids.extend(uids_b)\n"
+                "    merged_weights.extend(weights_b)\n"
+                "    subtensor.set_weights(netuid=netuid, uids=merged_uids, weights=merged_weights)\n"
+                "    combined_weights = weights_a + weights_b\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids_a, weights=combined_weights)\n"
+            ),
+        })
+        self.assertNotIn("INC027", rule_ids(report))
+
+    def test_merge_for_logging_or_reassigned_not_flagged_inc027(self):
+        # Merging only for display/counting, reassigning
+        # unmerged weights, merging after the submission, a
+        # sorted merge (INC022 only), a deduplicated merge
+        # (INC026 only), recombining slices, building with
+        # extend in a for loop, and the pattern in a test
+        # file: none fire INC027.
+        report = self.check_snippet({
+            "neurons/miner.py": "pass\n",
+            "neurons/validator.py": (
+                "def epoch(subtensor, netuid, uids, scores, scores_a, scores_b, logger):\n"
+                "    logger.info('merged %s', len(np.concatenate([scores_a, scores_b])))\n"
+                "    weights = np.concatenate([scores_a, scores_b])\n"
+                "    weights = [s / sum(scores) for s in scores]\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=weights)\n"
+                "    weights = np.concatenate([scores_a, scores_b])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=sorted(np.concatenate([scores_a, scores_b])))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=list(set(np.concatenate([scores_a, scores_b]))))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.concatenate([scores[:2], scores[2:]]))\n"
+                "    built_weights = []\n"
+                "    for uid in uids:\n"
+                "        built_weights.extend([scores[uid]])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=built_weights)\n"
+            ),
+            "tests/test_validator.py": (
+                "def test_epoch(subtensor, uids, weights_a, weights_b):\n"
+                "    subtensor.set_weights(uids=uids, weights=np.concatenate([weights_a, weights_b]))\n"
+            ),
+        })
+        self.assertNotIn("INC027", rule_ids(report))
+        self.assertIn("INC022", rule_ids(report))
+        self.assertIn("INC026", rule_ids(report))
+
+
+    def test_weights_repeated_separately_flagged_inc028_once(self):
+        # Repeated weights reach set_weights while uids cover
+        # each miner once; repeat_interleave/.repeat/list*
+        # afterwards are the same one-sided repeat and add no
+        # second hit, and a paired UID repeat with a different
+        # factor does not suppress. Repeating one vector is
+        # this rule, not INC027's merge or INC024's pad.
+        report = self.check_snippet({
+            "neurons/miner.py": "pass\n",
+            "neurons/validator.py": (
+                "def epoch(subtensor, netuid, uids, scores, weights):\n"
+                "    repeated_weights = np.tile(scores, 2)\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=repeated_weights)\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.repeat(weights, 2))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scores.repeat(2))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=list(weights) * 2)\n"
+                "    subtensor.set_weights(netuid=netuid, uids=np.tile(uids, 2), weights=np.tile(weights, 3))\n"
+            ),
+        })
+        hits = [f for f in report.findings if f.rule_id == "INC028"]
+        self.assertEqual(len(hits), 1)
+        self.assertEqual(hits[0].severity, "medium")
+        self.assertEqual(hits[0].line, 2)
+        self.assertNotIn("INC027", rule_ids(report))
+        self.assertNotIn("INC024", rule_ids(report))
+
+    def test_paired_repeat_and_scaling_not_flagged_inc028(self):
+        # The same repeat on both sides -- tile on uids and
+        # weights, interleave on both, list* on both, and
+        # repeating zip pairs then unzipping -- keeps the
+        # pairing. Plain weights * 2 is elementwise scaling
+        # for arrays, and a factor of 1 repeats nothing.
+        report = self.check_snippet({
+            "neurons/miner.py": "pass\n",
+            "neurons/validator.py": (
+                "def epoch(subtensor, netuid, uids, weights, scores):\n"
+                "    tiled_uids = np.tile(uids, 2)\n"
+                "    tiled_weights = np.tile(weights, 2)\n"
+                "    subtensor.set_weights(netuid=netuid, uids=tiled_uids, weights=tiled_weights)\n"
+                "    subtensor.set_weights(netuid=netuid, uids=np.repeat(uids, 2), weights=torch.repeat_interleave(weights, 2))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=list(uids) * 3, weights=tuple(weights) * 3)\n"
+                "    pairs = list(zip(uids, weights))\n"
+                "    repeated_pairs = list(pairs) * 2\n"
+                "    pair_uids = [u for u, w in repeated_pairs]\n"
+                "    pair_weights = [w for u, w in repeated_pairs]\n"
+                "    subtensor.set_weights(netuid=netuid, uids=pair_uids, weights=pair_weights)\n"
+                "    scaled_weights = weights * 2\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scaled_weights)\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.tile(scores, 1))\n"
+            ),
+        })
+        self.assertNotIn("INC028", rule_ids(report))
+
+    def test_repeat_for_logging_or_reassigned_not_flagged_inc028(self):
+        # Repeating only for display/counting, reassigning
+        # unrepeated weights, a sorted repeat (INC022 only),
+        # a deduplicated repeat (INC026 only), and the
+        # pattern in a test file: none fire INC028.
+        report = self.check_snippet({
+            "neurons/miner.py": "pass\n",
+            "neurons/validator.py": (
+                "def epoch(subtensor, netuid, uids, scores, logger):\n"
+                "    logger.info('repeated %s', len(np.tile(scores, 2)))\n"
+                "    weights = np.tile(scores, 2)\n"
+                "    weights = [s / sum(scores) for s in scores]\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=weights)\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=sorted(np.tile(scores, 2)))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=list(set(np.tile(scores, 2))))\n"
+            ),
+            "tests/test_validator.py": (
+                "def test_epoch(subtensor, uids, weights):\n"
+                "    subtensor.set_weights(uids=uids, weights=np.tile(weights, 2))\n"
+            ),
+        })
+        self.assertNotIn("INC028", rule_ids(report))
+        self.assertIn("INC022", rule_ids(report))
+        self.assertIn("INC026", rule_ids(report))
+
+
+    def test_weights_rolled_separately_flagged_inc029_once(self):
+        # Rolled weights reach set_weights while uids are
+        # unshifted; torch/method rolls afterwards are the
+        # same one-sided shift and add no second hit, and a
+        # paired UID roll by a different shift does not
+        # suppress. A cyclic shift is this rule, not
+        # INC022's sort, INC023's shuffle/reverse, or
+        # INC028's repeat.
+        report = self.check_snippet({
+            "neurons/miner.py": "pass\n",
+            "neurons/validator.py": (
+                "def epoch(subtensor, netuid, uids, scores, weights):\n"
+                "    rolled_weights = np.roll(scores, 1)\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=rolled_weights)\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=torch.roll(weights, -1))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scores.roll(2))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=np.roll(uids, 1), weights=np.roll(weights, 2))\n"
+            ),
+        })
+        hits = [f for f in report.findings if f.rule_id == "INC029"]
+        self.assertEqual(len(hits), 1)
+        self.assertEqual(hits[0].severity, "medium")
+        self.assertEqual(hits[0].line, 2)
+        self.assertNotIn("INC022", rule_ids(report))
+        self.assertNotIn("INC023", rule_ids(report))
+        self.assertNotIn("INC028", rule_ids(report))
+
+    def test_paired_roll_and_identity_shift_not_flagged_inc029(self):
+        # The same shift on both sides -- np roll on uids
+        # with torch roll on weights, method rolls, the
+        # same shift expression, and rolling zip pairs then
+        # unzipping -- keeps the pairing. A shift of 0 or
+        # len(source) rotates the vector onto itself, and a
+        # non-zero axis is not the miner vector.
+        report = self.check_snippet({
+            "neurons/miner.py": "pass\n",
+            "neurons/validator.py": (
+                "def epoch(subtensor, netuid, uids, weights, scores, shift):\n"
+                "    rolled_uids = np.roll(uids, 1)\n"
+                "    rolled_weights = torch.roll(weights, 1)\n"
+                "    subtensor.set_weights(netuid=netuid, uids=rolled_uids, weights=rolled_weights)\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids.roll(-1), weights=scores.roll(-1))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=np.roll(uids, shift), weights=np.roll(weights, shift))\n"
+                "    pairs = list(zip(uids, weights))\n"
+                "    rolled_pairs = np.roll(pairs, 1)\n"
+                "    pair_uids = [u for u, w in rolled_pairs]\n"
+                "    pair_weights = [w for u, w in rolled_pairs]\n"
+                "    subtensor.set_weights(netuid=netuid, uids=pair_uids, weights=pair_weights)\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.roll(scores, 0))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.roll(scores, len(scores)))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=torch.roll(weights, 1, dims=1))\n"
+            ),
+        })
+        self.assertNotIn("INC029", rule_ids(report))
+
+    def test_roll_for_logging_or_reassigned_not_flagged_inc029(self):
+        # Rolling only for display/counting, reassigning
+        # unrolled weights, a sorted roll (INC022 only), a
+        # deduplicated roll (INC026 only), and the pattern
+        # in a test file: none fire INC029.
+        report = self.check_snippet({
+            "neurons/miner.py": "pass\n",
+            "neurons/validator.py": (
+                "def epoch(subtensor, netuid, uids, scores, logger):\n"
+                "    logger.info('rolled %s', len(np.roll(scores, 1)))\n"
+                "    weights = np.roll(scores, 1)\n"
+                "    weights = [s / sum(scores) for s in scores]\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=weights)\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=sorted(np.roll(scores, 1)))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=list(set(np.roll(scores, 1))))\n"
+            ),
+            "tests/test_validator.py": (
+                "def test_epoch(subtensor, uids, weights):\n"
+                "    subtensor.set_weights(uids=uids, weights=np.roll(weights, 1))\n"
+            ),
+        })
+        self.assertNotIn("INC029", rule_ids(report))
+        self.assertIn("INC022", rule_ids(report))
+        self.assertIn("INC026", rule_ids(report))
+
+    def test_weights_cumsum_separately_flagged_inc030_once(self):
+        # Accumulated weights reach set_weights while uids
+        # are plain; torch/method cumulative sums afterwards
+        # are the same one-sided transform and add no second
+        # hit, and a UID cumulative sum on a non-zero axis
+        # is not the paired transform and does not
+        # suppress. A running total is this rule, not
+        # INC022's sort, INC023's shuffle/reverse, or
+        # INC029's cyclic shift.
+        report = self.check_snippet({
+            "neurons/miner.py": "pass\n",
+            "neurons/validator.py": (
+                "def epoch(subtensor, netuid, uids, scores, weights):\n"
+                "    cumulative_weights = np.cumsum(scores)\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=cumulative_weights)\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=torch.cumsum(weights, dim=0))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scores.cumsum(0))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=np.cumsum(uids, axis=1), weights=np.cumsum(weights, axis=0))\n"
+            ),
+        })
+        hits = [f for f in report.findings if f.rule_id == "INC030"]
+        self.assertEqual(len(hits), 1)
+        self.assertEqual(hits[0].severity, "medium")
+        self.assertEqual(hits[0].line, 2)
+        self.assertNotIn("INC022", rule_ids(report))
+        self.assertNotIn("INC023", rule_ids(report))
+        self.assertNotIn("INC029", rule_ids(report))
+
+    def test_paired_cumsum_and_nonzero_axis_not_flagged_inc030(self):
+        # The same cumulative sum on both sides -- np on
+        # uids with torch on weights, method forms, and
+        # accumulating zip pairs then unzipping -- is the
+        # paired transform. A non-zero axis/dim accumulates
+        # a multi-dimensional array, not provably the miner
+        # vector.
+        report = self.check_snippet({
+            "neurons/miner.py": "pass\n",
+            "neurons/validator.py": (
+                "def epoch(subtensor, netuid, uids, weights, scores):\n"
+                "    cumulative_uids = np.cumsum(uids)\n"
+                "    cumulative_weights = torch.cumsum(weights, dim=0)\n"
+                "    subtensor.set_weights(netuid=netuid, uids=cumulative_uids, weights=cumulative_weights)\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids.cumsum(0), weights=scores.cumsum(0))\n"
+                "    pairs = list(zip(uids, weights))\n"
+                "    cumulative_pairs = np.cumsum(pairs, axis=0)\n"
+                "    pair_uids = [u for u, w in cumulative_pairs]\n"
+                "    pair_weights = [w for u, w in cumulative_pairs]\n"
+                "    subtensor.set_weights(netuid=netuid, uids=pair_uids, weights=pair_weights)\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.cumsum(scores, axis=1))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=torch.cumsum(weights, dim=1))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scores.cumsum(axis=1))\n"
+            ),
+        })
+        self.assertNotIn("INC030", rule_ids(report))
+
+    def test_cumsum_for_logging_or_reassigned_not_flagged_inc030(self):
+        # Accumulating only for display/a reduction,
+        # reassigning plain weights, a sorted cumulative
+        # sum (INC022 only), a filtered cumulative sum
+        # (INC025 only), a deduplicated cumulative sum
+        # (INC026 only), and the pattern in a test file:
+        # none fire INC030.
+        report = self.check_snippet({
+            "neurons/miner.py": "pass\n",
+            "neurons/validator.py": (
+                "def epoch(subtensor, netuid, uids, scores, logger):\n"
+                "    logger.info('cumulative %s %s', len(np.cumsum(scores)), sum(np.cumsum(scores)))\n"
+                "    weights = np.cumsum(scores)\n"
+                "    weights = [s / sum(scores) for s in scores]\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=weights)\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=sorted(np.cumsum(scores)))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=[w for w in np.cumsum(scores) if w > 0])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=list(set(np.cumsum(scores))))\n"
+            ),
+            "tests/test_validator.py": (
+                "def test_epoch(subtensor, uids, weights):\n"
+                "    subtensor.set_weights(uids=uids, weights=np.cumsum(weights))\n"
+            ),
+        })
+        self.assertNotIn("INC030", rule_ids(report))
+        self.assertIn("INC022", rule_ids(report))
+        self.assertIn("INC025", rule_ids(report))
+        self.assertIn("INC026", rule_ids(report))
+
+    def test_weights_cumprod_separately_flagged_inc031_once(self):
+        # Running-product weights reach set_weights while
+        # uids are plain; torch/method cumulative products
+        # afterwards are the same one-sided transform and
+        # add no second hit, a UID cumulative product on a
+        # non-zero axis is not the paired transform, and a
+        # paired UID cumulative sum (INC030) does not
+        # suppress a weight cumulative product. A running
+        # product is this rule, not INC022's sort, INC023's
+        # shuffle/reverse, INC029's cyclic shift, or
+        # INC030's running total.
+        report = self.check_snippet({
+            "neurons/miner.py": "pass\n",
+            "neurons/validator.py": (
+                "def epoch(subtensor, netuid, uids, scores, weights):\n"
+                "    product_weights = np.cumprod(scores)\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=product_weights)\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=torch.cumprod(weights, dim=0))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scores.cumprod(0))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=np.cumprod(uids, axis=1), weights=np.cumprod(weights, axis=0))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=np.cumsum(uids), weights=np.cumprod(weights))\n"
+            ),
+        })
+        hits = [f for f in report.findings if f.rule_id == "INC031"]
+        self.assertEqual(len(hits), 1)
+        self.assertEqual(hits[0].severity, "medium")
+        self.assertEqual(hits[0].line, 2)
+        self.assertNotIn("INC022", rule_ids(report))
+        self.assertNotIn("INC023", rule_ids(report))
+        self.assertNotIn("INC029", rule_ids(report))
+        self.assertNotIn("INC030", rule_ids(report))
+
+    def test_paired_cumprod_and_nonzero_axis_not_flagged_inc031(self):
+        # The same cumulative product on both sides -- np
+        # on uids with torch on weights, method forms, and
+        # accumulating zip pairs then unzipping -- is the
+        # paired transform. A non-zero axis/dim accumulates
+        # a multi-dimensional array, not provably the miner
+        # vector.
+        report = self.check_snippet({
+            "neurons/miner.py": "pass\n",
+            "neurons/validator.py": (
+                "def epoch(subtensor, netuid, uids, weights, scores):\n"
+                "    product_uids = np.cumprod(uids)\n"
+                "    product_weights = torch.cumprod(weights, dim=0)\n"
+                "    subtensor.set_weights(netuid=netuid, uids=product_uids, weights=product_weights)\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids.cumprod(0), weights=scores.cumprod(0))\n"
+                "    pairs = list(zip(uids, weights))\n"
+                "    product_pairs = np.cumprod(pairs, axis=0)\n"
+                "    pair_uids = [u for u, w in product_pairs]\n"
+                "    pair_weights = [w for u, w in product_pairs]\n"
+                "    subtensor.set_weights(netuid=netuid, uids=pair_uids, weights=pair_weights)\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.cumprod(scores, axis=1))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=torch.cumprod(weights, dim=1))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scores.cumprod(axis=1))\n"
+            ),
+        })
+        self.assertNotIn("INC031", rule_ids(report))
+
+    def test_cumprod_for_logging_or_reassigned_not_flagged_inc031(self):
+        # Accumulating only for display/a reduction,
+        # reassigning plain weights, a sorted cumulative
+        # product (INC022 only), a filtered cumulative
+        # product (INC025 only), a deduplicated cumulative
+        # product (INC026 only), a cumulative product of a
+        # cumulative sum (INC030 only), and the pattern in
+        # a test file: none fire INC031.
+        report = self.check_snippet({
+            "neurons/miner.py": "pass\n",
+            "neurons/validator.py": (
+                "def epoch(subtensor, netuid, uids, scores, logger):\n"
+                "    logger.info('product %s %s', len(np.cumprod(scores)), sum(np.cumprod(scores)))\n"
+                "    weights = np.cumprod(scores)\n"
+                "    weights = [s / sum(scores) for s in scores]\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=weights)\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=sorted(np.cumprod(scores)))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=[w for w in np.cumprod(scores) if w > 0])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=list(set(np.cumprod(scores))))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.cumprod(np.cumsum(scores)))\n"
+            ),
+            "tests/test_validator.py": (
+                "def test_epoch(subtensor, uids, weights):\n"
+                "    subtensor.set_weights(uids=uids, weights=np.cumprod(weights))\n"
+            ),
+        })
+        self.assertNotIn("INC031", rule_ids(report))
+        self.assertIn("INC022", rule_ids(report))
+        self.assertIn("INC025", rule_ids(report))
+        self.assertIn("INC026", rule_ids(report))
+        self.assertIn("INC030", rule_ids(report))
+
+    def test_weights_diff_separately_flagged_inc032_once(self):
+        # Differenced weights reach set_weights while uids
+        # are plain; torch/method diffs afterwards are the
+        # same one-sided transform and add no second hit, a
+        # UID diff on a non-vector axis or of a different
+        # order is not the paired transform, and a paired
+        # UID cumulative sum (INC030) does not suppress a
+        # weight diff. A neighbour gap is this rule, not
+        # INC022's sort, INC023's shuffle/reverse, INC024's
+        # resize, INC029's cyclic shift, or INC030/INC031's
+        # running total/product.
+        report = self.check_snippet({
+            "neurons/miner.py": "pass\n",
+            "neurons/validator.py": (
+                "def epoch(subtensor, netuid, uids, scores, weights):\n"
+                "    gap_weights = np.diff(scores)\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=gap_weights)\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=torch.diff(weights, dim=0))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scores.diff())\n"
+                "    subtensor.set_weights(netuid=netuid, uids=np.diff(uids, axis=1), weights=np.diff(weights, prepend=0))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=np.diff(uids, n=2), weights=np.diff(weights))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=np.cumsum(uids), weights=np.diff(weights))\n"
+            ),
+        })
+        hits = [f for f in report.findings if f.rule_id == "INC032"]
+        self.assertEqual(len(hits), 1)
+        self.assertEqual(hits[0].severity, "medium")
+        self.assertEqual(hits[0].line, 2)
+        self.assertNotIn("INC022", rule_ids(report))
+        self.assertNotIn("INC023", rule_ids(report))
+        self.assertNotIn("INC024", rule_ids(report))
+        self.assertNotIn("INC029", rule_ids(report))
+        self.assertNotIn("INC030", rule_ids(report))
+        self.assertNotIn("INC031", rule_ids(report))
+
+    def test_paired_diff_and_nonvector_axis_not_flagged_inc032(self):
+        # The same diff on both sides -- np on uids with
+        # torch on weights, method forms, matching prepend
+        # length handling, and differencing zip pairs then
+        # unzipping -- is the paired transform. A non-vector
+        # axis/dim differences a multi-dimensional array,
+        # not provably the miner vector, and order 0 is the
+        # identity.
+        report = self.check_snippet({
+            "neurons/miner.py": "pass\n",
+            "neurons/validator.py": (
+                "def epoch(subtensor, netuid, uids, weights, scores):\n"
+                "    gap_uids = np.diff(uids)\n"
+                "    gap_weights = torch.diff(weights, dim=0)\n"
+                "    subtensor.set_weights(netuid=netuid, uids=gap_uids, weights=gap_weights)\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids.diff(), weights=scores.diff())\n"
+                "    subtensor.set_weights(netuid=netuid, uids=np.diff(uids, prepend=0), weights=np.diff(weights, prepend=0))\n"
+                "    pairs = list(zip(uids, weights))\n"
+                "    gap_pairs = np.diff(pairs, axis=0)\n"
+                "    pair_uids = [u for u, w in gap_pairs]\n"
+                "    pair_weights = [w for u, w in gap_pairs]\n"
+                "    subtensor.set_weights(netuid=netuid, uids=pair_uids, weights=pair_weights)\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.diff(scores, axis=1))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=torch.diff(weights, dim=1))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scores.diff(axis=1))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.diff(scores, n=0))\n"
+            ),
+        })
+        self.assertNotIn("INC032", rule_ids(report))
+
+    def test_diff_for_logging_or_reassigned_not_flagged_inc032(self):
+        # Differencing only for display/a reduction,
+        # reassigning plain weights, a sorted diff (INC022
+        # only), a sliced diff (INC024 only), a filtered
+        # diff (INC025 only), a deduplicated diff (INC026
+        # only), a diff of a cumulative sum (INC030 only),
+        # and the pattern in a test file: none fire INC032.
+        report = self.check_snippet({
+            "neurons/miner.py": "pass\n",
+            "neurons/validator.py": (
+                "def epoch(subtensor, netuid, uids, scores, logger):\n"
+                "    logger.info('gaps %s %s', len(np.diff(scores)), sum(np.diff(scores)))\n"
+                "    weights = np.diff(scores)\n"
+                "    weights = [s / sum(scores) for s in scores]\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=weights)\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=sorted(np.diff(scores)))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.diff(scores)[1:])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=[w for w in np.diff(scores) if w > 0])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=list(set(np.diff(scores))))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.diff(np.cumsum(scores)))\n"
+            ),
+            "tests/test_validator.py": (
+                "def test_epoch(subtensor, uids, weights):\n"
+                "    subtensor.set_weights(uids=uids, weights=np.diff(weights))\n"
+            ),
+        })
+        self.assertNotIn("INC032", rule_ids(report))
+        self.assertIn("INC022", rule_ids(report))
+        self.assertIn("INC024", rule_ids(report))
+        self.assertIn("INC025", rule_ids(report))
+        self.assertIn("INC026", rule_ids(report))
+        self.assertIn("INC030", rule_ids(report))
+
+
+    def test_argsort_indices_as_weights_flagged_inc033_once(self):
+        # Argsort indices reach set_weights as values while
+        # uids are plain; torch/method/negated/normalized
+        # argsorts afterwards are the same indices-as-values
+        # mistake and add no second hit. Indices are this
+        # rule, not INC022's sorted values, INC023's
+        # shuffle/reverse, INC024's resize, INC025's filter,
+        # INC026's dedup, INC027's merge, INC028's repeat,
+        # INC029's cyclic shift, or INC030-INC032's running
+        # total/product/gap.
+        report = self.check_snippet({
+            "neurons/miner.py": "pass\n",
+            "neurons/validator.py": (
+                "def epoch(subtensor, netuid, uids, scores, weights):\n"
+                "    order = np.argsort(scores)\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=order)\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=torch.argsort(weights, descending=True))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scores.argsort())\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.argsort(-scores))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=normalize(np.argsort(scores)))\n"
+            ),
+        })
+        hits = [f for f in report.findings if f.rule_id == "INC033"]
+        self.assertEqual(len(hits), 1)
+        self.assertEqual(hits[0].severity, "medium")
+        self.assertEqual(hits[0].line, 2)
+        for rule in ("INC022", "INC023", "INC024", "INC025",
+                     "INC026", "INC027", "INC028", "INC029",
+                     "INC030", "INC031", "INC032"):
+            self.assertNotIn(rule, rule_ids(report))
+
+    def test_paired_argsort_permutation_not_flagged_inc033(self):
+        # Applying one argsort permutation to both sides --
+        # fancy indexing, np.take, and an indexing
+        # comprehension -- is the correct paired idiom, as
+        # is the double-argsort rank vector (directly and
+        # through a variable). A non-vector axis/dim
+        # argsorts a multi-dimensional array, not provably
+        # the miner vector, and argsort indices sent as
+        # UIDs with plain score weights are not this rule.
+        report = self.check_snippet({
+            "neurons/miner.py": "pass\n",
+            "neurons/validator.py": (
+                "def epoch(subtensor, netuid, uids, scores, weights):\n"
+                "    order = np.argsort(-scores)\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids[order], weights=scores[order])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=np.take(uids, order), weights=np.take(scores, order))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=[uids[i] for i in order], weights=[scores[i] for i in order])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.argsort(np.argsort(scores)))\n"
+                "    ranks = np.argsort(order)\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=ranks)\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.argsort(scores, axis=1))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=torch.argsort(weights, dim=1))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=np.argsort(scores).tolist(), weights=scores)\n"
+            ),
+        })
+        self.assertNotIn("INC033", rule_ids(report))
+
+    def test_argsort_for_logging_or_reassigned_not_flagged_inc033(self):
+        # Argsorting only for display/a reduction,
+        # reassigning plain weights, a sorted argsort
+        # (INC022 only), a reversed argsort (INC023 only),
+        # a sliced argsort (INC024 only), a filtered
+        # argsort (INC025 only), a merged argsort (INC027
+        # only), a cumulatively summed argsort (INC030
+        # only), and the pattern in a test file: none fire
+        # INC033.
+        report = self.check_snippet({
+            "neurons/miner.py": "pass\n",
+            "neurons/validator.py": (
+                "def epoch(subtensor, netuid, uids, scores, extra_scores, logger):\n"
+                "    logger.info('order %s %s', len(np.argsort(scores)), sum(np.argsort(scores)))\n"
+                "    weights = np.argsort(scores)\n"
+                "    weights = [s / sum(scores) for s in scores]\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=weights)\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=sorted(np.argsort(scores)))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.argsort(scores)[::-1])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.argsort(scores)[1:])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=[w for w in np.argsort(scores) if w > 0])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.concatenate([np.argsort(scores), np.argsort(extra_scores)]))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.cumsum(np.argsort(scores)))\n"
+            ),
+            "tests/test_validator.py": (
+                "def test_epoch(subtensor, uids, weights):\n"
+                "    subtensor.set_weights(uids=uids, weights=np.argsort(weights))\n"
+            ),
+        })
+        self.assertNotIn("INC033", rule_ids(report))
+        self.assertIn("INC022", rule_ids(report))
+        self.assertIn("INC023", rule_ids(report))
+        self.assertIn("INC024", rule_ids(report))
+        self.assertIn("INC025", rule_ids(report))
+        self.assertIn("INC027", rule_ids(report))
+        self.assertIn("INC030", rule_ids(report))
+
+    def test_weights_gradient_separately_flagged_inc034_once(self):
+        # Gradient slopes reach set_weights while uids are
+        # plain; numpy/axis/spacing/edge_order/normalized
+        # gradients afterwards are the same neighbour-slope
+        # transform and add no second hit, and a paired UID
+        # diff (INC032) or cumulative sum (INC030) does not
+        # suppress a weight gradient. Neighbour slopes are
+        # this rule, not INC022's sort, INC023's
+        # shuffle/reverse, INC024's resize, INC025's filter,
+        # INC026's dedup, INC027's merge, INC028's repeat,
+        # INC029's cyclic shift, INC030/INC031's running
+        # total/product, INC032's successive gap, or
+        # INC033's argsort indices.
+        report = self.check_snippet({
+            "neurons/miner.py": "pass\n",
+            "neurons/validator.py": (
+                "def epoch(subtensor, netuid, uids, scores, weights):\n"
+                "    slopes = np.gradient(scores)\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=slopes)\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=numpy.gradient(weights, axis=0))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.gradient(scores, axis=-1))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.gradient(scores, 2.0, edge_order=2))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=normalize(np.gradient(scores)))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=np.diff(uids), weights=np.gradient(weights))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=np.cumsum(uids), weights=np.gradient(weights))\n"
+            ),
+        })
+        hits = [f for f in report.findings if f.rule_id == "INC034"]
+        self.assertEqual(len(hits), 1)
+        self.assertEqual(hits[0].severity, "medium")
+        self.assertEqual(hits[0].line, 2)
+        for rule in ("INC022", "INC023", "INC024", "INC025",
+                     "INC026", "INC027", "INC028", "INC029",
+                     "INC030", "INC031", "INC032", "INC033"):
+            self.assertNotIn(rule, rule_ids(report))
+
+    def test_paired_gradient_and_nonvector_axis_not_flagged_inc034(self):
+        # The same gradient on both sides -- direct, through
+        # variables, and gradient-ing zip pairs then
+        # unzipping -- is the paired transform. A non-vector
+        # or computed axis gradients a multi-dimensional
+        # array, not provably the miner vector; torch.gradient
+        # returns a tuple and a scores.gradient() method is
+        # not a vector op, so neither is provable; and a
+        # gradient of the UID list or of an unknown list
+        # through a neutral variable is not this rule.
+        report = self.check_snippet({
+            "neurons/miner.py": "pass\n",
+            "neurons/validator.py": (
+                "def epoch(subtensor, netuid, uids, weights, scores, values):\n"
+                "    subtensor.set_weights(netuid=netuid, uids=np.gradient(uids), weights=np.gradient(weights))\n"
+                "    slope_uids = np.gradient(uids)\n"
+                "    slope_weights = np.gradient(weights)\n"
+                "    subtensor.set_weights(netuid=netuid, uids=slope_uids, weights=slope_weights)\n"
+                "    pairs = list(zip(uids, weights))\n"
+                "    slope_pairs = np.gradient(pairs, axis=0)\n"
+                "    pair_uids = [u for u, w in slope_pairs]\n"
+                "    pair_weights = [w for u, w in slope_pairs]\n"
+                "    subtensor.set_weights(netuid=netuid, uids=pair_uids, weights=pair_weights)\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.gradient(scores, axis=1))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.gradient(scores, axis=len(uids)))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=torch.gradient(weights))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scores.gradient())\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.gradient(uids))\n"
+                "    slopes = np.gradient(values)\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=slopes)\n"
+            ),
+        })
+        self.assertNotIn("INC034", rule_ids(report))
+
+    def test_gradient_for_logging_or_reassigned_not_flagged_inc034(self):
+        # Taking a gradient only for trend analysis/a
+        # reduction, reassigning plain weights, a sorted
+        # gradient (INC022 only), a sliced gradient (INC024
+        # only), a filtered gradient (INC025 only), a
+        # deduplicated gradient (INC026 only), a gradient of
+        # a successive diff (INC032 only), and the pattern in
+        # a test file: none fire INC034.
+        report = self.check_snippet({
+            "neurons/miner.py": "pass\n",
+            "neurons/validator.py": (
+                "def epoch(subtensor, netuid, uids, scores, logger):\n"
+                "    trend = np.gradient(scores)\n"
+                "    logger.info('trend %s %s', trend, sum(np.gradient(scores)))\n"
+                "    weights = np.gradient(scores)\n"
+                "    weights = [s / sum(scores) for s in scores]\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=weights)\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=sorted(np.gradient(scores)))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.gradient(scores)[1:])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=[w for w in np.gradient(scores) if w > 0])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=list(set(np.gradient(scores))))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.gradient(np.diff(scores)))\n"
+            ),
+            "tests/test_validator.py": (
+                "def test_epoch(subtensor, uids, weights):\n"
+                "    subtensor.set_weights(uids=uids, weights=np.gradient(weights))\n"
+            ),
+        })
+        self.assertNotIn("INC034", rule_ids(report))
+        self.assertIn("INC022", rule_ids(report))
+        self.assertIn("INC024", rule_ids(report))
+        self.assertIn("INC025", rule_ids(report))
+        self.assertIn("INC026", rule_ids(report))
+        self.assertIn("INC032", rule_ids(report))
+
+    def test_argpartition_indices_as_weights_flagged_inc035_once(self):
+        # Argpartition indices reach set_weights as values
+        # while uids are plain; numpy/axis/kth/kind/method/
+        # negated/normalized argpartitions afterwards are
+        # the same indices-as-values mistake and add no
+        # second hit, and an argpartition or argsort on the
+        # UID side does not suppress it. Partially ordered
+        # indices are this rule, not INC022's sorted values,
+        # INC023's shuffle/reverse, INC024's resize,
+        # INC025's filter, INC026's dedup, INC027's merge,
+        # INC028's repeat, INC029's cyclic shift,
+        # INC030-INC032's running total/product/gap,
+        # INC033's full argsort permutation, or INC034's
+        # gradient slopes.
+        report = self.check_snippet({
+            "neurons/miner.py": "pass\n",
+            "neurons/validator.py": (
+                "def epoch(subtensor, netuid, uids, scores, weights):\n"
+                "    idx = np.argpartition(scores, 2)\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=idx)\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=numpy.argpartition(weights, kth=-2, axis=0))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.argpartition(scores, 2, axis=None, kind='stable'))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scores.argpartition(2))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.argpartition(-scores, 2))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=normalize(np.argpartition(scores, 2)))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=np.argpartition(uids, 2), weights=np.argpartition(weights, 2))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=np.argsort(uids), weights=np.argpartition(weights, 2))\n"
+            ),
+        })
+        hits = [f for f in report.findings if f.rule_id == "INC035"]
+        self.assertEqual(len(hits), 1)
+        self.assertEqual(hits[0].severity, "medium")
+        self.assertEqual(hits[0].line, 2)
+        for rule in ("INC022", "INC023", "INC024", "INC025",
+                     "INC026", "INC027", "INC028", "INC029",
+                     "INC030", "INC031", "INC032", "INC033",
+                     "INC034"):
+            self.assertNotIn(rule, rule_ids(report))
+
+    def test_topk_argpartition_selection_not_flagged_inc035(self):
+        # Selecting top-k with argpartition and applying
+        # the indices to both sides -- fancy indexing,
+        # np.take, an indexing comprehension, and sorting
+        # within the selected tail -- is the correct idiom
+        # and must not fire INC035 or INC024. A non-vector
+        # or computed axis argpartitions a
+        # multi-dimensional array, not provably the miner
+        # vector; torch has no argpartition and a call
+        # without kth is not a valid argpartition, so
+        # neither is provable; and argpartitioning the UID
+        # list or an unknown list through a neutral
+        # variable is not this rule.
+        report = self.check_snippet({
+            "neurons/miner.py": "pass\n",
+            "neurons/validator.py": (
+                "def epoch(subtensor, netuid, uids, scores, weights, values):\n"
+                "    idx = np.argpartition(scores, -2)[-2:]\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids[idx], weights=scores[idx])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=np.take(uids, idx), weights=np.take(scores, idx))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=[uids[i] for i in idx], weights=[scores[i] for i in idx])\n"
+                "    idx = idx[np.argsort(-scores[idx])]\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids[idx], weights=scores[idx])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.argpartition(scores, 2, axis=1))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.argpartition(scores, 2, axis=len(uids)))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=torch.argpartition(weights, 2))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.argpartition(scores))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.argpartition(uids, 2))\n"
+                "    idx = np.argpartition(values, 2)\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=idx)\n"
+            ),
+        })
+        self.assertNotIn("INC035", rule_ids(report))
+        self.assertNotIn("INC024", rule_ids(report))
+
+    def test_argpartition_for_logging_or_reassigned_not_flagged_inc035(self):
+        # Argpartitioning only for display/a reduction,
+        # reassigning plain weights, a sorted argpartition
+        # (INC022 only), a sliced top-k tail sent as
+        # weights (INC024 only), a filtered argpartition
+        # (INC025 only), a deduplicated argpartition
+        # (INC026 only), a merged argpartition (INC027
+        # only), a cumulatively summed argpartition
+        # (INC030 only), an argsorted argpartition (INC033
+        # only), a gradient of an argpartition (INC034
+        # only), an argpartition of a successive diff
+        # (INC032 only), and the pattern in a test file:
+        # none fire INC035.
+        report = self.check_snippet({
+            "neurons/miner.py": "pass\n",
+            "neurons/validator.py": (
+                "def epoch(subtensor, netuid, uids, scores, extra_scores, logger):\n"
+                "    logger.info('idx %s %s', len(np.argpartition(scores, 2)), sum(np.argpartition(scores, 2)))\n"
+                "    weights = np.argpartition(scores, 2)\n"
+                "    weights = [s / sum(scores) for s in scores]\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=weights)\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=sorted(np.argpartition(scores, 2)))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.argpartition(scores, -2)[-2:])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=[w for w in np.argpartition(scores, 2) if w > 0])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=list(set(np.argpartition(scores, 2))))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.concatenate([np.argpartition(scores, 2), np.argpartition(extra_scores, 2)]))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.cumsum(np.argpartition(scores, 2)))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.argsort(np.argpartition(scores, 2)))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.gradient(np.argpartition(scores, 2)))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.argpartition(np.diff(scores), 2))\n"
+            ),
+            "tests/test_validator.py": (
+                "def test_epoch(subtensor, uids, weights):\n"
+                "    subtensor.set_weights(uids=uids, weights=np.argpartition(weights, 2))\n"
+            ),
+        })
+        self.assertNotIn("INC035", rule_ids(report))
+        self.assertIn("INC022", rule_ids(report))
+        self.assertIn("INC024", rule_ids(report))
+        self.assertIn("INC025", rule_ids(report))
+        self.assertIn("INC026", rule_ids(report))
+        self.assertIn("INC027", rule_ids(report))
+        self.assertIn("INC030", rule_ids(report))
+        self.assertIn("INC032", rule_ids(report))
+        self.assertIn("INC033", rule_ids(report))
+        self.assertIn("INC034", rule_ids(report))
+
+
+    def test_partition_values_as_weights_flagged_inc036_once(self):
+        # Partitioned values reach set_weights while uids
+        # are plain; numpy/axis/kth/kind/negated/normalized
+        # partitions afterwards are the same partially
+        # permuted values and add no second hit, partitioning
+        # an argsort/argpartition result is still this rule
+        # (the outer partial permutation), and a partition
+        # or argsort on the UID side does not suppress it.
+        # Partially permuted values are this rule, not
+        # INC022's fully sorted values, INC035's argpartition
+        # indices, or any other INC023-INC034 transform.
+        report = self.check_snippet({
+            "neurons/miner.py": "pass\n",
+            "neurons/validator.py": (
+                "def epoch(subtensor, netuid, uids, scores, weights):\n"
+                "    vals = np.partition(scores, 2)\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=vals)\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=numpy.partition(weights, kth=-2, axis=0))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.partition(scores, 2, axis=None, kind='stable'))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.partition(-scores, 2))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=normalize(np.partition(scores, 2)))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.partition(np.argsort(scores), 2))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.partition(np.argpartition(scores, 2), 2))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=np.partition(uids, 2), weights=np.partition(weights, 2))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=np.argsort(uids), weights=np.partition(weights, 2))\n"
+            ),
+        })
+        hits = [f for f in report.findings if f.rule_id == "INC036"]
+        self.assertEqual(len(hits), 1)
+        self.assertEqual(hits[0].severity, "medium")
+        self.assertEqual(hits[0].line, 2)
+        for rule in ("INC022", "INC023", "INC024", "INC025",
+                     "INC026", "INC027", "INC028", "INC029",
+                     "INC030", "INC031", "INC032", "INC033",
+                     "INC034", "INC035"):
+            self.assertNotIn(rule, rule_ids(report))
+
+    def test_partition_threshold_selection_not_flagged_inc036(self):
+        # Reading a threshold from the partition and then
+        # selecting both sides by the same mask is the
+        # correct idiom and must not fire INC036 or
+        # INC024. A non-vector or computed axis partitions
+        # a multi-dimensional array, not provably the miner
+        # vector; torch has no partition, the ndarray
+        # method rearranges in place returning None, and a
+        # call without kth is not a valid partition, so
+        # none is provable; and partitioning the UID list
+        # or an unknown list through a neutral variable is
+        # not this rule.
+        report = self.check_snippet({
+            "neurons/miner.py": "pass\n",
+            "neurons/validator.py": (
+                "def epoch(subtensor, netuid, uids, scores, weights, values):\n"
+                "    thr = np.partition(scores, -2)[-2]\n"
+                "    mask = scores >= thr\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids[mask], weights=scores[mask])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.partition(scores, 2, axis=1))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.partition(scores, 2, axis=len(uids)))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=torch.partition(weights, 2))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scores.partition(2))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.partition(scores))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.partition(uids, 2))\n"
+                "    vals = np.partition(values, 2)\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=vals)\n"
+            ),
+        })
+        self.assertNotIn("INC036", rule_ids(report))
+        self.assertNotIn("INC024", rule_ids(report))
+
+    def test_partition_for_logging_or_reassigned_not_flagged_inc036(self):
+        # Partitioning only for display/a reduction,
+        # reassigning plain weights, a sorted partition
+        # (INC022 only), a sliced top-k values tail sent
+        # as weights (INC024 only), a filtered partition
+        # (INC025 only), a deduplicated partition (INC026
+        # only), a merged partition (INC027 only), a
+        # cumulatively summed partition (INC030 only), an
+        # argsorted partition (INC033 only), an
+        # argpartitioned partition (INC035 only), a
+        # gradient of a partition (INC034 only), a
+        # partition of a successive diff (INC032 only),
+        # and the pattern in a test file: none fire
+        # INC036.
+        report = self.check_snippet({
+            "neurons/miner.py": "pass\n",
+            "neurons/validator.py": (
+                "def epoch(subtensor, netuid, uids, scores, extra_scores, logger):\n"
+                "    logger.info('vals %s %s', len(np.partition(scores, 2)), sum(np.partition(scores, 2)))\n"
+                "    weights = np.partition(scores, 2)\n"
+                "    weights = [s / sum(scores) for s in scores]\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=weights)\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=sorted(np.partition(scores, 2)))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.partition(scores, -2)[-2:])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=[w for w in np.partition(scores, 2) if w > 0])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=list(set(np.partition(scores, 2))))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.concatenate([np.partition(scores, 2), np.partition(extra_scores, 2)]))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.cumsum(np.partition(scores, 2)))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.argsort(np.partition(scores, 2)))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.argpartition(np.partition(scores, 2), 2))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.gradient(np.partition(scores, 2)))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.partition(np.diff(scores), 2))\n"
+            ),
+            "tests/test_validator.py": (
+                "def test_epoch(subtensor, uids, weights):\n"
+                "    subtensor.set_weights(uids=uids, weights=np.partition(weights, 2))\n"
+            ),
+        })
+        self.assertNotIn("INC036", rule_ids(report))
+        self.assertIn("INC022", rule_ids(report))
+        self.assertIn("INC024", rule_ids(report))
+        self.assertIn("INC025", rule_ids(report))
+        self.assertIn("INC026", rule_ids(report))
+        self.assertIn("INC027", rule_ids(report))
+        self.assertIn("INC030", rule_ids(report))
+        self.assertIn("INC032", rule_ids(report))
+        self.assertIn("INC033", rule_ids(report))
+        self.assertIn("INC034", rule_ids(report))
+        self.assertIn("INC035", rule_ids(report))
+
+
+
+    def test_nonzero_indices_as_weights_flagged_inc037_once(self):
+        # Qualifying-miner indices reach set_weights while
+        # uids are plain; numpy/nonzero[0]/argwhere/torch/
+        # method/normalized forms afterwards are the same
+        # indices and add no second hit, nonzero over an
+        # argsort/argpartition/partition result is still
+        # this rule (the outer index op), and nonzero on
+        # the UID side does not suppress it. Subset indices
+        # are this rule, not INC033/INC035 permutation
+        # indices or any other INC022-INC036 transform.
+        report = self.check_snippet({
+            "neurons/miner.py": "pass\n",
+            "neurons/validator.py": (
+                "def epoch(subtensor, netuid, uids, scores, weights):\n"
+                "    vals = np.flatnonzero(scores > 0)\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=vals)\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=numpy.nonzero(scores)[0])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.argwhere(scores > 0).flatten())\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=torch.nonzero(scores).flatten())\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=(scores > 0).nonzero().squeeze(1))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=normalize(np.flatnonzero(scores > 0)))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.flatnonzero(np.argsort(scores)))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.flatnonzero(np.argpartition(scores, 1)))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.flatnonzero(np.partition(scores, 1)))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=np.flatnonzero(uids > 0), weights=np.flatnonzero(weights > 0))\n"
+            ),
+        })
+        hits = [f for f in report.findings if f.rule_id == "INC037"]
+        self.assertEqual(len(hits), 1)
+        self.assertEqual(hits[0].severity, "medium")
+        self.assertEqual(hits[0].line, 2)
+        for rule in ("INC022", "INC023", "INC024", "INC025",
+                     "INC026", "INC027", "INC028", "INC029",
+                     "INC030", "INC031", "INC032", "INC033",
+                     "INC034", "INC035", "INC036"):
+            self.assertNotIn(rule, rule_ids(report))
+
+    def test_nonzero_paired_selection_not_flagged_inc037(self):
+        # Selecting both sides with the same indices is
+        # the correct idiom and must not fire INC037 or
+        # INC025. torch has no flatnonzero, an extra
+        # positional argument is not a valid call, and
+        # squeeze(0) on an N x 1 matrix is not the index
+        # vector, so none is provable; and indexing the
+        # UID list or an unknown list through a neutral
+        # variable is not this rule.
+        report = self.check_snippet({
+            "neurons/miner.py": "pass\n",
+            "neurons/validator.py": (
+                "def epoch(subtensor, netuid, uids, scores, values):\n"
+                "    idx = np.flatnonzero(scores > 0)\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids[idx], weights=scores[idx])\n"
+                "    idx, = np.nonzero(scores > 0)\n"
+                "    subtensor.set_weights(netuid=netuid, uids=np.take(uids, idx), weights=np.take(scores, idx))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=torch.flatnonzero(scores))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.flatnonzero(scores, 2))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.argwhere(scores > 0).squeeze(0))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.flatnonzero(uids > 0))\n"
+                "    vals = np.flatnonzero(values > 0)\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=vals)\n"
+            ),
+        })
+        self.assertNotIn("INC037", rule_ids(report))
+        self.assertNotIn("INC025", rule_ids(report))
+
+    def test_nonzero_for_logging_or_reassigned_not_flagged_inc037(self):
+        # Indexing only for display/a reduction,
+        # reassigning plain weights, a sorted index vector
+        # (INC022 only), a sliced index vector (INC024
+        # only), a filtered index vector (INC025 only), a
+        # deduplicated index vector (INC026 only), a
+        # merged index vector (INC027 only), a
+        # cumulatively summed index vector (INC030 only),
+        # an argsorted index vector (INC033 only), an
+        # argpartitioned index vector (INC035 only), a
+        # partitioned index vector (INC036 only), a
+        # gradient of an index vector (INC034 only),
+        # nonzero of a bare successive diff (INC032 only),
+        # and the pattern in a test file: none fire
+        # INC037.
+        report = self.check_snippet({
+            "neurons/miner.py": "pass\n",
+            "neurons/validator.py": (
+                "def epoch(subtensor, netuid, uids, scores, extra_scores, logger):\n"
+                "    logger.info('idx %s %s', len(np.flatnonzero(scores > 0)), sum(np.flatnonzero(scores > 0)))\n"
+                "    weights = np.flatnonzero(scores > 0)\n"
+                "    weights = [s / sum(scores) for s in scores]\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=weights)\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=sorted(np.flatnonzero(scores > 0)))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.flatnonzero(scores > 0)[:2])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=[w for w in np.flatnonzero(scores > 0) if w > 0])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=list(set(np.flatnonzero(scores > 0))))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.concatenate([np.flatnonzero(scores > 0), np.flatnonzero(extra_scores > 0)]))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.cumsum(np.flatnonzero(scores > 0)))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.argsort(np.flatnonzero(scores > 0)))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.argpartition(np.flatnonzero(scores > 0), 1))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.partition(np.flatnonzero(scores > 0), 1))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.gradient(np.flatnonzero(scores > 0)))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.flatnonzero(np.diff(scores)))\n"
+            ),
+            "tests/test_validator.py": (
+                "def test_epoch(subtensor, uids, scores):\n"
+                "    subtensor.set_weights(uids=uids, weights=np.flatnonzero(scores > 0))\n"
+            ),
+        })
+        self.assertNotIn("INC037", rule_ids(report))
+        self.assertIn("INC022", rule_ids(report))
+        self.assertIn("INC024", rule_ids(report))
+        self.assertIn("INC025", rule_ids(report))
+        self.assertIn("INC026", rule_ids(report))
+        self.assertIn("INC027", rule_ids(report))
+        self.assertIn("INC030", rule_ids(report))
+        self.assertIn("INC032", rule_ids(report))
+        self.assertIn("INC033", rule_ids(report))
+        self.assertIn("INC034", rule_ids(report))
+        self.assertIn("INC035", rule_ids(report))
+        self.assertIn("INC036", rule_ids(report))
+
+
+    def test_bin_indices_as_weights_flagged_inc038_once(self):
+        # Bin/rank indices reach set_weights while uids
+        # are plain; searchsorted/bucketize/torch/method/
+        # normalized forms afterwards are the same indices
+        # and add no second hit, a sorted searchsorted
+        # reference is by design (not INC022), binning an
+        # argsort/argpartition/partition/nonzero result
+        # is still this rule (the outer index op), and
+        # binning on the UID side does not suppress it.
+        # Tier indices are this rule, not INC033/INC035
+        # permutation indices, INC037 qualifying-miner
+        # positions, or any other INC022-INC036 transform.
+        report = self.check_snippet({
+            "neurons/miner.py": "pass\n",
+            "neurons/validator.py": (
+                "def epoch(subtensor, netuid, uids, scores, weights, sorted_scores, bins, boundaries):\n"
+                "    vals = np.digitize(scores, bins)\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=vals)\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=numpy.searchsorted(sorted_scores, scores))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.searchsorted(np.sort(scores), scores))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=torch.bucketize(scores, boundaries))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=torch.searchsorted(sorted_scores, scores))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=sorted_scores.searchsorted(scores))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=normalize(np.digitize(scores, bins)))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.digitize(np.argsort(scores), bins))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.searchsorted(sorted_scores, np.argpartition(scores, 1)))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=torch.bucketize(np.partition(scores, 1), boundaries))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.digitize(np.flatnonzero(scores > 0), bins))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=np.digitize(uids, bins), weights=np.digitize(weights, bins))\n"
+            ),
+        })
+        hits = [f for f in report.findings if f.rule_id == "INC038"]
+        self.assertEqual(len(hits), 1)
+        self.assertEqual(hits[0].severity, "medium")
+        self.assertEqual(hits[0].line, 2)
+        for rule in ("INC022", "INC023", "INC024", "INC025",
+                     "INC026", "INC027", "INC028", "INC029",
+                     "INC030", "INC031", "INC032", "INC033",
+                     "INC034", "INC035", "INC036", "INC037"):
+            self.assertNotIn(rule, rule_ids(report))
+
+    def test_bin_tier_mapping_not_flagged_inc038(self):
+        # Mapping bins to tier weights is the correct
+        # idiom and must not fire INC038 or INC025.
+        # torch has no digitize and numpy has no
+        # bucketize, an extra positional argument or a
+        # missing reference is not a valid call, so none
+        # is provable; and binning the UID list or an
+        # unknown list through a neutral variable is not
+        # this rule.
+        report = self.check_snippet({
+            "neurons/miner.py": "pass\n",
+            "neurons/validator.py": (
+                "def epoch(subtensor, netuid, uids, scores, sorted_scores, bins, boundaries, tier_weights, values):\n"
+                "    idx = np.digitize(scores, bins)\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=tier_weights[idx])\n"
+                "    idx = np.searchsorted(sorted_scores, scores)\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.take(tier_weights, idx))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=tier_weights[np.digitize(scores, bins)])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=torch.digitize(scores, bins))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.bucketize(scores, bins))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.digitize(scores, bins, True, 2))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.digitize(scores))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.digitize(uids, bins))\n"
+                "    vals = np.digitize(values, bins)\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=vals)\n"
+            ),
+        })
+        self.assertNotIn("INC038", rule_ids(report))
+        self.assertNotIn("INC025", rule_ids(report))
+
+    def test_bin_for_logging_or_reassigned_not_flagged_inc038(self):
+        # Binning only for display/a reduction,
+        # reassigning plain weights, a sorted bin vector
+        # (INC022 only), a sliced bin vector (INC024
+        # only), a filtered bin vector (INC025 only), a
+        # deduplicated bin vector (INC026 only), a
+        # merged bin vector (INC027 only), a cumulatively
+        # summed bin vector (INC030 only), an argsorted
+        # bin vector (INC033 only), an argpartitioned
+        # bin vector (INC035 only), a partitioned bin
+        # vector (INC036 only), a gradient of a bin
+        # vector (INC034 only), nonzero of a bin vector
+        # (INC037 only), binning a bare successive diff
+        # (INC032 only), and the pattern in a test file:
+        # none fire INC038.
+        report = self.check_snippet({
+            "neurons/miner.py": "pass\n",
+            "neurons/validator.py": (
+                "def epoch(subtensor, netuid, uids, scores, bins, extra_scores, logger):\n"
+                "    logger.info('bins %s %s', len(np.digitize(scores, bins)), sum(np.digitize(scores, bins)))\n"
+                "    weights = np.digitize(scores, bins)\n"
+                "    weights = [s / sum(scores) for s in scores]\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=weights)\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=sorted(np.digitize(scores, bins)))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.digitize(scores, bins)[:2])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=[w for w in np.digitize(scores, bins) if w > 0])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=list(set(np.digitize(scores, bins))))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.concatenate([np.digitize(scores, bins), np.digitize(extra_scores, bins)]))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.cumsum(np.digitize(scores, bins)))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.argsort(np.digitize(scores, bins)))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.argpartition(np.digitize(scores, bins), 1))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.partition(np.digitize(scores, bins), 1))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.gradient(np.digitize(scores, bins)))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.flatnonzero(np.digitize(scores, bins)))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.digitize(np.diff(scores), bins))\n"
+            ),
+            "tests/test_validator.py": (
+                "def test_epoch(subtensor, uids, scores, bins):\n"
+                "    subtensor.set_weights(uids=uids, weights=np.digitize(scores, bins))\n"
+            ),
+        })
+        self.assertNotIn("INC038", rule_ids(report))
+        self.assertIn("INC022", rule_ids(report))
+        self.assertIn("INC024", rule_ids(report))
+        self.assertIn("INC025", rule_ids(report))
+        self.assertIn("INC026", rule_ids(report))
+        self.assertIn("INC027", rule_ids(report))
+        self.assertIn("INC030", rule_ids(report))
+        self.assertIn("INC032", rule_ids(report))
+        self.assertIn("INC033", rule_ids(report))
+        self.assertIn("INC034", rule_ids(report))
+        self.assertIn("INC035", rule_ids(report))
+        self.assertIn("INC036", rule_ids(report))
+        self.assertIn("INC037", rule_ids(report))
+
+
+    def test_per_bin_counts_sent_as_weights_inc039(self):
+        # Per-bin/per-value counts reach set_weights as
+        # values: exactly one medium finding at the first
+        # count, even with histogram/histc/method forms,
+        # a histogram unpack, counting a digitize result,
+        # counting argsort/argpartition/partition/nonzero
+        # results, and counting on the UID side after it.
+        # The inner index rules must not also fire.
+        report = self.check_snippet({
+            "neurons/miner.py": "pass\n",
+            "neurons/validator.py": (
+                "def epoch(subtensor, netuid, uids, scores, weights, bins, tiers):\n"
+                "    vals = np.bincount(scores)\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=vals)\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.histogram(scores, bins=10)[0])\n"
+                "    counts, edges = np.histogram(scores, bins=10)\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=counts)\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=torch.histc(scores, bins=10))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=tiers.bincount())\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=normalize(np.bincount(np.digitize(scores, bins))))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.bincount(np.argsort(scores)))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.bincount(np.argpartition(scores, 1)))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.bincount(np.partition(scores, 1)))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.bincount(np.flatnonzero(scores > 0)))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=np.bincount(uids), weights=np.bincount(weights))\n"
+            ),
+        })
+        hits = [f for f in report.findings if f.rule_id == "INC039"]
+        self.assertEqual(len(hits), 1)
+        self.assertEqual(hits[0].severity, "medium")
+        self.assertEqual(hits[0].line, 2)
+        for rule in ("INC022", "INC023", "INC024", "INC025",
+                     "INC026", "INC027", "INC028", "INC029",
+                     "INC030", "INC031", "INC032", "INC033",
+                     "INC034", "INC035", "INC036", "INC037",
+                     "INC038"):
+            self.assertNotIn(rule, rule_ids(report))
+
+    def test_weighted_bincount_aggregation_not_flagged_inc039(self):
+        # Aggregating per UID with a weighted bincount is
+        # the correct idiom and must not fire INC039.
+        # numpy has no histc, an extra positional
+        # argument or a missing source is not a valid
+        # call, the histogram bin edges are not counts,
+        # and counting the UID list or an unknown list
+        # through a neutral variable is not this rule.
+        report = self.check_snippet({
+            "neurons/miner.py": "pass\n",
+            "neurons/validator.py": (
+                "def epoch(subtensor, netuid, uids, scores, bins, values):\n"
+                "    weights = np.bincount(uids, weights=scores, minlength=10)\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=weights)\n"
+                "    weights = np.bincount(np.digitize(scores, bins), weights=scores)\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=weights)\n"
+                "    counts, edges = np.histogram(scores, bins=10)\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=edges)\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.histogram(scores, bins=10)[1])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.histc(scores, bins=10))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.bincount(scores, None, 0, 2))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.bincount())\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.bincount(uids))\n"
+                "    vals = np.bincount(values)\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=vals)\n"
+            ),
+        })
+        self.assertNotIn("INC039", rule_ids(report))
+        self.assertNotIn("INC038", rule_ids(report))
+
+    def test_count_for_logging_or_reassigned_not_flagged_inc039(self):
+        # Counting only for display/a reduction,
+        # reassigning plain weights, a sorted count
+        # vector (INC022 only), a sliced count vector
+        # (INC024 only), a filtered count vector
+        # (INC025 only), a deduplicated count vector
+        # (INC026 only), a merged count vector (INC027
+        # only), a cumulatively summed count vector
+        # (INC030 only), an argsorted count vector
+        # (INC033 only), an argpartitioned count vector
+        # (INC035 only), a partitioned count vector
+        # (INC036 only), a gradient of a count vector
+        # (INC034 only), nonzero of a count vector
+        # (INC037 only), binning a count vector (INC038
+        # only), counting a bare successive diff
+        # (INC032 only), and the pattern in a test file:
+        # none fire INC039.
+        report = self.check_snippet({
+            "neurons/miner.py": "pass\n",
+            "neurons/validator.py": (
+                "def epoch(subtensor, netuid, uids, scores, bins, extra_scores, logger):\n"
+                "    logger.info('counts %s %s', len(np.bincount(scores)), sum(np.histogram(scores, bins=10)[0]))\n"
+                "    weights = np.bincount(scores)\n"
+                "    weights = [s / sum(scores) for s in scores]\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=weights)\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=sorted(np.bincount(scores)))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.bincount(scores)[:2])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=[w for w in np.bincount(scores) if w > 0])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=list(set(np.bincount(scores))))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.concatenate([np.bincount(scores), np.bincount(extra_scores)]))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.cumsum(np.bincount(scores)))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.argsort(np.bincount(scores)))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.argpartition(np.bincount(scores), 1))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.partition(np.bincount(scores), 1))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.gradient(np.bincount(scores)))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.flatnonzero(np.bincount(scores)))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.digitize(np.bincount(scores), bins))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.bincount(np.diff(scores)))\n"
+            ),
+            "tests/test_validator.py": (
+                "def test_epoch(subtensor, uids, scores):\n"
+                "    subtensor.set_weights(uids=uids, weights=np.bincount(scores))\n"
+            ),
+        })
+        self.assertNotIn("INC039", rule_ids(report))
+        self.assertIn("INC022", rule_ids(report))
+        self.assertIn("INC024", rule_ids(report))
+        self.assertIn("INC025", rule_ids(report))
+        self.assertIn("INC026", rule_ids(report))
+        self.assertIn("INC027", rule_ids(report))
+        self.assertIn("INC030", rule_ids(report))
+        self.assertIn("INC032", rule_ids(report))
+        self.assertIn("INC033", rule_ids(report))
+        self.assertIn("INC034", rule_ids(report))
+        self.assertIn("INC035", rule_ids(report))
+        self.assertIn("INC036", rule_ids(report))
+        self.assertIn("INC037", rule_ids(report))
+        self.assertIn("INC038", rule_ids(report))
+
+
+    def test_convolved_scores_sent_as_weights_inc040(self):
+        # A convolution/correlation of the scores reaches
+        # set_weights as values: exactly one medium
+        # finding at the first convolution, even with
+        # kernel-first, scipy.signal, convolving a
+        # digitize/argsort/argpartition/partition/
+        # nonzero/count result, and convolving on the
+        # UID side after it. The inner index/count rules
+        # must not also fire.
+        report = self.check_snippet({
+            "neurons/miner.py": "pass\n",
+            "neurons/validator.py": (
+                "def epoch(subtensor, netuid, uids, scores, weights, bins, kernel):\n"
+                "    vals = np.convolve(scores, kernel, mode='same')\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=vals)\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.correlate(scores, kernel, mode='valid'))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.convolve(kernel, scores, mode='same'))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=signal.convolve(scores, kernel))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=normalize(np.convolve(np.digitize(scores, bins), kernel)))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.convolve(np.argsort(scores), kernel))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.convolve(np.argpartition(scores, 1), kernel))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.convolve(np.partition(scores, 1), kernel))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.convolve(np.flatnonzero(scores > 0), kernel))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.convolve(np.bincount(scores), kernel))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=np.convolve(uids, kernel), weights=np.convolve(weights, kernel))\n"
+            ),
+        })
+        hits = [f for f in report.findings if f.rule_id == "INC040"]
+        self.assertEqual(len(hits), 1)
+        self.assertEqual(hits[0].severity, "medium")
+        self.assertEqual(hits[0].line, 2)
+        for rule in ("INC022", "INC023", "INC024", "INC025",
+                     "INC026", "INC027", "INC028", "INC029",
+                     "INC030", "INC031", "INC032", "INC033",
+                     "INC034", "INC035", "INC036", "INC037",
+                     "INC038", "INC039"):
+            self.assertNotIn(rule, rule_ids(report))
+
+    def test_smoothing_for_logging_or_per_miner_not_flagged_inc040(self):
+        # Smoothing only for logging/analysis (including
+        # an argmax lag), extracting one smoothed value
+        # per miner from that miner's own history, and
+        # an identity kernel are the correct idioms and
+        # must not fire INC040. torch.convolve and
+        # scores.convolve do not exist, an extra
+        # positional argument or a missing kernel is not
+        # a valid call, and convolving the UID list or
+        # an unknown series through a neutral variable
+        # is not this rule.
+        report = self.check_snippet({
+            "neurons/miner.py": "pass\n",
+            "neurons/validator.py": (
+                "def epoch(subtensor, netuid, uids, scores, kernel, values, histories, logger):\n"
+                "    logger.info('smooth %s', np.convolve(scores, kernel, mode='same'))\n"
+                "    lag = np.argmax(np.correlate(scores, values, mode='full'))\n"
+                "    logger.info('lag %s %s', lag, len(np.convolve(scores, kernel)))\n"
+                "    weights = [np.convolve(history, kernel, mode='valid')[-1] for history in histories]\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=weights)\n"
+                "    weights = np.convolve(scores, [1], mode='same')\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=weights)\n"
+                "    weights = np.correlate([1.0], scores)\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=weights)\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=torch.convolve(scores, kernel))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scores.convolve(kernel))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.convolve(scores, kernel, 'same', 2))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.convolve(scores))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.convolve(uids, kernel))\n"
+                "    vals = np.convolve(values, kernel)\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=vals)\n"
+            ),
+        })
+        self.assertNotIn("INC040", rule_ids(report))
+
+    def test_convolution_reassigned_or_transformed_not_flagged_inc040(self):
+        # Reassigning plain weights, a sorted convolved
+        # vector (INC022 only), a sliced one (INC024
+        # only), a filtered one (INC025 only), a
+        # deduplicated one (INC026 only), a merged one
+        # (INC027 only), a cumulatively summed one
+        # (INC030 only), an argsorted one (INC033 only),
+        # an argpartitioned one (INC035 only), a
+        # partitioned one (INC036 only), a gradient of
+        # one (INC034 only), nonzero of one (INC037
+        # only), binning one (INC038 only), counting
+        # one (INC039 only), convolving a bare
+        # successive diff (INC032 only), and the pattern
+        # in a test file: none fire INC040.
+        report = self.check_snippet({
+            "neurons/miner.py": "pass\n",
+            "neurons/validator.py": (
+                "def epoch(subtensor, netuid, uids, scores, bins, kernel, extra_scores, logger):\n"
+                "    logger.info('smooth %s', np.convolve(scores, kernel, mode='same'))\n"
+                "    weights = np.convolve(scores, kernel)\n"
+                "    weights = [s / sum(scores) for s in scores]\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=weights)\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=sorted(np.convolve(scores, kernel)))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.convolve(scores, kernel)[:2])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=[w for w in np.convolve(scores, kernel) if w > 0])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=list(set(np.convolve(scores, kernel))))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.concatenate([np.convolve(scores, kernel), np.convolve(extra_scores, kernel)]))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.cumsum(np.convolve(scores, kernel)))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.argsort(np.convolve(scores, kernel)))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.argpartition(np.convolve(scores, kernel), 1))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.partition(np.convolve(scores, kernel), 1))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.gradient(np.convolve(scores, kernel)))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.flatnonzero(np.convolve(scores, kernel)))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.digitize(np.convolve(scores, kernel), bins))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.bincount(np.convolve(scores, kernel)))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.convolve(np.diff(scores), kernel))\n"
+            ),
+            "tests/test_validator.py": (
+                "def test_epoch(subtensor, uids, scores, kernel):\n"
+                "    subtensor.set_weights(uids=uids, weights=np.convolve(scores, kernel))\n"
+            ),
+        })
+        self.assertNotIn("INC040", rule_ids(report))
+        self.assertIn("INC022", rule_ids(report))
+        self.assertIn("INC024", rule_ids(report))
+        self.assertIn("INC025", rule_ids(report))
+        self.assertIn("INC026", rule_ids(report))
+        self.assertIn("INC027", rule_ids(report))
+        self.assertIn("INC030", rule_ids(report))
+        self.assertIn("INC032", rule_ids(report))
+        self.assertIn("INC033", rule_ids(report))
+        self.assertIn("INC034", rule_ids(report))
+        self.assertIn("INC035", rule_ids(report))
+        self.assertIn("INC036", rule_ids(report))
+        self.assertIn("INC037", rule_ids(report))
+        self.assertIn("INC038", rule_ids(report))
+        self.assertIn("INC039", rule_ids(report))
+
+    def test_interpolated_scores_sent_as_weights_inc041(self):
+        # An interpolation of the scores at query
+        # points reaches set_weights as values: exactly
+        # one medium finding at the first interpolation,
+        # even with arange/linspace query points,
+        # keyword arguments, interpolating a digitize/
+        # argsort/argpartition/partition/nonzero/count/
+        # convolution/interpolation result, and
+        # interpolating on the UID side after it. The
+        # inner index/count/convolution rules must not
+        # also fire.
+        report = self.check_snippet({
+            "neurons/miner.py": "pass\n",
+            "neurons/validator.py": (
+                "def epoch(subtensor, netuid, uids, scores, weights, grid, xp, bins, kernel):\n"
+                "    vals = np.interp(grid, xp, scores)\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=vals)\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.interp(np.arange(len(scores)), xp, scores))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=numpy.interp(x=np.linspace(0, 1, 10), xp=xp, fp=weights))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=normalize(np.interp(grid, xp, np.digitize(scores, bins))))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.interp(grid, xp, np.argsort(scores)))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.interp(grid, xp, np.argpartition(scores, 1)))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.interp(grid, xp, np.partition(scores, 1)))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.interp(grid, xp, np.flatnonzero(scores > 0)))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.interp(grid, xp, np.bincount(scores)))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.interp(grid, xp, np.convolve(scores, kernel)))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=np.interp(grid, xp, uids), weights=np.interp(grid, xp, weights))\n"
+            ),
+        })
+        hits = [f for f in report.findings if f.rule_id == "INC041"]
+        self.assertEqual(len(hits), 1)
+        self.assertEqual(hits[0].severity, "medium")
+        self.assertEqual(hits[0].line, 2)
+        for rule in ("INC022", "INC023", "INC024", "INC025",
+                     "INC026", "INC027", "INC028", "INC029",
+                     "INC030", "INC031", "INC032", "INC033",
+                     "INC034", "INC035", "INC036", "INC037",
+                     "INC038", "INC039", "INC040"):
+            self.assertNotIn(rule, rule_ids(report))
+
+    def test_calibration_mapping_or_logging_not_flagged_inc041(self):
+        # Mapping each miner's own score through a
+        # calibration curve, looking values up at the
+        # miners' own UIDs, interpolation only for
+        # logging/analysis, one value per miner from
+        # that miner's own history, and the identity
+        # resampling are the correct idioms and must
+        # not fire INC041. torch.interp and
+        # scores.interp do not exist, an extra
+        # positional argument or a missing fp is not a
+        # valid call, and resampling an unknown series
+        # through a neutral variable is not this rule.
+        report = self.check_snippet({
+            "neurons/miner.py": "pass\n",
+            "neurons/validator.py": (
+                "def epoch(subtensor, netuid, uids, scores, grid, xp, values, histories, knots, curve, logger):\n"
+                "    logger.info('resampled %s', np.interp(grid, xp, scores))\n"
+                "    logger.info('n %s', len(np.interp(grid, xp, scores)))\n"
+                "    weights = np.interp(scores, [0, 0.5, 1], [0, 0.5, 1])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=weights)\n"
+                "    weights = np.interp(scores, knots, curve)\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=weights)\n"
+                "    weights = np.interp(uids, xp, values)\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=weights)\n"
+                "    weights = [np.interp(1.0, xp, history) for history in histories]\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=weights)\n"
+                "    weights = np.interp(grid, grid, scores)\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=weights)\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=torch.interp(grid, xp, scores))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scores.interp(grid, xp))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.interp(grid, xp, scores, 0, 0, None, 2))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.interp(grid, xp))\n"
+                "    vals = np.interp(grid, xp, values)\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=vals)\n"
+            ),
+        })
+        self.assertNotIn("INC041", rule_ids(report))
+
+    def test_interpolation_reassigned_or_transformed_not_flagged_inc041(self):
+        # Reassigning plain weights, a sorted
+        # interpolated vector (INC022 only), a sliced
+        # one (INC024 only), a filtered one (INC025
+        # only), a deduplicated one (INC026 only), a
+        # merged one (INC027 only), a cumulatively
+        # summed one (INC030 only), an argsorted one
+        # (INC033 only), an argpartitioned one (INC035
+        # only), a partitioned one (INC036 only), a
+        # gradient of one (INC034 only), nonzero of
+        # one (INC037 only), binning one (INC038
+        # only), counting one (INC039 only), convolving
+        # one (INC040 only), interpolating a bare
+        # successive diff (INC032 only), and the
+        # pattern in a test file: none fire INC041.
+        report = self.check_snippet({
+            "neurons/miner.py": "pass\n",
+            "neurons/validator.py": (
+                "def epoch(subtensor, netuid, uids, scores, grid, xp, bins, kernel, extra_scores, logger):\n"
+                "    logger.info('resampled %s', np.interp(grid, xp, scores))\n"
+                "    weights = np.interp(grid, xp, scores)\n"
+                "    weights = [s / sum(scores) for s in scores]\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=weights)\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=sorted(np.interp(grid, xp, scores)))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.interp(grid, xp, scores)[:2])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=[w for w in np.interp(grid, xp, scores) if w > 0])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=list(set(np.interp(grid, xp, scores))))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.concatenate([np.interp(grid, xp, scores), np.interp(grid, xp, extra_scores)]))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.cumsum(np.interp(grid, xp, scores)))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.argsort(np.interp(grid, xp, scores)))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.argpartition(np.interp(grid, xp, scores), 1))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.partition(np.interp(grid, xp, scores), 1))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.gradient(np.interp(grid, xp, scores)))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.flatnonzero(np.interp(grid, xp, scores)))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.digitize(np.interp(grid, xp, scores), bins))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.bincount(np.interp(grid, xp, scores)))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.convolve(np.interp(grid, xp, scores), kernel))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.interp(grid, xp, np.diff(scores)))\n"
+            ),
+            "tests/test_validator.py": (
+                "def test_epoch(subtensor, uids, scores, grid, xp):\n"
+                "    subtensor.set_weights(uids=uids, weights=np.interp(grid, xp, scores))\n"
+            ),
+        })
+        self.assertNotIn("INC041", rule_ids(report))
+        self.assertIn("INC022", rule_ids(report))
+        self.assertIn("INC024", rule_ids(report))
+        self.assertIn("INC025", rule_ids(report))
+        self.assertIn("INC026", rule_ids(report))
+        self.assertIn("INC027", rule_ids(report))
+        self.assertIn("INC030", rule_ids(report))
+        self.assertIn("INC032", rule_ids(report))
+        self.assertIn("INC033", rule_ids(report))
+        self.assertIn("INC034", rule_ids(report))
+        self.assertIn("INC035", rule_ids(report))
+        self.assertIn("INC036", rule_ids(report))
+        self.assertIn("INC037", rule_ids(report))
+        self.assertIn("INC038", rule_ids(report))
+        self.assertIn("INC039", rule_ids(report))
+        self.assertIn("INC040", rule_ids(report))
+
+    def test_fft_magnitude_scores_sent_as_weights_inc042(self):
+        # The FFT magnitude of the scores reaches
+        # set_weights as values: exactly one medium
+        # finding at the first FFT, even with the
+        # direct/scipy/torch/keyword/axis/power/real
+        # spellings, an FFT of a digitize/argsort/
+        # argpartition/partition/nonzero/count/
+        # convolution/interpolation result, and an
+        # FFT on the UID side after it. The inner
+        # index/count/convolution/interpolation
+        # rules must not also fire.
+        report = self.check_snippet({
+            "neurons/miner.py": "pass\n",
+            "neurons/validator.py": (
+                "def epoch(subtensor, netuid, uids, scores, weights, grid, xp, bins, kernel):\n"
+                "    vals = np.abs(np.fft.rfft(scores))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=vals)\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.fft.rfft(scores))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=numpy.absolute(numpy.fft.fft(weights)))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.abs(scipy.fft.rfft(a=scores, axis=-1)))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=torch.abs(torch.fft.rfft(scores)))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.abs(np.fft.rfft(scores)) ** 2)\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.fft.rfft(scores).real)\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=normalize(np.abs(np.fft.rfft(np.digitize(scores, bins)))))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.abs(np.fft.rfft(np.argsort(scores))))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.abs(np.fft.rfft(np.argpartition(scores, 1))))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.abs(np.fft.rfft(np.partition(scores, 1))))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.abs(np.fft.rfft(np.flatnonzero(scores > 0))))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.abs(np.fft.rfft(np.bincount(scores))))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.abs(np.fft.rfft(np.convolve(scores, kernel))))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.abs(np.fft.rfft(np.interp(grid, xp, scores))))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=np.abs(np.fft.rfft(uids)), weights=np.abs(np.fft.rfft(weights)))\n"
+            ),
+        })
+        hits = [f for f in report.findings if f.rule_id == "INC042"]
+        self.assertEqual(len(hits), 1)
+        self.assertEqual(hits[0].severity, "medium")
+        self.assertEqual(hits[0].line, 2)
+        for rule in ("INC022", "INC023", "INC024", "INC025",
+                     "INC026", "INC027", "INC028", "INC029",
+                     "INC030", "INC031", "INC032", "INC033",
+                     "INC034", "INC035", "INC036", "INC037",
+                     "INC038", "INC039", "INC040", "INC041"):
+            self.assertNotIn(rule, rule_ids(report))
+
+    def test_fft_analysis_or_inverse_not_flagged_inc042(self):
+        # An FFT only for logging/analysis (including
+        # a dominant-frequency argmax and a mean
+        # magnitude), one value per miner from that
+        # miner's own history, a scalar bin
+        # extraction, and the inverse transform back
+        # to the miner domain are the correct idioms
+        # and must not fire INC042. scores.rfft and
+        # foo.fft.rfft do not exist, an extra
+        # positional argument, a missing source, or
+        # a non-miner axis is not a valid call, and
+        # transforming an unknown series through a
+        # neutral variable or the UID list itself is
+        # not this rule.
+        report = self.check_snippet({
+            "neurons/miner.py": "pass\n",
+            "neurons/validator.py": (
+                "def epoch(subtensor, netuid, uids, scores, weights, values, histories, logger):\n"
+                "    logger.info('spec %s', np.abs(np.fft.rfft(scores)))\n"
+                "    logger.info('dom %s', np.argmax(np.abs(np.fft.rfft(scores))))\n"
+                "    logger.info('mean %s', np.mean(np.abs(np.fft.rfft(scores))))\n"
+                "    weights = [np.mean(np.abs(np.fft.rfft(history))) for history in histories]\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=weights)\n"
+                "    weights = [np.abs(np.fft.rfft(history))[-1] for history in histories]\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=weights)\n"
+                "    weights = np.fft.irfft(np.fft.rfft(scores))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=weights)\n"
+                "    weights = np.fft.irfft(np.fft.rfft(scores) * values)\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=weights)\n"
+                "    vals = np.abs(np.fft.rfft(scores))\n"
+                "    weights = np.fft.irfft(vals)\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=weights)\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.abs(scores.rfft()))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.abs(foo.fft.rfft(scores)))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.abs(np.fft.rfft(scores, None, -1, None, 2)))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.abs(np.fft.rfft()))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.abs(np.fft.rfft(scores, axis=1)))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.abs(np.fft.rfft(uids)))\n"
+                "    vals = np.abs(np.fft.rfft(values))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=vals)\n"
+            ),
+        })
+        self.assertNotIn("INC042", rule_ids(report))
+
+    def test_fft_reassigned_or_transformed_not_flagged_inc042(self):
+        # Reassigning plain weights, a sorted
+        # magnitude vector (INC022 only), a sliced
+        # one (INC024 only), a filtered one (INC025
+        # only), a deduplicated one (INC026 only), a
+        # merged one (INC027 only), a cumulatively
+        # summed one (INC030 only), an argsorted one
+        # (INC033 only), an argpartitioned one
+        # (INC035 only), a partitioned one (INC036
+        # only), a gradient of one (INC034 only),
+        # nonzero of one (INC037 only), binning one
+        # (INC038 only), counting one (INC039 only),
+        # convolving one (INC040 only), interpolating
+        # one (INC041 only), an FFT of a bare
+        # successive diff (INC032 only), and the
+        # pattern in a test file: none fire INC042.
+        report = self.check_snippet({
+            "neurons/miner.py": "pass\n",
+            "neurons/validator.py": (
+                "def epoch(subtensor, netuid, uids, scores, grid, xp, bins, kernel, extra_scores, logger):\n"
+                "    logger.info('spec %s', np.abs(np.fft.rfft(scores)))\n"
+                "    weights = np.abs(np.fft.rfft(scores))\n"
+                "    weights = [s / sum(scores) for s in scores]\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=weights)\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=sorted(np.abs(np.fft.rfft(scores))))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.abs(np.fft.rfft(scores))[:2])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=[w for w in np.abs(np.fft.rfft(scores)) if w > 0])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=list(set(np.abs(np.fft.rfft(scores)))))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.concatenate([np.abs(np.fft.rfft(scores)), np.abs(np.fft.rfft(extra_scores))]))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.cumsum(np.abs(np.fft.rfft(scores))))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.argsort(np.abs(np.fft.rfft(scores))))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.argpartition(np.abs(np.fft.rfft(scores)), 1))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.partition(np.abs(np.fft.rfft(scores)), 1))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.gradient(np.abs(np.fft.rfft(scores))))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.flatnonzero(np.abs(np.fft.rfft(scores))))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.digitize(np.abs(np.fft.rfft(scores)), bins))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.bincount(np.abs(np.fft.rfft(scores))))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.convolve(np.abs(np.fft.rfft(scores)), kernel))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.interp(grid, xp, np.abs(np.fft.rfft(scores))))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.abs(np.fft.rfft(np.diff(scores))))\n"
+            ),
+            "tests/test_validator.py": (
+                "def test_epoch(subtensor, uids, scores):\n"
+                "    subtensor.set_weights(uids=uids, weights=np.abs(np.fft.rfft(scores)))\n"
+            ),
+        })
+        self.assertNotIn("INC042", rule_ids(report))
+        self.assertIn("INC022", rule_ids(report))
+        self.assertIn("INC024", rule_ids(report))
+        self.assertIn("INC025", rule_ids(report))
+        self.assertIn("INC026", rule_ids(report))
+        self.assertIn("INC027", rule_ids(report))
+        self.assertIn("INC030", rule_ids(report))
+        self.assertIn("INC032", rule_ids(report))
+        self.assertIn("INC033", rule_ids(report))
+        self.assertIn("INC034", rule_ids(report))
+        self.assertIn("INC035", rule_ids(report))
+        self.assertIn("INC036", rule_ids(report))
+        self.assertIn("INC037", rule_ids(report))
+        self.assertIn("INC038", rule_ids(report))
+        self.assertIn("INC039", rule_ids(report))
+        self.assertIn("INC040", rule_ids(report))
+        self.assertIn("INC041", rule_ids(report))
+
+
+    def test_dct_coefficients_scores_sent_as_weights_inc043(self):
+        # The DCT coefficients of the scores reach
+        # set_weights as values: exactly one medium
+        # finding at the first DCT, even with the
+        # plain/bare-fft/fftpack/keyword/axis/power
+        # spellings, a DCT of a digitize/argsort/
+        # argpartition/partition/nonzero/count/
+        # convolution/interpolation/FFT result, and
+        # a DCT on the UID side after it. The inner
+        # index/count/convolution/interpolation/FFT
+        # rules must not also fire.
+        report = self.check_snippet({
+            "neurons/miner.py": "pass\n",
+            "neurons/validator.py": (
+                "def epoch(subtensor, netuid, uids, scores, weights, grid, xp, bins, kernel):\n"
+                "    vals = np.abs(scipy.fft.dct(scores))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=vals)\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.fft.dct(scores))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=fft.dct(weights))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.fftpack.dct(x=scores, axis=-1))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.abs(scipy.fft.dct(scores)) ** 2)\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=normalize(np.abs(scipy.fft.dct(np.digitize(scores, bins)))))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.fft.dct(np.argsort(scores)))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.fft.dct(np.argpartition(scores, 1)))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.fft.dct(np.partition(scores, 1)))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.fft.dct(np.flatnonzero(scores > 0)))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.fft.dct(np.bincount(scores)))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.fft.dct(np.convolve(scores, kernel)))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.fft.dct(np.interp(grid, xp, scores)))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.fft.dct(np.abs(np.fft.rfft(scores))))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=scipy.fft.dct(uids), weights=np.abs(scipy.fft.dct(weights)))\n"
+            ),
+        })
+        hits = [f for f in report.findings if f.rule_id == "INC043"]
+        self.assertEqual(len(hits), 1)
+        self.assertEqual(hits[0].severity, "medium")
+        self.assertEqual(hits[0].line, 2)
+        for rule in ("INC022", "INC023", "INC024", "INC025",
+                     "INC026", "INC027", "INC028", "INC029",
+                     "INC030", "INC031", "INC032", "INC033",
+                     "INC034", "INC035", "INC036", "INC037",
+                     "INC038", "INC039", "INC040", "INC041",
+                     "INC042"):
+            self.assertNotIn(rule, rule_ids(report))
+
+    def test_dct_analysis_or_inverse_not_flagged_inc043(self):
+        # A DCT only for logging/analysis (including
+        # a dominant-coefficient argmax and a mean
+        # coefficient), one value per miner from
+        # that miner's own history, a scalar
+        # coefficient extraction, and the inverse
+        # transform back to the miner domain are the
+        # correct idioms and must not fire INC043.
+        # scores.dct, foo.dct, np.dct, and torch.dct
+        # do not exist, an extra positional argument,
+        # a missing source, or a non-miner axis is
+        # not a valid call, and transforming an
+        # unknown series through a neutral variable
+        # or the UID list itself is not this rule.
+        report = self.check_snippet({
+            "neurons/miner.py": "pass\n",
+            "neurons/validator.py": (
+                "def epoch(subtensor, netuid, uids, scores, weights, values, histories, logger):\n"
+                "    logger.info('coef %s', np.abs(scipy.fft.dct(scores)))\n"
+                "    logger.info('dom %s', np.argmax(np.abs(scipy.fft.dct(scores))))\n"
+                "    logger.info('mean %s', np.mean(np.abs(scipy.fft.dct(scores))))\n"
+                "    weights = [np.mean(np.abs(scipy.fft.dct(history))) for history in histories]\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=weights)\n"
+                "    weights = [np.abs(scipy.fft.dct(history))[-1] for history in histories]\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=weights)\n"
+                "    weights = scipy.fft.idct(scipy.fft.dct(scores))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=weights)\n"
+                "    weights = scipy.fft.idct(scipy.fft.dct(scores) * values)\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=weights)\n"
+                "    vals = np.abs(scipy.fft.dct(scores))\n"
+                "    weights = scipy.fft.idct(vals)\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=weights)\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.abs(scores.dct()))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.abs(foo.dct(scores)))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.abs(np.dct(scores)))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.fft.dct(scores, 2, None, -1, None, False, 1))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.fft.dct())\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.fft.dct(scores, axis=1))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.fft.dct(uids))\n"
+                "    vals = scipy.fft.dct(values)\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=vals)\n"
+            ),
+        })
+        self.assertNotIn("INC043", rule_ids(report))
+
+    def test_dct_reassigned_or_transformed_not_flagged_inc043(self):
+        # Reassigning plain weights, a sorted
+        # coefficient vector (INC022 only), a sliced
+        # one (INC024 only), a filtered one (INC025
+        # only), a deduplicated one (INC026 only), a
+        # merged one (INC027 only), a cumulatively
+        # summed one (INC030 only), an argsorted one
+        # (INC033 only), an argpartitioned one
+        # (INC035 only), a partitioned one (INC036
+        # only), a gradient of one (INC034 only),
+        # nonzero of one (INC037 only), binning one
+        # (INC038 only), counting one (INC039 only),
+        # convolving one (INC040 only), interpolating
+        # one (INC041 only), an FFT magnitude of one
+        # (INC042 only), a DCT of a bare successive
+        # diff (INC032 only), and the pattern in a
+        # test file: none fire INC043.
+        report = self.check_snippet({
+            "neurons/miner.py": "pass\n",
+            "neurons/validator.py": (
+                "def epoch(subtensor, netuid, uids, scores, grid, xp, bins, kernel, extra_scores, logger):\n"
+                "    logger.info('coef %s', np.abs(scipy.fft.dct(scores)))\n"
+                "    weights = np.abs(scipy.fft.dct(scores))\n"
+                "    weights = [s / sum(scores) for s in scores]\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=weights)\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=sorted(np.abs(scipy.fft.dct(scores))))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.abs(scipy.fft.dct(scores))[:2])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=[w for w in np.abs(scipy.fft.dct(scores)) if w > 0])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=list(set(np.abs(scipy.fft.dct(scores)))))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.concatenate([np.abs(scipy.fft.dct(scores)), np.abs(scipy.fft.dct(extra_scores))]))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.cumsum(np.abs(scipy.fft.dct(scores))))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.argsort(np.abs(scipy.fft.dct(scores))))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.argpartition(np.abs(scipy.fft.dct(scores)), 1))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.partition(np.abs(scipy.fft.dct(scores)), 1))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.gradient(np.abs(scipy.fft.dct(scores))))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.flatnonzero(np.abs(scipy.fft.dct(scores))))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.digitize(np.abs(scipy.fft.dct(scores)), bins))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.bincount(np.abs(scipy.fft.dct(scores))))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.convolve(np.abs(scipy.fft.dct(scores)), kernel))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.interp(grid, xp, np.abs(scipy.fft.dct(scores))))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.abs(np.fft.rfft(np.abs(scipy.fft.dct(scores)))))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.abs(scipy.fft.dct(np.diff(scores))))\n"
+            ),
+            "tests/test_validator.py": (
+                "def test_epoch(subtensor, uids, scores):\n"
+                "    subtensor.set_weights(uids=uids, weights=np.abs(scipy.fft.dct(scores)))\n"
+            ),
+        })
+        self.assertNotIn("INC043", rule_ids(report))
+        self.assertIn("INC022", rule_ids(report))
+        self.assertIn("INC024", rule_ids(report))
+        self.assertIn("INC025", rule_ids(report))
+        self.assertIn("INC026", rule_ids(report))
+        self.assertIn("INC027", rule_ids(report))
+        self.assertIn("INC030", rule_ids(report))
+        self.assertIn("INC032", rule_ids(report))
+        self.assertIn("INC033", rule_ids(report))
+        self.assertIn("INC034", rule_ids(report))
+        self.assertIn("INC035", rule_ids(report))
+        self.assertIn("INC036", rule_ids(report))
+        self.assertIn("INC037", rule_ids(report))
+        self.assertIn("INC038", rule_ids(report))
+        self.assertIn("INC039", rule_ids(report))
+        self.assertIn("INC040", rule_ids(report))
+        self.assertIn("INC041", rule_ids(report))
+        self.assertIn("INC042", rule_ids(report))
+
+
+    def test_dst_coefficients_scores_sent_as_weights_inc044(self):
+        # The DST coefficients of the scores reach
+        # set_weights as values: exactly one medium
+        # finding at the first DST, even with the
+        # plain/bare-fft/fftpack/keyword/axis/power
+        # spellings, a DST of a digitize/argsort/
+        # argpartition/partition/nonzero/count/
+        # convolution/interpolation/FFT/DCT result, and
+        # a DST on the UID side after it. The inner
+        # index/count/convolution/interpolation/FFT/DCT
+        # rules must not also fire.
+        report = self.check_snippet({
+            "neurons/miner.py": "pass\n",
+            "neurons/validator.py": (
+                "def epoch(subtensor, netuid, uids, scores, weights, grid, xp, bins, kernel):\n"
+                "    vals = np.abs(scipy.fft.dst(scores))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=vals)\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.fft.dst(scores))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=fft.dst(weights))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.fftpack.dst(x=scores, axis=-1))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.abs(scipy.fft.dst(scores)) ** 2)\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=normalize(np.abs(scipy.fft.dst(np.digitize(scores, bins)))))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.fft.dst(np.argsort(scores)))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.fft.dst(np.argpartition(scores, 1)))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.fft.dst(np.partition(scores, 1)))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.fft.dst(np.flatnonzero(scores > 0)))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.fft.dst(np.bincount(scores)))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.fft.dst(np.convolve(scores, kernel)))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.fft.dst(np.interp(grid, xp, scores)))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.fft.dst(np.abs(np.fft.rfft(scores))))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.fft.dst(np.abs(scipy.fft.dct(scores))))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=scipy.fft.dst(uids), weights=np.abs(scipy.fft.dst(weights)))\n"
+            ),
+        })
+        hits = [f for f in report.findings if f.rule_id == "INC044"]
+        self.assertEqual(len(hits), 1)
+        self.assertEqual(hits[0].severity, "medium")
+        self.assertEqual(hits[0].line, 2)
+        for rule in ("INC022", "INC023", "INC024", "INC025",
+                     "INC026", "INC027", "INC028", "INC029",
+                     "INC030", "INC031", "INC032", "INC033",
+                     "INC034", "INC035", "INC036", "INC037",
+                     "INC038", "INC039", "INC040", "INC041",
+                     "INC042"):
+            self.assertNotIn(rule, rule_ids(report))
+
+    def test_dst_analysis_or_inverse_not_flagged_inc044(self):
+        # A DST only for logging/analysis (including
+        # a dominant-coefficient argmax and a mean
+        # coefficient), one value per miner from
+        # that miner's own history, a scalar
+        # coefficient extraction, and the inverse
+        # transform back to the miner domain are the
+        # correct idioms and must not fire INC044.
+        # scores.dst, foo.dst, np.dst, and torch.dst
+        # do not exist, an extra positional argument,
+        # a missing source, or a non-miner axis is
+        # not a valid call, and transforming an
+        # unknown series through a neutral variable
+        # or the UID list itself is not this rule.
+        report = self.check_snippet({
+            "neurons/miner.py": "pass\n",
+            "neurons/validator.py": (
+                "def epoch(subtensor, netuid, uids, scores, weights, values, histories, logger):\n"
+                "    logger.info('coef %s', np.abs(scipy.fft.dst(scores)))\n"
+                "    logger.info('dom %s', np.argmax(np.abs(scipy.fft.dst(scores))))\n"
+                "    logger.info('mean %s', np.mean(np.abs(scipy.fft.dst(scores))))\n"
+                "    weights = [np.mean(np.abs(scipy.fft.dst(history))) for history in histories]\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=weights)\n"
+                "    weights = [np.abs(scipy.fft.dst(history))[-1] for history in histories]\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=weights)\n"
+                "    weights = scipy.fft.idst(scipy.fft.dst(scores))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=weights)\n"
+                "    weights = scipy.fft.idst(scipy.fft.dst(scores) * values)\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=weights)\n"
+                "    vals = np.abs(scipy.fft.dst(scores))\n"
+                "    weights = scipy.fft.idst(vals)\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=weights)\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.abs(scores.dst()))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.abs(foo.dst(scores)))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.abs(np.dst(scores)))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.abs(torch.dst(scores)))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.fft.dst(scores, 2, None, -1, None, False, 1))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.fft.dst())\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.fft.dst(scores, axis=1))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.fft.dst(uids))\n"
+                "    vals = scipy.fft.dst(values)\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=vals)\n"
+            ),
+        })
+        self.assertNotIn("INC044", rule_ids(report))
+
+    def test_dst_reassigned_or_transformed_not_flagged_inc044(self):
+        # Reassigning plain weights, a sorted
+        # coefficient vector (INC022 only), a sliced
+        # one (INC024 only), a filtered one (INC025
+        # only), a deduplicated one (INC026 only), a
+        # merged one (INC027 only), a cumulatively
+        # summed one (INC030 only), an argsorted one
+        # (INC033 only), an argpartitioned one
+        # (INC035 only), a partitioned one (INC036
+        # only), a gradient of one (INC034 only),
+        # nonzero of one (INC037 only), binning one
+        # (INC038 only), counting one (INC039 only),
+        # convolving one (INC040 only), interpolating
+        # one (INC041 only), an FFT magnitude of one
+        # (INC042 only), a DCT magnitude of one
+        # (INC043 only), a DST of a bare successive
+        # diff (INC032 only), and the pattern in a
+        # test file: none fire INC044.
+        report = self.check_snippet({
+            "neurons/miner.py": "pass\n",
+            "neurons/validator.py": (
+                "def epoch(subtensor, netuid, uids, scores, grid, xp, bins, kernel, extra_scores, logger):\n"
+                "    logger.info('coef %s', np.abs(scipy.fft.dst(scores)))\n"
+                "    weights = np.abs(scipy.fft.dst(scores))\n"
+                "    weights = [s / sum(scores) for s in scores]\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=weights)\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=sorted(np.abs(scipy.fft.dst(scores))))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.abs(scipy.fft.dst(scores))[:2])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=[w for w in np.abs(scipy.fft.dst(scores)) if w > 0])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=list(set(np.abs(scipy.fft.dst(scores)))))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.concatenate([np.abs(scipy.fft.dst(scores)), np.abs(scipy.fft.dst(extra_scores))]))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.cumsum(np.abs(scipy.fft.dst(scores))))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.argsort(np.abs(scipy.fft.dst(scores))))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.argpartition(np.abs(scipy.fft.dst(scores)), 1))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.partition(np.abs(scipy.fft.dst(scores)), 1))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.gradient(np.abs(scipy.fft.dst(scores))))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.flatnonzero(np.abs(scipy.fft.dst(scores))))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.digitize(np.abs(scipy.fft.dst(scores)), bins))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.bincount(np.abs(scipy.fft.dst(scores))))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.convolve(np.abs(scipy.fft.dst(scores)), kernel))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.interp(grid, xp, np.abs(scipy.fft.dst(scores))))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.abs(np.fft.rfft(np.abs(scipy.fft.dst(scores)))))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.abs(scipy.fft.dct(np.abs(scipy.fft.dst(scores)))))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.abs(scipy.fft.dst(np.diff(scores))))\n"
+            ),
+            "tests/test_validator.py": (
+                "def test_epoch(subtensor, uids, scores):\n"
+                "    subtensor.set_weights(uids=uids, weights=np.abs(scipy.fft.dst(scores)))\n"
+            ),
+        })
+        self.assertNotIn("INC044", rule_ids(report))
+        self.assertIn("INC022", rule_ids(report))
+        self.assertIn("INC024", rule_ids(report))
+        self.assertIn("INC025", rule_ids(report))
+        self.assertIn("INC026", rule_ids(report))
+        self.assertIn("INC027", rule_ids(report))
+        self.assertIn("INC030", rule_ids(report))
+        self.assertIn("INC032", rule_ids(report))
+        self.assertIn("INC033", rule_ids(report))
+        self.assertIn("INC034", rule_ids(report))
+        self.assertIn("INC035", rule_ids(report))
+        self.assertIn("INC036", rule_ids(report))
+        self.assertIn("INC037", rule_ids(report))
+        self.assertIn("INC038", rule_ids(report))
+        self.assertIn("INC039", rule_ids(report))
+        self.assertIn("INC040", rule_ids(report))
+        self.assertIn("INC041", rule_ids(report))
+        self.assertIn("INC042", rule_ids(report))
+        self.assertIn("INC043", rule_ids(report))
+
+
+
+    def test_hfft_spectrum_scores_sent_as_weights_inc045(self):
+        # The HFFT Hermitian spectrum of the scores
+        # reaches set_weights as values: exactly one
+        # medium finding at the first HFFT, even with
+        # the plain/numpy/scipy/bare-fft/keyword/axis/
+        # power spellings, an HFFT of a digitize/
+        # argsort/argpartition/partition/nonzero/count/
+        # convolution/interpolation/FFT/DCT/DST result,
+        # and an HFFT on the UID side after it. The
+        # inner index/count/convolution/interpolation/
+        # FFT/DCT/DST rules must not also fire.
+        report = self.check_snippet({
+            "neurons/miner.py": "pass\n",
+            "neurons/validator.py": (
+                "def epoch(subtensor, netuid, uids, scores, weights, grid, xp, bins, kernel):\n"
+                "    vals = np.abs(np.fft.hfft(scores))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=vals)\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.fft.hfft(scores))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=fft.hfft(weights))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.fft.hfft(x=scores, axis=-1))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.fft.hfft(a=scores, axis=0))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.abs(np.fft.hfft(scores)) ** 2)\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=normalize(np.abs(np.fft.hfft(np.digitize(scores, bins)))))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.fft.hfft(np.argsort(scores)))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.fft.hfft(np.argpartition(scores, 1)))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.fft.hfft(np.partition(scores, 1)))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.fft.hfft(np.flatnonzero(scores > 0)))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.fft.hfft(np.bincount(scores)))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.fft.hfft(np.convolve(scores, kernel)))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.fft.hfft(np.interp(grid, xp, scores)))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.fft.hfft(np.abs(np.fft.rfft(scores))))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.fft.hfft(np.abs(scipy.fft.dct(scores))))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.fft.hfft(np.abs(scipy.fft.dst(scores))))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=np.fft.hfft(uids), weights=np.abs(np.fft.hfft(weights)))\n"
+            ),
+        })
+        hits = [f for f in report.findings if f.rule_id == "INC045"]
+        self.assertEqual(len(hits), 1)
+        self.assertEqual(hits[0].severity, "medium")
+        self.assertEqual(hits[0].line, 2)
+        for rule in ("INC022", "INC023", "INC024", "INC025",
+                     "INC026", "INC027", "INC028", "INC029",
+                     "INC030", "INC031", "INC032", "INC033",
+                     "INC034", "INC035", "INC036", "INC037",
+                     "INC038", "INC039", "INC040", "INC041",
+                     "INC042", "INC043", "INC044"):
+            self.assertNotIn(rule, rule_ids(report))
+
+    def test_hfft_analysis_or_inverse_not_flagged_inc045(self):
+        # An HFFT only for logging/analysis (including
+        # a dominant-entry argmax and a mean entry),
+        # one value per miner from that miner's own
+        # history, a scalar entry extraction, and the
+        # inverse transform back to the miner domain
+        # are the correct idioms and must not fire
+        # INC045. scores.hfft, foo.hfft, np.hfft, and
+        # torch.fft.hfft do not exist, an extra
+        # positional argument, a missing source, or a
+        # non-miner axis is not a valid call, and
+        # transforming an unknown series through a
+        # neutral variable or the UID list itself is
+        # not this rule.
+        report = self.check_snippet({
+            "neurons/miner.py": "pass\n",
+            "neurons/validator.py": (
+                "def epoch(subtensor, netuid, uids, scores, weights, values, histories, logger):\n"
+                "    logger.info('spec %s', np.abs(np.fft.hfft(scores)))\n"
+                "    logger.info('dom %s', np.argmax(np.abs(np.fft.hfft(scores))))\n"
+                "    logger.info('mean %s', np.mean(np.abs(np.fft.hfft(scores))))\n"
+                "    weights = [np.mean(np.abs(np.fft.hfft(history))) for history in histories]\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=weights)\n"
+                "    weights = [np.abs(np.fft.hfft(history))[-1] for history in histories]\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=weights)\n"
+                "    weights = np.fft.ihfft(np.fft.hfft(scores))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=weights)\n"
+                "    weights = np.fft.ihfft(np.fft.hfft(scores) * values)\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=weights)\n"
+                "    vals = np.abs(np.fft.hfft(scores))\n"
+                "    weights = np.fft.ihfft(vals)\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=weights)\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.abs(scores.hfft()))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.abs(foo.hfft(scores)))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.abs(np.hfft(scores)))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.abs(torch.fft.hfft(scores)))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.fft.hfft(scores, None, -1, None, 1))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.fft.hfft(scores, None, -1, None, False, 1))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.fft.hfft())\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.fft.hfft(scores, axis=1))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.fft.hfft(uids))\n"
+                "    vals = np.fft.hfft(values)\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=vals)\n"
+            ),
+        })
+        self.assertNotIn("INC045", rule_ids(report))
+
+    def test_hfft_reassigned_or_transformed_not_flagged_inc045(self):
+        # Reassigning plain weights, a sorted spectrum
+        # vector (INC022 only), a sliced one (INC024
+        # only), a filtered one (INC025 only), a
+        # deduplicated one (INC026 only), a merged one
+        # (INC027 only), a cumulatively summed one
+        # (INC030 only), an argsorted one (INC033
+        # only), an argpartitioned one (INC035 only),
+        # a partitioned one (INC036 only), a gradient
+        # of one (INC034 only), nonzero of one
+        # (INC037 only), binning one (INC038 only),
+        # counting one (INC039 only), convolving one
+        # (INC040 only), interpolating one (INC041
+        # only), an FFT magnitude of one (INC042
+        # only), a DCT magnitude of one (INC043 only),
+        # a DST magnitude of one (INC044 only), an
+        # HFFT of a bare successive diff (INC032
+        # only), and the pattern in a test file: none
+        # fire INC045.
+        report = self.check_snippet({
+            "neurons/miner.py": "pass\n",
+            "neurons/validator.py": (
+                "def epoch(subtensor, netuid, uids, scores, grid, xp, bins, kernel, extra_scores, logger):\n"
+                "    logger.info('spec %s', np.abs(np.fft.hfft(scores)))\n"
+                "    weights = np.abs(np.fft.hfft(scores))\n"
+                "    weights = [s / sum(scores) for s in scores]\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=weights)\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=sorted(np.abs(np.fft.hfft(scores))))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.abs(np.fft.hfft(scores))[:2])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=[w for w in np.abs(np.fft.hfft(scores)) if w > 0])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=list(set(np.abs(np.fft.hfft(scores)))))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.concatenate([np.abs(np.fft.hfft(scores)), np.abs(np.fft.hfft(extra_scores))]))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.cumsum(np.abs(np.fft.hfft(scores))))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.argsort(np.abs(np.fft.hfft(scores))))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.argpartition(np.abs(np.fft.hfft(scores)), 1))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.partition(np.abs(np.fft.hfft(scores)), 1))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.gradient(np.abs(np.fft.hfft(scores))))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.flatnonzero(np.abs(np.fft.hfft(scores))))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.digitize(np.abs(np.fft.hfft(scores)), bins))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.bincount(np.abs(np.fft.hfft(scores))))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.convolve(np.abs(np.fft.hfft(scores)), kernel))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.interp(grid, xp, np.abs(np.fft.hfft(scores))))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.abs(np.fft.rfft(np.abs(np.fft.hfft(scores)))))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.abs(scipy.fft.dct(np.abs(np.fft.hfft(scores)))))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.abs(scipy.fft.dst(np.abs(np.fft.hfft(scores)))))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.abs(np.fft.hfft(np.diff(scores))))\n"
+            ),
+            "tests/test_validator.py": (
+                "def test_epoch(subtensor, uids, scores):\n"
+                "    subtensor.set_weights(uids=uids, weights=np.abs(np.fft.hfft(scores)))\n"
+            ),
+        })
+        self.assertNotIn("INC045", rule_ids(report))
+        self.assertIn("INC022", rule_ids(report))
+        self.assertIn("INC024", rule_ids(report))
+        self.assertIn("INC025", rule_ids(report))
+        self.assertIn("INC026", rule_ids(report))
+        self.assertIn("INC027", rule_ids(report))
+        self.assertIn("INC030", rule_ids(report))
+        self.assertIn("INC032", rule_ids(report))
+        self.assertIn("INC033", rule_ids(report))
+        self.assertIn("INC034", rule_ids(report))
+        self.assertIn("INC035", rule_ids(report))
+        self.assertIn("INC036", rule_ids(report))
+        self.assertIn("INC037", rule_ids(report))
+        self.assertIn("INC038", rule_ids(report))
+        self.assertIn("INC039", rule_ids(report))
+        self.assertIn("INC040", rule_ids(report))
+        self.assertIn("INC041", rule_ids(report))
+        self.assertIn("INC042", rule_ids(report))
+        self.assertIn("INC043", rule_ids(report))
+        self.assertIn("INC044", rule_ids(report))
+
+class Scoring(unittest.TestCase):
+    def finding(self, rule, severity):
+        return Finding("security", rule, severity, "a.py", 1, "m", "s")
+
+    def test_penalties_and_floor(self):
+        self.assertEqual(category_score([self.finding("X", "critical")]), 60)
+        self.assertEqual(category_score([self.finding(f"X{i}", "critical") for i in range(5)]), 0)
+
+    def test_repeat_discount(self):
+        four = [self.finding("SEC003", "high")] * 4
+        self.assertEqual(category_score(four), 100 - (20 * 3 + 10))
+
+    def test_critical_fails_despite_high_score(self):
+        report = build_report("t", "0", {
+            "structure": [], "incentive": [], "config": [],
+            "security": [self.finding("SEC001", "critical")],
+        })
+        self.assertGreaterEqual(report.score, 70)
+        self.assertEqual(report.verdict, "FAIL")
+
+    def test_grades(self):
+        self.assertEqual([grade_for(s) for s in (95, 85, 75, 55, 10)],
+                         ["A", "B", "C", "D", "E"])
+
+
+class Cli(unittest.TestCase):
+    def test_exit_codes(self):
+        self.assertEqual(main(["check", GOOD]), 0)
+        self.assertEqual(main(["check", BAD]), 1)
+        self.assertEqual(main(["check", "/nonexistent-path-xyz"]), 2)
+
+    def test_category_filter(self):
+        report = run_check(BAD, categories=["security"])
+        self.assertEqual([c.name for c in report.categories], ["security"])
+        self.assertIn("structure", report.skipped_categories)
+
+
+if __name__ == "__main__":
+    unittest.main()
