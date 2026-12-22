@@ -21,6 +21,6 @@ readable font size; no live chain or wallet is shown or claimed.
    `python3 -m preflight check fixtures/good-subnet`: PASS, 100/100,
    exit code 0. Show `--format json` briefly for CI tooling.
 5. **CI gate + close (1:40–2:00)** — Show the GitHub Action snippet
-   and job-summary report. "Zero dependencies, offline, MIT. Subnet
+   and job-summary report. "Zero dependencies, offline, MIT.
    LaunchLint for Bittensor: the pre-launch lint gate for subnet
    repos."
