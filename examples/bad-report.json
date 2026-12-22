@@ -688,6 +688,14 @@
           "suggestion": "Use the n-d Gaussian filter only for logging/analysis, extract one value per miner from that miner's own history, or submit each miner's own measured score; never send a UID-order n-d Gaussian-filtered vector as weights."
         },
         {
+          "rule_id": "INC074",
+          "severity": "medium",
+          "file": "neurons/validator.py",
+          "line": 21,
+          "message": "Weights/scores are n-d uniform-filtered before set_weights (scipy.ndimage.uniform_filter(scores, size=3)); each weight is the plain average of neighbouring miners' scores in UID order, not that miner's measured score.",
+          "suggestion": "Use the n-d uniform filter only for logging/analysis, extract one value per miner from that miner's own history, or submit each miner's own measured score; never send a UID-order n-d uniform-filtered vector as weights."
+        },
+        {
           "rule_id": "INC021",
           "severity": "medium",
           "file": "neurons/validator.py",
@@ -772,7 +780,7 @@
   "summary": {
     "critical": 2,
     "high": 7,
-    "medium": 78,
+    "medium": 79,
     "low": 5
   }
 }
