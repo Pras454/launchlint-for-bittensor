@@ -568,6 +568,14 @@
           "suggestion": "Use Wiener filtering only for logging/analysis, extract one value per miner from that miner's own history, or submit each miner's own measured score; never send a UID-order-Wiener-filtered vector as weights."
         },
         {
+          "rule_id": "INC059",
+          "severity": "medium",
+          "file": "neurons/validator.py",
+          "line": 21,
+          "message": "Weights/scores are Gaussian-smoothed before set_weights (scipy.ndimage.gaussian_filter1d(scores, 1)); each weight is a Gaussian-weighted average of neighbouring miners' scores in UID order, not that miner's measured score.",
+          "suggestion": "Use Gaussian smoothing only for logging/analysis, extract one value per miner from that miner's own history, or submit each miner's own measured score; never send a UID-order-Gaussian-smoothed vector as weights."
+        },
+        {
           "rule_id": "INC021",
           "severity": "medium",
           "file": "neurons/validator.py",
@@ -652,7 +660,7 @@
   "summary": {
     "critical": 2,
     "high": 7,
-    "medium": 63,
+    "medium": 64,
     "low": 5
   }
 }
