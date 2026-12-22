@@ -3,13 +3,13 @@
 - Target: `fixtures/bad-subnet`
 - Verdict: **FAIL** (gate: score >= 70 and no critical findings)
 - Readiness score: **22.9/100** (grade E)
-- Findings: 2 critical, 7 high, 71 medium, 5 low
+- Findings: 2 critical, 7 high, 72 medium, 5 low
 
 | Category | Score | Findings |
 | --- | ---: | ---: |
 | security | 0 | 10 |
 | structure | 66 | 3 |
-| incentive | 0 | 65 |
+| incentive | 0 | 66 |
 | config | 32 | 7 |
 
 ## security — 0/100
@@ -96,6 +96,7 @@
 - **[MEDIUM] INC064** `neurons/validator.py:21` — Weights/scores are rank-filtered before set_weights (scipy.ndimage.rank_filter(scores, 1, size=3)); each weight is the rank element of neighbouring miners' scores in UID order, not that miner's measured score. _Fix: Use rank filtering only for logging/analysis, extract one value per miner from that miner's own history, or submit each miner's own measured score; never send a UID-order-rank-filtered vector as weights._
 - **[MEDIUM] INC065** `neurons/validator.py:21` — Weights/scores are generic-filtered before set_weights (scipy.ndimage.generic_filter1d(scores, fn, 3)); each weight is whatever a user function rewrote that entry to from the whole score line in UID order, not that miner's measured score. _Fix: Use generic filtering only for logging/analysis, extract one value per miner from that miner's own history, or submit each miner's own measured score; never send a UID-order-generic-filtered vector as weights._
 - **[MEDIUM] INC066** `neurons/validator.py:21` — Weights/scores are grey-eroded before set_weights (scipy.ndimage.grey_erosion(scores, size=3)); each weight is the minimum of neighbouring miners' scores in UID order, not that miner's measured score. _Fix: Use grey erosion only for logging/analysis, extract one value per miner from that miner's own history, or submit each miner's own measured score; never send a UID-order-grey-eroded vector as weights._
+- **[MEDIUM] INC067** `neurons/validator.py:21` — Weights/scores are grey-dilated before set_weights (scipy.ndimage.grey_dilation(scores, size=3)); each weight is the maximum of neighbouring miners' scores in UID order, not that miner's measured score. _Fix: Use grey dilation only for logging/analysis, extract one value per miner from that miner's own history, or submit each miner's own measured score; never send a UID-order-grey-dilated vector as weights._
 - **[MEDIUM] INC021** `neurons/validator.py:22` — set_weights is called per-UID inside a loop (uids=[uid]); each call is a full weight submission, not an additive per-miner update, and repeated calls hit the set-weights rate limit, so only one miner's weight survives. _Fix: Accumulate all uids/weights during the scoring loop, normalize once, and call set_weights(uids=all_uids, weights=all_weights) once outside the loop._
 - **[LOW] INC006** `neurons/validator.py` — No score/weight logging pattern found in validator code. _Fix: Log per-UID scores and weights for auditability._
 
