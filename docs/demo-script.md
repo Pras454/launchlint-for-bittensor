@@ -1,0 +1,26 @@
+# Demo video script (English, ~2 minutes)
+
+All narration and on-screen text in English. Record a terminal at a
+readable font size; no live chain or wallet is shown or claimed.
+
+1. **Hook (0:00–0:15)** — "Your subnet can fail before it ever reaches
+   testnet: a committed mnemonic, a validator that never sets weights,
+   a hardcoded netuid. LaunchLint for Bittensor catches those in CI, in one
+   command." On screen: title + `python3 -m preflight check`.
+2. **Bad fixture (0:15–0:50)** — Run
+   `python3 -m preflight check fixtures/bad-subnet`. Show FAIL, score
+   22.9, 2 critical findings. Scroll: SEC001 mnemonic literal (value
+   redacted), SEC002 committed wallet file, INC012 unchecked `set_weights` result, INC013 no non-finite weight guard, INC014 no non-negative weight guard, INC015 no all-zero weight guard, INC016 no UID/weight length guard, INC017 no duplicate-UID guard, INC018 no UID range guard, INC019 float-risk UIDs with no integer conversion, INC020 set_weights netuid mismatch against the scored config, INC021 per-UID set_weights in a loop, INC022 weights sorted separately from UIDs, INC023 weights shuffled/reversed separately from UIDs, INC024 weights sliced/padded/deleted separately from UIDs, INC025 weights filtered separately from UIDs, INC026 weights deduplicated separately from UIDs, INC027 weights from two vectors concatenated separately from UIDs, INC028 weights repeated separately from UIDs, INC029 weights cyclically shifted separately from UIDs, INC030 weights cumulatively summed separately from UIDs, INC031 weights cumulatively multiplied separately from UIDs, INC032 weights differenced separately from UIDs, INC033 argsort indices sent as weights, INC034 weights replaced by their gradient separately from UIDs, INC035 argpartition indices sent as weights, INC036 partitioned values sent as weights, INC037 nonzero indices sent as weights, INC038 bin indices sent as weights, INC039 per-bin counts sent as weights, INC040 kernel-convolved weights sent as weights, INC041 interpolated weights sent as weights, INC042 FFT-magnitude weights sent as weights, INC043 DCT-coefficient weights sent as weights, INC044 DST-coefficient weights sent as weights, INC045 HFFT-spectrum weights sent as weights,
+   CFG001 hardcoded netuid. "Every finding has a file, a line, and a
+   fix — and secrets are never printed."
+3. **Fix and re-run (0:50–1:20)** — Remove the `.env` and wallet file,
+   add a `.gitignore`, re-run: score rises live. "The score moves as
+   you fix real blockers — and one critical always fails the gate, no
+   matter the average."
+4. **Good fixture (1:20–1:40)** — Run
+   `python3 -m preflight check fixtures/good-subnet`: PASS, 100/100,
+   exit code 0. Show `--format json` briefly for CI tooling.
+5. **CI gate + close (1:40–2:00)** — Show the GitHub Action snippet
+   and job-summary report. "Zero dependencies, offline, MIT. Subnet
+   LaunchLint for Bittensor: the pre-launch lint gate for subnet
+   repos."
