@@ -3,13 +3,13 @@
 - Target: `fixtures/bad-subnet`
 - Verdict: **FAIL** (gate: score >= 70 and no critical findings)
 - Readiness score: **22.9/100** (grade E)
-- Findings: 2 critical, 7 high, 65 medium, 5 low
+- Findings: 2 critical, 7 high, 66 medium, 5 low
 
 | Category | Score | Findings |
 | --- | ---: | ---: |
 | security | 0 | 10 |
 | structure | 66 | 3 |
-| incentive | 0 | 59 |
+| incentive | 0 | 60 |
 | config | 32 | 7 |
 
 ## security — 0/100
@@ -90,6 +90,7 @@
 - **[MEDIUM] INC058** `neurons/validator.py:21` — Weights/scores are Wiener-filtered before set_weights (scipy.signal.wiener(scores, 3)); each weight is a local estimate from neighbouring miners' scores in UID order, not that miner's measured score. _Fix: Use Wiener filtering only for logging/analysis, extract one value per miner from that miner's own history, or submit each miner's own measured score; never send a UID-order-Wiener-filtered vector as weights._
 - **[MEDIUM] INC059** `neurons/validator.py:21` — Weights/scores are Gaussian-smoothed before set_weights (scipy.ndimage.gaussian_filter1d(scores, 1)); each weight is a Gaussian-weighted average of neighbouring miners' scores in UID order, not that miner's measured score. _Fix: Use Gaussian smoothing only for logging/analysis, extract one value per miner from that miner's own history, or submit each miner's own measured score; never send a UID-order-Gaussian-smoothed vector as weights._
 - **[MEDIUM] INC060** `neurons/validator.py:21` — Weights/scores are uniform-filtered before set_weights (scipy.ndimage.uniform_filter1d(scores, 3)); each weight is a moving average of neighbouring miners' scores in UID order, not that miner's measured score. _Fix: Use uniform filtering only for logging/analysis, extract one value per miner from that miner's own history, or submit each miner's own measured score; never send a UID-order-uniform-filtered vector as weights._
+- **[MEDIUM] INC061** `neurons/validator.py:21` — Weights/scores are maximum-filtered before set_weights (scipy.ndimage.maximum_filter1d(scores, 3)); each weight is the maximum of neighbouring miners' scores in UID order, not that miner's measured score. _Fix: Use maximum filtering only for logging/analysis, extract one value per miner from that miner's own history, or submit each miner's own measured score; never send a UID-order-maximum-filtered vector as weights._
 - **[MEDIUM] INC021** `neurons/validator.py:22` — set_weights is called per-UID inside a loop (uids=[uid]); each call is a full weight submission, not an additive per-miner update, and repeated calls hit the set-weights rate limit, so only one miner's weight survives. _Fix: Accumulate all uids/weights during the scoring loop, normalize once, and call set_weights(uids=all_uids, weights=all_weights) once outside the loop._
 - **[LOW] INC006** `neurons/validator.py` — No score/weight logging pattern found in validator code. _Fix: Log per-UID scores and weights for auditability._
 
