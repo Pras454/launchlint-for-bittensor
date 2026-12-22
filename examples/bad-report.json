@@ -640,6 +640,14 @@
           "suggestion": "Use grey dilation only for logging/analysis, extract one value per miner from that miner's own history, or submit each miner's own measured score; never send a UID-order-grey-dilated vector as weights."
         },
         {
+          "rule_id": "INC068",
+          "severity": "medium",
+          "file": "neurons/validator.py",
+          "line": 21,
+          "message": "Weights/scores are grey-opened before set_weights (scipy.ndimage.grey_opening(scores, size=3)); each weight is the erosion-then-dilation opening of neighbouring miners' scores in UID order, not that miner's measured score.",
+          "suggestion": "Use grey opening only for logging/analysis, extract one value per miner from that miner's own history, or submit each miner's own measured score; never send a UID-order-grey-opened vector as weights."
+        },
+        {
           "rule_id": "INC021",
           "severity": "medium",
           "file": "neurons/validator.py",
@@ -724,7 +732,7 @@
   "summary": {
     "critical": 2,
     "high": 7,
-    "medium": 72,
+    "medium": 73,
     "low": 5
   }
 }
