@@ -1,0 +1,554 @@
+{
+  "tool": "launchlint-for-bittensor",
+  "version": "0.1.0",
+  "target": "fixtures/bad-subnet",
+  "score": 22.9,
+  "grade": "E",
+  "verdict": "FAIL",
+  "fail_under": 70,
+  "categories": [
+    {
+      "name": "security",
+      "score": 0.0,
+      "findings": [
+        {
+          "rule_id": "SEC001",
+          "severity": "critical",
+          "file": "neurons/miner.py",
+          "line": 7,
+          "message": "Possible mnemonic/seed/private-key literal committed in source (value redacted).",
+          "suggestion": "Move it to the wallet or an environment variable and rotate it; never commit it."
+        },
+        {
+          "rule_id": "SEC002",
+          "severity": "critical",
+          "file": "wallets/hotkey",
+          "line": 0,
+          "message": "Wallet/key material appears to be committed in the repo (contents not read).",
+          "suggestion": "Remove it from the repo, add it to .gitignore, and rotate the key."
+        },
+        {
+          "rule_id": "SEC003",
+          "severity": "high",
+          "file": "neurons/miner.py",
+          "line": 9,
+          "message": "Hardcoded API key/token literal in source (value redacted).",
+          "suggestion": "Read it from an environment variable instead."
+        },
+        {
+          "rule_id": "SEC010",
+          "severity": "high",
+          "file": "neurons/miner.py",
+          "line": 18,
+          "message": "torch.load() without explicit weights_only=True; an untrusted checkpoint can execute arbitrary code via pickle on load.",
+          "suggestion": "Pass weights_only=True (and load state_dicts, not whole pickled models), or verify the checkpoint hash/signature before loading."
+        },
+        {
+          "rule_id": "SEC004",
+          "severity": "high",
+          "file": "neurons/miner.py",
+          "line": 19,
+          "message": "Unsafe dynamic execution/deserialization via eval().",
+          "suggestion": "Use a safe parser (json, ast.literal_eval) for external data."
+        },
+        {
+          "rule_id": "SEC009",
+          "severity": "high",
+          "file": "neurons/validator.py",
+          "line": 16,
+          "message": "TLS certificate verification is disabled (verify=False or unverified SSL context); a man-in-the-middle can feed this neuron fake data.",
+          "suggestion": "Remove verify=False to keep default verification, or pin a CA bundle with verify='/path/to/ca.pem'."
+        },
+        {
+          "rule_id": "SEC006",
+          "severity": "medium",
+          "file": ".gitignore",
+          "line": 0,
+          "message": "No .gitignore found; .env and wallet files can be committed by accident.",
+          "suggestion": "Add a .gitignore covering .env, *.wallet, and .bittensor/."
+        },
+        {
+          "rule_id": "SEC005",
+          "severity": "medium",
+          "file": "neurons/miner.py",
+          "line": 20,
+          "message": "subprocess call with shell=True.",
+          "suggestion": "Pass an argument list without a shell."
+        },
+        {
+          "rule_id": "SEC008",
+          "severity": "medium",
+          "file": "neurons/miner.py",
+          "line": 26,
+          "message": "Miner axon is attached/served but no blacklist/allowlist pattern was found in the repo; any hotkey can query this miner.",
+          "suggestion": "Attach a blacklist_fn that only accepts registered validators (e.g. metagraph-registered hotkeys above a stake threshold)."
+        },
+        {
+          "rule_id": "SEC007",
+          "severity": "low",
+          "file": "neurons/miner.py",
+          "line": 13,
+          "message": "Plain http:// URL (non-localhost) in code/config.",
+          "suggestion": "Use https:// for remote endpoints."
+        }
+      ]
+    },
+    {
+      "name": "structure",
+      "score": 66.0,
+      "findings": [
+        {
+          "rule_id": "STR003",
+          "severity": "high",
+          "file": ".",
+          "line": 0,
+          "message": "No protocol/synapse definition found; miners and validators need an explicit request/response contract.",
+          "suggestion": "Define a protocol class (e.g. class MySynapse(bt.Synapse)) with typed fields."
+        },
+        {
+          "rule_id": "STR004",
+          "severity": "medium",
+          "file": "broken.py",
+          "line": 1,
+          "message": "Python file fails to parse; it cannot run as committed.",
+          "suggestion": "Fix the syntax error before deploying."
+        },
+        {
+          "rule_id": "STR006",
+          "severity": "low",
+          "file": ".",
+          "line": 0,
+          "message": "No README found.",
+          "suggestion": "Add a README with setup and run instructions."
+        }
+      ]
+    },
+    {
+      "name": "incentive",
+      "score": 0.0,
+      "findings": [
+        {
+          "rule_id": "INC002",
+          "severity": "high",
+          "file": "neurons/validator.py",
+          "line": 13,
+          "message": "Weights look hardcoded as a numeric literal list instead of computed from miner scores.",
+          "suggestion": "Compute weights from measured miner scores each epoch."
+        },
+        {
+          "rule_id": "INC003",
+          "severity": "medium",
+          "file": "neurons/validator.py",
+          "line": 0,
+          "message": "No weight normalization pattern found near weight setting; unnormalized weights skew emissions.",
+          "suggestion": "Normalize weights so they sum to 1 before calling set_weights."
+        },
+        {
+          "rule_id": "INC005",
+          "severity": "medium",
+          "file": "neurons/validator.py",
+          "line": 0,
+          "message": "No try/except pattern found in validator code; a single bad response can crash the loop.",
+          "suggestion": "Wrap the validator loop in try/except with a backoff sleep."
+        },
+        {
+          "rule_id": "INC004",
+          "severity": "medium",
+          "file": "neurons/validator.py",
+          "line": 12,
+          "message": "Miner queries found but no timeout pattern; one slow miner can stall the validator loop.",
+          "suggestion": "Set an explicit timeout on miner queries."
+        },
+        {
+          "rule_id": "INC007",
+          "severity": "medium",
+          "file": "neurons/validator.py",
+          "line": 12,
+          "message": "Validator queries miners or sets weights but no metagraph sync/refresh pattern was found in the repo; a stale metagraph scores deregistered UIDs and never sees newly registered miners.",
+          "suggestion": "Sync the metagraph each epoch (metagraph.sync(subtensor=...) or refetch subtensor.metagraph(netuid=...)) before querying and scoring."
+        },
+        {
+          "rule_id": "INC008",
+          "severity": "medium",
+          "file": "neurons/validator.py",
+          "line": 19,
+          "message": "Miner UIDs are hardcoded as a numeric literal in a query call; UIDs are recycled on deregistration, so this queries dead or wrong miners and never sees newly registered ones.",
+          "suggestion": "Derive queried UIDs from the synced metagraph each epoch (e.g. serving axons in metagraph.uids), not a literal list."
+        },
+        {
+          "rule_id": "INC009",
+          "severity": "medium",
+          "file": "neurons/validator.py",
+          "line": 19,
+          "message": "Validator queries miners but no response status check pattern was found in the repo; failed or timed-out responses may be scored as if they were valid answers.",
+          "suggestion": "Check each response before scoring (e.g. response.dendrite.status_code == 200 or response.is_success) and score failed responses explicitly, usually 0."
+        },
+        {
+          "rule_id": "INC010",
+          "severity": "medium",
+          "file": "neurons/validator.py",
+          "line": 19,
+          "message": "Validator queries miners but no is_serving filter pattern was found in the repo; non-serving axons burn the query timeout and are scored like bad answers.",
+          "suggestion": "Filter queried UIDs to serving axons each epoch (e.g. [uid for uid in metagraph.uids if metagraph.axons[uid].is_serving]) before querying."
+        },
+        {
+          "rule_id": "INC011",
+          "severity": "medium",
+          "file": "neurons/validator.py",
+          "line": 19,
+          "message": "Validator queries miners but no validator_permit exclusion pattern was found in the repo; fellow validators may be queried and scored as if they were miners.",
+          "suggestion": "Exclude validator-permit UIDs from the query set each epoch (e.g. [uid for uid in metagraph.uids if not metagraph.validator_permit[uid]]) before querying."
+        },
+        {
+          "rule_id": "INC012",
+          "severity": "medium",
+          "file": "neurons/validator.py",
+          "line": 21,
+          "message": "set_weights result is discarded (bare call); a failed weight submission is silent, so the previous weights stay in force and newly scored miners earn nothing this epoch.",
+          "suggestion": "Capture and check the result (e.g. success = subtensor.set_weights(...); if not success: log/retry) instead of discarding it."
+        },
+        {
+          "rule_id": "INC013",
+          "severity": "medium",
+          "file": "neurons/validator.py",
+          "line": 21,
+          "message": "No finite-value guard (isfinite/isnan/nan_to_num) was found before set_weights; one NaN or inf score can poison the whole weight vector and the epoch records no new weights.",
+          "suggestion": "Clean weights before normalizing and set_weights (e.g. weights = torch.nan_to_num(weights, nan=0.0, posinf=0.0, neginf=0.0), or the numpy/math equivalent) and log when values are replaced."
+        },
+        {
+          "rule_id": "INC014",
+          "severity": "medium",
+          "file": "neurons/validator.py",
+          "line": 21,
+          "message": "No non-negative guard (clamp(min=0)/relu/clip) was found before set_weights; a negative score can be rejected, silently truncated, or skew normalization so positive weights sum to more than 1.",
+          "suggestion": "Floor weights at zero before normalizing and set_weights (e.g. weights = torch.clamp(weights, min=0.0), or the numpy/math equivalent), log when entries are floored, and check the all-scores-<=0 total-zero case so normalization does not divide by zero."
+        },
+        {
+          "rule_id": "INC015",
+          "severity": "medium",
+          "file": "neurons/validator.py",
+          "line": 21,
+          "message": "No all-zero/zero-sum guard (weights.sum() > 0 check) was found before set_weights; an epsilon in the denominator does not count, so an all-miners-failed epoch can send an all-zero vector and silently keep the previous weights.",
+          "suggestion": "Check the total before normalizing (e.g. if weights.sum() <= 0: log it, then fall back explicitly -- uniform weights over active UIDs or skip the epoch with a log line -- per subnet policy); do not send all-zero silently."
+        },
+        {
+          "rule_id": "INC016",
+          "severity": "medium",
+          "file": "neurons/validator.py",
+          "line": 21,
+          "message": "No len(uids) == len(weights) guard was found before set_weights; a length mismatch is rejected or misaligns weights to the wrong UIDs.",
+          "suggestion": "Assert len(uids) == len(weights) (or check, log, and skip the epoch) right before normalizing/set_weights, and build weights from the same final UID list after all filters."
+        },
+        {
+          "rule_id": "INC017",
+          "severity": "medium",
+          "file": "neurons/validator.py",
+          "line": 21,
+          "message": "No duplicate-UID guard (len(set(uids)) == len(uids)) was found before set_weights; a repeated UID double-counts its weight or gets the call rejected.",
+          "suggestion": "Assert len(set(uids)) == len(uids) (or check, log, and skip the epoch, or dedup explicitly with list(dict.fromkeys(uids))) right before normalizing/set_weights, and build the final UID list from one source after all filters and merges."
+        },
+        {
+          "rule_id": "INC018",
+          "severity": "medium",
+          "file": "neurons/validator.py",
+          "line": 21,
+          "message": "No UID range guard (0 <= uid < metagraph.n) was found before set_weights; an out-of-range UID gets the call rejected or silently weights the wrong neuron.",
+          "suggestion": "Assert all(0 <= u < metagraph.n for u in uids) (or filter and log dropped UIDs, or skip the epoch) after the last metagraph sync and before indexing scores/set_weights; do not clamp UIDs into range."
+        },
+        {
+          "rule_id": "INC019",
+          "severity": "medium",
+          "file": "neurons/validator.py",
+          "line": 21,
+          "message": "UIDs derived from a float-risk source reach set_weights with no integer conversion or type validation; a float UID gets the call rejected or silently truncated to the wrong neuron.",
+          "suggestion": "Validate then convert before set_weights (e.g. assert all(float(u).is_integer() for u in uids) then uids = [int(u) for u in uids], excluding bool; or .astype(int)/.long() for arrays/tensors), or fix the source to use .indices instead of .values."
+        },
+        {
+          "rule_id": "INC020",
+          "severity": "medium",
+          "file": "neurons/validator.py",
+          "line": 21,
+          "message": "set_weights targets a different netuid than the metagraph/config scored in the same scope; weights are rejected on the wrong subnet or overwrite another subnet's weights.",
+          "suggestion": "Use one netuid source for both the metagraph and set_weights (e.g. store self.netuid = config.netuid once, then set_weights(netuid=self.netuid, ...)), or add an explicit assert that config.netuid equals the literal if it is intentional."
+        },
+        {
+          "rule_id": "INC022",
+          "severity": "medium",
+          "file": "neurons/validator.py",
+          "line": 21,
+          "message": "Weights/scores are sorted separately from the UID list before set_weights; sorting permutes the values while UIDs keep their order, so weights land on the wrong miners.",
+          "suggestion": "Sort uid/weight pairs together (pairs = sorted(zip(uids, weights), key=lambda p: p[1], reverse=True), then unzip), or apply one argsort permutation to both uids and weights; never sort the weight vector alone."
+        },
+        {
+          "rule_id": "INC023",
+          "severity": "medium",
+          "file": "neurons/validator.py",
+          "line": 21,
+          "message": "Weights/scores are shuffled or reversed separately from the UID list before set_weights; the permutation moves values while UIDs keep their order, so weights land on the wrong miners.",
+          "suggestion": "Permute uid/weight pairs together (pairs = list(zip(uids, weights)); random.shuffle(pairs), then unzip), or apply one permutation index list to both uids and weights; never shuffle or reverse the weight vector alone."
+        },
+        {
+          "rule_id": "INC024",
+          "severity": "medium",
+          "file": "neurons/validator.py",
+          "line": 21,
+          "message": "Weights/scores are sliced, padded, or deleted separately from the UID list before set_weights; resizing one side changes its length and shifts values against the unchanged UIDs, so the submission is rejected or weights land on the wrong miners.",
+          "suggestion": "Apply the same resize to both sides (uids = uids[1:]; weights = weights[1:]), resize uid/weight pairs together before unzipping, or rebuild weights aligned to the final UID list; never slice, pad, or delete from the weight vector alone."
+        },
+        {
+          "rule_id": "INC025",
+          "severity": "medium",
+          "file": "neurons/validator.py",
+          "line": 21,
+          "message": "Weights/scores are filtered separately from the UID list before set_weights ([w for w in weights if w > 0], weights[mask], topk(...).values); dropping elements on one side changes its length and shifts surviving weights against the unchanged UIDs, so the submission is rejected or weights land on the wrong miners.",
+          "suggestion": "Apply the same selection to both sides (pairs = [(u, w) for u, w in zip(uids, weights) if w > 0], then unzip; uids = uids[mask] with weights = weights[mask]; or uids = top.indices with weights = top.values); never filter the weight vector alone."
+        },
+        {
+          "rule_id": "INC026",
+          "severity": "medium",
+          "file": "neurons/validator.py",
+          "line": 21,
+          "message": "Weights/scores are deduplicated separately from the UID list before set_weights (list(set(weights)), np.unique(scores), list(dict.fromkeys(weights))); dropping repeated values changes the length and set order scrambles the rest against the unchanged UIDs, so the submission is rejected or weights land on the wrong miners.",
+          "suggestion": "Deduplicate uid/weight pairs together (pairs = list(dict.fromkeys(zip(uids, weights))), then unzip), or keep every miner's weight aligned to its UID (equal scores, including 0.0, are legitimate repeats); deduplicating UIDs is the INC017 guard, deduplicating weights is not."
+        },
+        {
+          "rule_id": "INC027",
+          "severity": "medium",
+          "file": "neurons/validator.py",
+          "line": 21,
+          "message": "Weights/scores from two or more vectors are concatenated separately from the UID list before set_weights (np.concatenate([scores_a, scores_b]), torch.cat(...), [*weights_a, *weights_b], weights.extend(extra_weights)); the merged vector covers more miners than the submitted UIDs, so the submission is rejected or the extra cohort's weights land on the wrong miners.",
+          "suggestion": "Merge the UID lists the same way and in the same order (uids = np.concatenate([uids_a, uids_b]) with weights = np.concatenate([weights_a, weights_b])), or merge uid/weight pairs together and unzip; never concatenate weight vectors alone."
+        },
+        {
+          "rule_id": "INC028",
+          "severity": "medium",
+          "file": "neurons/validator.py",
+          "line": 21,
+          "message": "Weights/scores are repeated separately from the UID list before set_weights (np.tile(scores, 2), np.repeat(weights, 2), scores.repeat(2), list(weights) * 2); repeating one side multiplies its length while the UIDs still cover each miner once, so the submission is rejected or the repeated copies land on the wrong miners.",
+          "suggestion": "Repeat the UID list the same way with the same factor (uids = np.tile(uids, 2) with weights = np.tile(weights, 2)), repeat uid/weight pairs together and unzip, or submit each miner once; never repeat the weight vector alone (plain weights * 2 scaling is fine)."
+        },
+        {
+          "rule_id": "INC029",
+          "severity": "medium",
+          "file": "neurons/validator.py",
+          "line": 21,
+          "message": "Weights/scores are cyclically shifted separately from the UID list before set_weights (np.roll(scores, 1), torch.roll(weights, 1), scores.roll(1)); length and values are unchanged so every guard passes, but each weight lands on the neighbouring miner.",
+          "suggestion": "Roll the UID list by the same shift (uids = np.roll(uids, 1) with weights = np.roll(weights, 1)), roll uid/weight pairs together and unzip, or submit the unshifted weights; never roll the weight vector alone."
+        },
+        {
+          "rule_id": "INC030",
+          "severity": "medium",
+          "file": "neurons/validator.py",
+          "line": 21,
+          "message": "Weights/scores are cumulatively summed separately from the UID list before set_weights (np.cumsum(scores), torch.cumsum(weights, dim=0), scores.cumsum(0)); the length is unchanged so length guards pass, but each weight becomes the running total of its own and every earlier miner's score, inflating later miners monotonically.",
+          "suggestion": "Submit each miner's own measured score (normalize scores directly, e.g. weights = scores / scores.sum()); never send a cumulative sum as weights, and keep any cumulative total for logging only."
+        },
+        {
+          "rule_id": "INC031",
+          "severity": "medium",
+          "file": "neurons/validator.py",
+          "line": 21,
+          "message": "Weights/scores are cumulatively multiplied separately from the UID list before set_weights (np.cumprod(scores), torch.cumprod(weights, dim=0), scores.cumprod(0)); the length is unchanged so length guards pass, but each weight becomes the running product of its own and every earlier miner's score, so one zero score zeroes that miner and every later miner and fractional scores collapse later weights towards zero.",
+          "suggestion": "Submit each miner's own measured score (normalize scores directly, e.g. weights = scores / scores.sum()); never send a cumulative product as weights, and keep any cumulative product for logging only."
+        },
+        {
+          "rule_id": "INC032",
+          "severity": "medium",
+          "file": "neurons/validator.py",
+          "line": 21,
+          "message": "Weights/scores are differenced separately from the UID list before set_weights (np.diff(scores), torch.diff(weights, dim=0), scores.diff()); the vector shrinks by the diff order unless prepend/append keep the length, and each weight becomes the gap between two neighbouring miners' scores, shifting weights onto the previous miner and turning a falling score into a negative weight.",
+          "suggestion": "Submit each miner's own measured score (normalize scores directly, e.g. weights = scores / scores.sum()); never send successive differences as weights, and keep any score-gap diff for logging only."
+        },
+        {
+          "rule_id": "INC033",
+          "severity": "medium",
+          "file": "neurons/validator.py",
+          "line": 21,
+          "message": "Weights/scores are replaced by their argsort permutation indices before set_weights (np.argsort(scores), torch.argsort(weights), scores.argsort()); the length is unchanged and the values are a permutation of 0..n-1 so guards pass, but each weight is a position in sorted order, not any miner's score.",
+          "suggestion": "Apply the permutation to the values instead (order = np.argsort(-scores); uids = uids[order]; weights = scores[order]), or submit each miner's own measured score; never send argsort indices as weights."
+        },
+        {
+          "rule_id": "INC034",
+          "severity": "medium",
+          "file": "neurons/validator.py",
+          "line": 21,
+          "message": "Weights/scores are replaced by their gradient before set_weights (np.gradient(scores), numpy.gradient(weights, axis=0)); the length is unchanged so length guards pass, but each weight is the slope between neighbouring miners' scores (central differences inside, one-sided at the edges), not that miner's own score, so a plateau of equal top scores gets ~0 and a miner below both neighbours goes negative.",
+          "suggestion": "Submit each miner's own measured score (normalize scores directly, e.g. weights = scores / scores.sum()); never send a score gradient as weights, and keep any gradient for trend logging only."
+        },
+        {
+          "rule_id": "INC035",
+          "severity": "medium",
+          "file": "neurons/validator.py",
+          "line": 21,
+          "message": "Weights/scores are replaced by their argpartition permutation indices before set_weights (np.argpartition(scores, 2), scores.argpartition(2)); the length is unchanged and the values are a permutation of 0..n-1 so guards pass, but the order is only partial around kth, so each weight is an arbitrary miner index, not any miner's score.",
+          "suggestion": "Use argpartition only to select indices, then apply them to the values (idx = np.argpartition(scores, -k)[-k:]; uids = uids[idx]; weights = scores[idx]), or submit each miner's own measured score; never send argpartition indices as weights."
+        },
+        {
+          "rule_id": "INC036",
+          "severity": "medium",
+          "file": "neurons/validator.py",
+          "line": 21,
+          "message": "Weights/scores are replaced by their partially permuted partition values before set_weights (np.partition(scores, kth)); the length and multiset of scores are unchanged so guards pass, but the order is only partial around kth, so each weight is some other miner's score, not that miner's own measured score.",
+          "suggestion": "Use partition only to read a threshold (thr = np.partition(scores, -k)[-k]) and then select both sides by mask (uids = uids[scores >= thr]; weights = scores[scores >= thr]), or submit each miner's own measured score; never send partitioned values as weights."
+        },
+        {
+          "rule_id": "INC037",
+          "severity": "medium",
+          "file": "neurons/validator.py",
+          "line": 21,
+          "message": "Weights/scores are replaced by qualifying-miner indices before set_weights (np.flatnonzero(scores > 0), np.nonzero(scores)[0], np.argwhere(scores > 0).flatten(), torch.nonzero(scores).flatten()); each weight is a miner position and the length is the qualifying count, not any miner's score.",
+          "suggestion": "Use nonzero only to select indices, then apply them to both sides (idx = np.flatnonzero(scores > 0); uids = uids[idx]; weights = scores[idx]), or submit each miner's own measured score; never send nonzero indices as weights."
+        },
+        {
+          "rule_id": "INC038",
+          "severity": "medium",
+          "file": "neurons/validator.py",
+          "line": 21,
+          "message": "Weights/scores are replaced by bin/rank indices before set_weights (np.digitize(scores, bins), np.searchsorted(sorted_scores, scores), torch.bucketize(scores, boundaries)); each weight is the tier a score falls into, not that miner's measured score, so magnitude within a tier is lost.",
+          "suggestion": "Use binning only to map scores to tier weights (idx = np.digitize(scores, bins); weights = tier_weights[idx]), or submit each miner's own measured score; never send bin indices as weights."
+        },
+        {
+          "rule_id": "INC039",
+          "severity": "medium",
+          "file": "neurons/validator.py",
+          "line": 21,
+          "message": "Weights/scores are replaced by per-bin/per-value counts before set_weights (np.bincount(tiers), np.histogram(scores, bins=10)[0], torch.histc(scores, bins=10)); each weight is how many miners fell in a bin and the length is the bin/value count, not the miner count or any miner's measured score.",
+          "suggestion": "Use counts only for logging, or aggregate per UID (weights = np.bincount(uids, weights=scores, minlength=n)), or submit each miner's own measured score; never send per-bin counts as weights."
+        },
+        {
+          "rule_id": "INC040",
+          "severity": "medium",
+          "file": "neurons/validator.py",
+          "line": 21,
+          "message": "Weights/scores are replaced by a convolution/correlation with a kernel before set_weights (np.convolve(scores, kernel, mode='same'), np.correlate(scores, kernel, mode='valid'), signal.convolve(scores, kernel)); each weight mixes neighbouring miners in UID order and the length changes with the mode, not that miner's measured score.",
+          "suggestion": "Use convolution/correlation only for logging/analysis, or extract one smoothed value per miner from that miner's own history (weights = [np.convolve(history, kernel, mode='valid')[-1] for history in histories]), or submit each miner's own measured score; never send a kernel-mixed vector as weights."
+        },
+        {
+          "rule_id": "INC041",
+          "severity": "medium",
+          "file": "neurons/validator.py",
+          "line": 21,
+          "message": "Weights/scores are replaced by an interpolation at query points before set_weights (np.interp(grid, xp, scores), np.interp(np.arange(n), xp, scores)); the length is the number of query points and each weight is a value interpolated between miners, not that miner's measured score.",
+          "suggestion": "Use interpolation only for logging/analysis, map each miner's own score through a calibration curve (weights = np.interp(scores, knots, curve)), extract one value per miner from that miner's own history, or submit each miner's own measured score; never send a resampled vector as weights."
+        },
+        {
+          "rule_id": "INC042",
+          "severity": "medium",
+          "file": "neurons/validator.py",
+          "line": 21,
+          "message": "Weights/scores are replaced by their FFT magnitude before set_weights (np.abs(np.fft.rfft(scores))); each weight is a frequency-bin magnitude mixing every miner in UID order (for rfft the length is n/2+1, not the miner count), not that miner's measured score.",
+          "suggestion": "Use an FFT only for logging/analysis, extract one value per miner from that miner's own history, transform back with np.fft.irfft before submitting, or submit each miner's own measured score; never send a frequency-bin vector as weights."
+        },
+        {
+          "rule_id": "INC043",
+          "severity": "medium",
+          "file": "neurons/validator.py",
+          "line": 21,
+          "message": "Weights/scores are replaced by their DCT coefficients before set_weights (np.abs(scipy.fft.dct(scores))); each weight is a cosine coefficient mixing every miner in UID order, not that miner's measured score.",
+          "suggestion": "Use a DCT only for logging/analysis, extract one value per miner from that miner's own history, transform back with scipy.fft.idct before submitting, or submit each miner's own measured score; never send a cosine-coefficient vector as weights."
+        },
+        {
+          "rule_id": "INC044",
+          "severity": "medium",
+          "file": "neurons/validator.py",
+          "line": 21,
+          "message": "Weights/scores are replaced by their DST coefficients before set_weights (np.abs(scipy.fft.dst(scores))); each weight is a sine coefficient mixing every miner in UID order, not that miner's measured score.",
+          "suggestion": "Use a DST only for logging/analysis, extract one value per miner from that miner's own history, transform back with scipy.fft.idst before submitting, or submit each miner's own measured score; never send a sine-coefficient vector as weights."
+        },
+        {
+          "rule_id": "INC045",
+          "severity": "medium",
+          "file": "neurons/validator.py",
+          "line": 21,
+          "message": "Weights/scores are replaced by their HFFT Hermitian spectrum before set_weights (np.abs(np.fft.hfft(scores))); each weight is a Hermitian spectrum value mixing every miner in UID order, not that miner's measured score.",
+          "suggestion": "Use an HFFT only for logging/analysis, extract one value per miner from that miner's own history, transform back with np.fft.ihfft before submitting, or submit each miner's own measured score; never send a Hermitian-spectrum vector as weights."
+        },
+        {
+          "rule_id": "INC021",
+          "severity": "medium",
+          "file": "neurons/validator.py",
+          "line": 22,
+          "message": "set_weights is called per-UID inside a loop (uids=[uid]); each call is a full weight submission, not an additive per-miner update, and repeated calls hit the set-weights rate limit, so only one miner's weight survives.",
+          "suggestion": "Accumulate all uids/weights during the scoring loop, normalize once, and call set_weights(uids=all_uids, weights=all_weights) once outside the loop."
+        },
+        {
+          "rule_id": "INC006",
+          "severity": "low",
+          "file": "neurons/validator.py",
+          "line": 0,
+          "message": "No score/weight logging pattern found in validator code.",
+          "suggestion": "Log per-UID scores and weights for auditability."
+        }
+      ]
+    },
+    {
+      "name": "config",
+      "score": 32.0,
+      "findings": [
+        {
+          "rule_id": "CFG001",
+          "severity": "high",
+          "file": "neurons/miner.py",
+          "line": 11,
+          "message": "netuid is hardcoded as a numeric literal with no config/env path in the file.",
+          "suggestion": "Read netuid from CLI arguments or environment config."
+        },
+        {
+          "rule_id": "CFG003",
+          "severity": "medium",
+          "file": ".",
+          "line": 0,
+          "message": "Code reads environment variables but no .env.example/config example documents them.",
+          "suggestion": "Ship an example config with names only, no secret values."
+        },
+        {
+          "rule_id": "CFG004",
+          "severity": "medium",
+          "file": ".env",
+          "line": 0,
+          "message": "A .env file is committed in the repo (contents not read into the report).",
+          "suggestion": "Remove it, replace with .env.example, and rotate any values it held."
+        },
+        {
+          "rule_id": "CFG002",
+          "severity": "medium",
+          "file": "neurons/miner.py",
+          "line": 12,
+          "message": "Axon port is hardcoded with no config/env path in the file.",
+          "suggestion": "Make the port configurable via CLI arguments or environment."
+        },
+        {
+          "rule_id": "CFG007",
+          "severity": "medium",
+          "file": "neurons/validator.py",
+          "line": 16,
+          "message": "HTTP call via requests/httpx has no timeout; the default waits indefinitely, so one hung endpoint can stall the neuron loop.",
+          "suggestion": "Pass an explicit timeout (e.g. timeout=10) on every HTTP call."
+        },
+        {
+          "rule_id": "CFG006",
+          "severity": "low",
+          "file": "neurons/validator.py",
+          "line": 23,
+          "message": "Magic-number timeout/interval literal inline in a call.",
+          "suggestion": "Collect timing values into named constants or config."
+        },
+        {
+          "rule_id": "CFG005",
+          "severity": "low",
+          "file": "requirements.txt",
+          "line": 1,
+          "message": "Dependency 'bittensor' is not version-pinned.",
+          "suggestion": "Pin versions with == for reproducible installs."
+        }
+      ]
+    }
+  ],
+  "skipped_categories": [],
+  "summary": {
+    "critical": 2,
+    "high": 7,
+    "medium": 50,
+    "low": 5
+  }
+}
