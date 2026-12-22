@@ -39,7 +39,7 @@ class FixtureE2E(unittest.TestCase):
         self.assertLess(report.score, 40)
         expected = {"STR003", "STR004", "SEC001", "SEC002", "SEC003", "SEC004",
                     "SEC005", "SEC006", "SEC007", "SEC008", "SEC009", "SEC010", "INC002", "INC003", "INC004",
-                    "INC005", "INC006", "INC007", "INC008", "INC009", "INC010", "INC011", "INC012", "INC013", "INC014", "INC015", "INC016", "INC017", "INC018", "INC019", "INC020", "INC021", "INC022", "INC023", "INC024", "INC025", "INC026", "INC027", "INC028", "INC029", "INC030", "INC031", "INC032", "INC033", "INC034", "INC035", "INC036", "INC037", "INC038", "INC039", "INC040", "INC041", "INC042", "INC043", "INC044", "INC045", "INC046", "INC047", "INC048", "INC049", "INC050", "INC051", "INC052", "INC053", "INC054", "INC055", "CFG001", "CFG002", "CFG003", "CFG004",
+                    "INC005", "INC006", "INC007", "INC008", "INC009", "INC010", "INC011", "INC012", "INC013", "INC014", "INC015", "INC016", "INC017", "INC018", "INC019", "INC020", "INC021", "INC022", "INC023", "INC024", "INC025", "INC026", "INC027", "INC028", "INC029", "INC030", "INC031", "INC032", "INC033", "INC034", "INC035", "INC036", "INC037", "INC038", "INC039", "INC040", "INC041", "INC042", "INC043", "INC044", "INC045", "INC046", "INC047", "INC048", "INC049", "INC050", "INC051", "INC052", "INC053", "INC054", "INC055", "INC056", "CFG001", "CFG002", "CFG003", "CFG004",
                     "CFG005", "CFG006", "CFG007"}
         self.assertTrue(expected.issubset(rule_ids(report)), rule_ids(report))
 
@@ -5692,6 +5692,156 @@ class RuleSnippets(unittest.TestCase):
         for rule in ("INC022", "INC024", "INC030", "INC032",
                      "INC033", "INC049", "INC050", "INC051",
                      "INC052", "INC053", "INC054"):
+            self.assertIn(rule, rule_ids(report))
+
+    def test_decimated_weights_flagged_inc056(self):
+        # Decimated scores sent as weights: exactly
+        # one medium INC056 at the first decimate
+        # line, across scipy.signal/signal/keyword/
+        # n/ftype/axis/zero_phase/abs/sqrt/power
+        # forms, a decimation of a digitize/argsort/
+        # cross-spectral/spectrogram/Hilbert/FFT/
+        # convolution/interpolation/detrend/filter/
+        # resample result (and of a Welch result
+        # through a neutral variable), and a
+        # decimation on the UID side after it.
+        # Inner rules must not also fire.
+        report = self.check_snippet({
+            "neurons/miner.py": "pass\n",
+            "neurons/validator.py": (
+                "def epoch(subtensor, netuid, uids, scores, weights, baseline, bins, kernel, b, a, grid, xp):\n"
+                "    vals = scipy.signal.decimate(scores, 2)\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=vals)\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=signal.decimate(weights, 2))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.decimate(x=scores, q=3, n=10, ftype='fir', axis=0, zero_phase=False))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.decimate(scores, 2, None, 'iir', -1, True))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.abs(scipy.signal.decimate(scores, 2)))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.sqrt(np.abs(scipy.signal.decimate(scores, 2))))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.decimate(scores, 2) ** 2)\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=normalize(scipy.signal.decimate(np.digitize(scores, bins), 2)))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.decimate(np.argsort(scores), 2))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.decimate(scipy.signal.csd(scores, baseline)[1], 2))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.decimate(scipy.signal.spectrogram(scores)[2], 2))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.decimate(np.abs(scipy.signal.hilbert(scores)), 2))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.decimate(np.abs(np.fft.rfft(scores)), 2))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.decimate(np.convolve(scores, kernel), 2))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.decimate(np.interp(grid, xp, scores), 2))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.decimate(scipy.signal.detrend(scores), 2))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.decimate(scipy.signal.lfilter(b, a, scores), 2))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.decimate(scipy.signal.resample(scores, 8), 2))\n"
+                "    psd = scipy.signal.welch(scores)[1]\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.decimate(psd, 2))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=scipy.signal.decimate(uids, 2), weights=scipy.signal.decimate(weights, 2))\n"
+            ),
+        })
+        hits = [f for f in report.findings if f.rule_id == "INC056"]
+        self.assertEqual(len(hits), 1)
+        self.assertEqual(hits[0].severity, "medium")
+        self.assertEqual(hits[0].line, 2)
+        for rule in ("INC022", "INC023", "INC024", "INC025",
+                     "INC026", "INC027", "INC028", "INC029",
+                     "INC030", "INC031", "INC032", "INC033",
+                     "INC034", "INC035", "INC036", "INC037",
+                     "INC038", "INC039", "INC040", "INC041",
+                     "INC042", "INC043", "INC044", "INC045",
+                     "INC046", "INC047", "INC048", "INC049",
+                     "INC050", "INC051", "INC052", "INC053",
+                     "INC054", "INC055"):
+            self.assertNotIn(rule, rule_ids(report))
+
+    def test_decimate_analysis_or_unproven_not_flagged_inc056(self):
+        # Decimation only for logging/analysis
+        # (including a dominant-entry argmax and a
+        # mean entry), one value per miner from that
+        # miner's own history, and a scalar entry
+        # extraction are correct idioms.
+        # scores.decimate, foo.decimate, np.decimate,
+        # and a bare decimate name do not prove the
+        # API; an extra positional argument, a
+        # non-miner axis, a literal ftype/zero_phase
+        # that is not real, an unknown or duplicated
+        # keyword, missing q, or a literal q below 1
+        # is not a provable call; decimating an
+        # unknown series through a neutral variable
+        # or the UID list itself is not this rule.
+        report = self.check_snippet({
+            "neurons/miner.py": "pass\n",
+            "neurons/validator.py": (
+                "def epoch(subtensor, netuid, uids, scores, weights, values, histories, logger):\n"
+                "    logger.info('dec %s', scipy.signal.decimate(scores, 2))\n"
+                "    logger.info('dom %s', np.argmax(scipy.signal.decimate(scores, 2)))\n"
+                "    logger.info('mean %s', np.mean(scipy.signal.decimate(scores, 2)))\n"
+                "    weights = [np.mean(scipy.signal.decimate(h, 2)) for h in histories]\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=weights)\n"
+                "    weights = [scipy.signal.decimate(h, 2)[-1] for h in histories]\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=weights)\n"
+                "    weights = scipy.signal.decimate(scores, 2)[-1]\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=weights)\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scores.decimate(2))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=foo.decimate(scores, 2))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.decimate(scores, 2))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=decimate(scores, 2))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.decimate(scores, 2, None, 'iir', 0, True, 1))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.decimate(scores, 2, axis=1))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.decimate(scores, 2, ftype='bogus'))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.decimate(scores, 2, zero_phase='yes'))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.decimate(scores, 2, foo=1))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.decimate(scores, 2, x=scores))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.decimate(scores))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.decimate(scores, 0))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.decimate(uids, 2))\n"
+                "    vals = scipy.signal.decimate(values, 2)\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=vals)\n"
+            ),
+        })
+        self.assertNotIn("INC056", rule_ids(report))
+
+    def test_decimate_reassigned_or_transformed_not_flagged_inc056(self):
+        # Reassigning plain weights, a sorted
+        # decimated vector (INC022 only), a sliced
+        # one (INC024 only), a cumulatively summed
+        # one (INC030 only), an argsorted one
+        # (INC033 only), a differenced one (INC032
+        # only), a Welch PSD of one (INC050 only), a
+        # spectrogram of one (INC052 only), a
+        # Hilbert envelope of one (INC049 only), a
+        # cross-spectrum of one (INC051 only), a
+        # detrended one (INC053 only), a filtered
+        # one (INC054 only), a resampled one
+        # (INC055 only), decimating a bare
+        # successive diff (INC032 only), and the
+        # pattern in a test file: none fire INC056.
+        report = self.check_snippet({
+            "neurons/miner.py": "pass\n",
+            "neurons/validator.py": (
+                "def epoch(subtensor, netuid, uids, scores, baseline, logger, b, a):\n"
+                "    logger.info('dec %s', scipy.signal.decimate(scores, 2))\n"
+                "    weights = scipy.signal.decimate(scores, 2)\n"
+                "    weights = [s / sum(scores) for s in scores]\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=weights)\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=sorted(scipy.signal.decimate(scores, 2)))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.decimate(scores, 2)[::2])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.cumsum(scipy.signal.decimate(scores, 2)))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.argsort(scipy.signal.decimate(scores, 2)))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.diff(scipy.signal.decimate(scores, 2)))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.welch(scipy.signal.decimate(scores, 2))[1])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.spectrogram(scipy.signal.decimate(scores, 2))[2])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.abs(scipy.signal.hilbert(scipy.signal.decimate(scores, 2))))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.csd(scipy.signal.decimate(scores, 2), baseline)[1])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.detrend(scipy.signal.decimate(scores, 2)))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.lfilter(b, a, scipy.signal.decimate(scores, 2)))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.resample(scipy.signal.decimate(scores, 2), 8))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.decimate(np.diff(scores), 2))\n"
+            ),
+            "tests/test_validator.py": (
+                "def test_epoch(subtensor, uids, scores):\n"
+                "    subtensor.set_weights(uids=uids, weights=scipy.signal.decimate(scores, 2))\n"
+            ),
+        })
+        self.assertNotIn("INC056", rule_ids(report))
+        for rule in ("INC022", "INC024", "INC030", "INC032",
+                     "INC033", "INC049", "INC050", "INC051",
+                     "INC052", "INC053", "INC054", "INC055"):
             self.assertIn(rule, rule_ids(report))
 
 
