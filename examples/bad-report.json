@@ -512,6 +512,14 @@
           "suggestion": "Use csd/coherence only for logging/analysis, extract one value per miner from that miner's own histories, or submit each miner's own measured score; never send a cross-spectral/coherence vector as weights."
         },
         {
+          "rule_id": "INC052",
+          "severity": "medium",
+          "file": "neurons/validator.py",
+          "line": 21,
+          "message": "Weights/scores are replaced by their spectrogram before set_weights (scipy.signal.spectrogram(scores)[2]); each weight is power in a frequency/time cell mixing every miner in UID order, not that miner's measured score.",
+          "suggestion": "Use a spectrogram only for logging/analysis, extract one value per miner from that miner's own history, or submit each miner's own measured score; never send a spectrogram matrix as weights."
+        },
+        {
           "rule_id": "INC021",
           "severity": "medium",
           "file": "neurons/validator.py",
@@ -596,7 +604,7 @@
   "summary": {
     "critical": 2,
     "high": 7,
-    "medium": 56,
+    "medium": 57,
     "low": 5
   }
 }
