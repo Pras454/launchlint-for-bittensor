@@ -488,6 +488,14 @@
           "suggestion": "Use an FFTN/RFFTN only for logging/analysis, extract one value per miner from that miner's own history, transform back with np.fft.ifftn/irfftn before submitting, or submit each miner's own measured score; never send an n-dimensional coefficient vector as weights."
         },
         {
+          "rule_id": "INC049",
+          "severity": "medium",
+          "file": "neurons/validator.py",
+          "line": 21,
+          "message": "Weights/scores are replaced by their Hilbert analytic-signal envelope before set_weights (np.abs(scipy.signal.hilbert(scores))); each weight is an envelope value mixing every miner in UID order, not that miner's measured score.",
+          "suggestion": "Use a Hilbert transform only for logging/analysis, extract one value per miner from that miner's own history, submit the real component (the original signal) or each miner's own measured score; never send an analytic-signal envelope vector as weights."
+        },
+        {
           "rule_id": "INC021",
           "severity": "medium",
           "file": "neurons/validator.py",
@@ -572,7 +580,7 @@
   "summary": {
     "critical": 2,
     "high": 7,
-    "medium": 53,
+    "medium": 54,
     "low": 5
   }
 }
