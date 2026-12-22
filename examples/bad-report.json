@@ -576,6 +576,14 @@
           "suggestion": "Use Gaussian smoothing only for logging/analysis, extract one value per miner from that miner's own history, or submit each miner's own measured score; never send a UID-order-Gaussian-smoothed vector as weights."
         },
         {
+          "rule_id": "INC060",
+          "severity": "medium",
+          "file": "neurons/validator.py",
+          "line": 21,
+          "message": "Weights/scores are uniform-filtered before set_weights (scipy.ndimage.uniform_filter1d(scores, 3)); each weight is a moving average of neighbouring miners' scores in UID order, not that miner's measured score.",
+          "suggestion": "Use uniform filtering only for logging/analysis, extract one value per miner from that miner's own history, or submit each miner's own measured score; never send a UID-order-uniform-filtered vector as weights."
+        },
+        {
           "rule_id": "INC021",
           "severity": "medium",
           "file": "neurons/validator.py",
@@ -660,7 +668,7 @@
   "summary": {
     "critical": 2,
     "high": 7,
-    "medium": 64,
+    "medium": 65,
     "low": 5
   }
 }
