@@ -39,7 +39,7 @@ class FixtureE2E(unittest.TestCase):
         self.assertLess(report.score, 40)
         expected = {"STR003", "STR004", "SEC001", "SEC002", "SEC003", "SEC004",
                     "SEC005", "SEC006", "SEC007", "SEC008", "SEC009", "SEC010", "INC002", "INC003", "INC004",
-                    "INC005", "INC006", "INC007", "INC008", "INC009", "INC010", "INC011", "INC012", "INC013", "INC014", "INC015", "INC016", "INC017", "INC018", "INC019", "INC020", "INC021", "INC022", "INC023", "INC024", "INC025", "INC026", "INC027", "INC028", "INC029", "INC030", "INC031", "INC032", "INC033", "INC034", "INC035", "INC036", "INC037", "INC038", "INC039", "INC040", "INC041", "INC042", "INC043", "INC044", "INC045", "INC046", "INC047", "INC048", "INC049", "INC050", "INC051", "INC052", "INC053", "INC054", "INC055", "INC056", "INC057", "INC058", "CFG001", "CFG002", "CFG003", "CFG004",
+                    "INC005", "INC006", "INC007", "INC008", "INC009", "INC010", "INC011", "INC012", "INC013", "INC014", "INC015", "INC016", "INC017", "INC018", "INC019", "INC020", "INC021", "INC022", "INC023", "INC024", "INC025", "INC026", "INC027", "INC028", "INC029", "INC030", "INC031", "INC032", "INC033", "INC034", "INC035", "INC036", "INC037", "INC038", "INC039", "INC040", "INC041", "INC042", "INC043", "INC044", "INC045", "INC046", "INC047", "INC048", "INC049", "INC050", "INC051", "INC052", "INC053", "INC054", "INC055", "INC056", "INC057", "INC058", "INC059", "CFG001", "CFG002", "CFG003", "CFG004",
                     "CFG005", "CFG006", "CFG007"}
         self.assertTrue(expected.issubset(rule_ids(report)), rule_ids(report))
 
@@ -6177,6 +6177,190 @@ class RuleSnippets(unittest.TestCase):
                      "INC033", "INC049", "INC050", "INC051",
                      "INC052", "INC053", "INC054", "INC055",
                      "INC056", "INC057"):
+            self.assertIn(rule, rule_ids(report))
+
+
+    def test_gaussian_smoothed_weights_flagged_inc059(self):
+        # Gaussian-smoothed scores sent as weights:
+        # exactly one medium INC059 at the first
+        # gaussian_filter1d line, across
+        # scipy.ndimage/ndimage/keyword/full-signature/
+        # variable-sigma/abs/sqrt/power forms, a
+        # gaussian_filter1d of a digitize/argsort/
+        # cross-spectral/spectrogram/Hilbert/FFT/
+        # convolution/interpolation/detrend/filter/
+        # resample/decimate/medfilt/wiener result (and
+        # of a Welch result through a neutral
+        # variable), and a gaussian_filter1d on the
+        # UID side after it. Inner rules must not
+        # also fire.
+        report = self.check_snippet({
+            "neurons/miner.py": "pass\n",
+            "neurons/validator.py": (
+                "def epoch(subtensor, netuid, uids, scores, weights, baseline, bins, kernel, b, a, grid, xp, sg):\n"
+                "    vals = scipy.ndimage.gaussian_filter1d(scores, 1)\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=vals)\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=ndimage.gaussian_filter1d(weights, sigma=1.5))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.gaussian_filter1d(input=scores, sigma=2, axis=-1, order=0, mode='nearest', cval=0.0, truncate=3.0, radius=2))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.gaussian_filter1d(scores, 1, axis=0, order=1))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.gaussian_filter1d(scores, sg))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.abs(scipy.ndimage.gaussian_filter1d(scores, 1)))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.sqrt(np.abs(scipy.ndimage.gaussian_filter1d(scores, 1))))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.gaussian_filter1d(scores, 1) ** 2)\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=normalize(scipy.ndimage.gaussian_filter1d(np.digitize(scores, bins), 1)))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.gaussian_filter1d(np.argsort(scores), 1))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.gaussian_filter1d(scipy.signal.csd(scores, baseline)[1], 1))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.gaussian_filter1d(scipy.signal.spectrogram(scores)[2], 1))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.gaussian_filter1d(np.abs(scipy.signal.hilbert(scores)), 1))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.gaussian_filter1d(np.abs(np.fft.rfft(scores)), 1))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.gaussian_filter1d(np.convolve(scores, kernel), 1))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.gaussian_filter1d(np.interp(grid, xp, scores), 1))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.gaussian_filter1d(scipy.signal.detrend(scores), 1))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.gaussian_filter1d(scipy.signal.lfilter(b, a, scores), 1))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.gaussian_filter1d(scipy.signal.resample(scores, 8), 1))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.gaussian_filter1d(scipy.signal.decimate(scores, 2), 1))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.gaussian_filter1d(scipy.signal.medfilt(scores, 3), 1))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.gaussian_filter1d(scipy.signal.wiener(scores, 3), 1))\n"
+                "    psd = scipy.signal.welch(scores)[1]\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.gaussian_filter1d(psd, 1))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=scipy.ndimage.gaussian_filter1d(uids, 1), weights=scipy.ndimage.gaussian_filter1d(weights, 1))\n"
+            ),
+        })
+        hits = [f for f in report.findings if f.rule_id == "INC059"]
+        self.assertEqual(len(hits), 1)
+        self.assertEqual(hits[0].severity, "medium")
+        self.assertEqual(hits[0].line, 2)
+        for rule in ("INC022", "INC023", "INC024", "INC025",
+                     "INC026", "INC027", "INC028", "INC029",
+                     "INC030", "INC031", "INC032", "INC033",
+                     "INC034", "INC035", "INC036", "INC037",
+                     "INC038", "INC039", "INC040", "INC041",
+                     "INC042", "INC043", "INC044", "INC045",
+                     "INC046", "INC047", "INC048", "INC049",
+                     "INC050", "INC051", "INC052", "INC053",
+                     "INC054", "INC055", "INC056", "INC057",
+                     "INC058"):
+            self.assertNotIn(rule, rule_ids(report))
+
+    def test_gaussian_analysis_or_unproven_not_flagged_inc059(self):
+        # Gaussian smoothing only for logging/
+        # analysis (including a dominant-entry
+        # argmax and a mean entry), one value per
+        # miner from that miner's own history, and
+        # a scalar entry extraction are correct
+        # idioms. scores.gaussian_filter1d,
+        # foo.gaussian_filter1d, np.gaussian_filter1d,
+        # scipy.signal.gaussian_filter1d, and a bare
+        # gaussian_filter1d name do not prove the
+        # API; a missing input or sigma, a literal
+        # sigma=0/negative/str, axis=1/str,
+        # order negative/float, an unknown mode, a
+        # str cval, truncate<=0 (identity),
+        # radius=0 (identity)/float, an extra
+        # positional argument (radius is
+        # keyword-only), or an unknown or duplicated
+        # keyword is not a provable call; Gaussian
+        # smoothing an unknown series through a
+        # neutral variable or the UID list itself
+        # is not this rule.
+        report = self.check_snippet({
+            "neurons/miner.py": "pass\n",
+            "neurons/validator.py": (
+                "def epoch(subtensor, netuid, uids, scores, weights, values, histories, logger):\n"
+                "    logger.info('g %s', scipy.ndimage.gaussian_filter1d(scores, 1))\n"
+                "    logger.info('dom %s', np.argmax(scipy.ndimage.gaussian_filter1d(scores, 1)))\n"
+                "    logger.info('mean %s', np.mean(scipy.ndimage.gaussian_filter1d(scores, 1)))\n"
+                "    weights = [np.mean(scipy.ndimage.gaussian_filter1d(h, 1)) for h in histories]\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=weights)\n"
+                "    weights = [scipy.ndimage.gaussian_filter1d(h, 1)[-1] for h in histories]\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=weights)\n"
+                "    weights = scipy.ndimage.gaussian_filter1d(scores, 1)[-1]\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=weights)\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scores.gaussian_filter1d(1))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=foo.gaussian_filter1d(scores, 1))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.gaussian_filter1d(scores, 1))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.gaussian_filter1d(scores, 1))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=gaussian_filter1d(scores, 1))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.gaussian_filter(scores, 1))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.gaussian_filter1d(scores))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.gaussian_filter1d(sigma=1))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.gaussian_filter1d(scores, 0))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.gaussian_filter1d(scores, -1))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.gaussian_filter1d(scores, '1'))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.gaussian_filter1d(scores, 1, axis=1))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.gaussian_filter1d(scores, 1, axis='x'))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.gaussian_filter1d(scores, 1, order=-1))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.gaussian_filter1d(scores, 1, order=1.5))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.gaussian_filter1d(scores, 1, mode='bogus'))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.gaussian_filter1d(scores, 1, mode='constant', cval='x'))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.gaussian_filter1d(scores, 1, truncate=0))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.gaussian_filter1d(scores, 1, truncate=-1))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.gaussian_filter1d(scores, 1, radius=0))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.gaussian_filter1d(scores, 1, radius=1.5))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.gaussian_filter1d(scores, 1, -1, 0, None, 'reflect', 0.0, 4.0, 2))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.gaussian_filter1d(scores, 1, foo=1))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.gaussian_filter1d(scores, 1, sigma=2))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.gaussian_filter1d(uids, 1))\n"
+                "    vals = scipy.ndimage.gaussian_filter1d(values, 1)\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=vals)\n"
+            ),
+        })
+        self.assertNotIn("INC059", rule_ids(report))
+
+    def test_gaussian_reassigned_or_transformed_not_flagged_inc059(self):
+        # Reassigning plain weights, a sorted
+        # Gaussian-smoothed vector (INC022 only), a
+        # sliced one (INC024 only), a cumulatively
+        # summed one (INC030 only), an argsorted
+        # one (INC033 only), a differenced one
+        # (INC032 only), a Welch PSD of one
+        # (INC050 only), a spectrogram of one
+        # (INC052 only), a Hilbert envelope of one
+        # (INC049 only), a cross-spectrum of one
+        # (INC051 only), a detrended one (INC053
+        # only), a filtered one (INC054 only), a
+        # resampled one (INC055 only), a decimated
+        # one (INC056 only), a median-filtered one
+        # (INC057 only), a Wiener-filtered one
+        # (INC058 only), Gaussian smoothing a bare
+        # successive diff (INC032 only), and the
+        # pattern in a test file: none fire
+        # INC059.
+        report = self.check_snippet({
+            "neurons/miner.py": "pass\n",
+            "neurons/validator.py": (
+                "def epoch(subtensor, netuid, uids, scores, baseline, logger, b, a):\n"
+                "    logger.info('g %s', scipy.ndimage.gaussian_filter1d(scores, 1))\n"
+                "    weights = scipy.ndimage.gaussian_filter1d(scores, 1)\n"
+                "    weights = [s / sum(scores) for s in scores]\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=weights)\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=sorted(scipy.ndimage.gaussian_filter1d(scores, 1)))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.gaussian_filter1d(scores, 1)[::2])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.cumsum(scipy.ndimage.gaussian_filter1d(scores, 1)))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.argsort(scipy.ndimage.gaussian_filter1d(scores, 1)))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.diff(scipy.ndimage.gaussian_filter1d(scores, 1)))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.welch(scipy.ndimage.gaussian_filter1d(scores, 1))[1])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.spectrogram(scipy.ndimage.gaussian_filter1d(scores, 1))[2])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.abs(scipy.signal.hilbert(scipy.ndimage.gaussian_filter1d(scores, 1))))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.csd(scipy.ndimage.gaussian_filter1d(scores, 1), baseline)[1])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.detrend(scipy.ndimage.gaussian_filter1d(scores, 1)))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.lfilter(b, a, scipy.ndimage.gaussian_filter1d(scores, 1)))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.resample(scipy.ndimage.gaussian_filter1d(scores, 1), 8))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.decimate(scipy.ndimage.gaussian_filter1d(scores, 1), 2))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.medfilt(scipy.ndimage.gaussian_filter1d(scores, 1), 3))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.wiener(scipy.ndimage.gaussian_filter1d(scores, 1), 3))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.gaussian_filter1d(np.diff(scores), 1))\n"
+            ),
+            "tests/test_validator.py": (
+                "def test_epoch(subtensor, uids, scores):\n"
+                "    subtensor.set_weights(uids=uids, weights=scipy.ndimage.gaussian_filter1d(scores, 1))\n"
+            ),
+        })
+        self.assertNotIn("INC059", rule_ids(report))
+        for rule in ("INC022", "INC024", "INC030", "INC032",
+                     "INC033", "INC049", "INC050", "INC051",
+                     "INC052", "INC053", "INC054", "INC055",
+                     "INC056", "INC057", "INC058"):
             self.assertIn(rule, rule_ids(report))
 
 
