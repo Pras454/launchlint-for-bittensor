@@ -39,7 +39,7 @@ class FixtureE2E(unittest.TestCase):
         self.assertLess(report.score, 40)
         expected = {"STR003", "STR004", "SEC001", "SEC002", "SEC003", "SEC004",
                     "SEC005", "SEC006", "SEC007", "SEC008", "SEC009", "SEC010", "INC002", "INC003", "INC004",
-                    "INC005", "INC006", "INC007", "INC008", "INC009", "INC010", "INC011", "INC012", "INC013", "INC014", "INC015", "INC016", "INC017", "INC018", "INC019", "INC020", "INC021", "INC022", "INC023", "INC024", "INC025", "INC026", "INC027", "INC028", "INC029", "INC030", "INC031", "INC032", "INC033", "INC034", "INC035", "INC036", "INC037", "INC038", "INC039", "INC040", "INC041", "INC042", "INC043", "INC044", "INC045", "INC046", "INC047", "INC048", "INC049", "INC050", "INC051", "CFG001", "CFG002", "CFG003", "CFG004",
+                    "INC005", "INC006", "INC007", "INC008", "INC009", "INC010", "INC011", "INC012", "INC013", "INC014", "INC015", "INC016", "INC017", "INC018", "INC019", "INC020", "INC021", "INC022", "INC023", "INC024", "INC025", "INC026", "INC027", "INC028", "INC029", "INC030", "INC031", "INC032", "INC033", "INC034", "INC035", "INC036", "INC037", "INC038", "INC039", "INC040", "INC041", "INC042", "INC043", "INC044", "INC045", "INC046", "INC047", "INC048", "INC049", "INC050", "INC051", "INC052", "CFG001", "CFG002", "CFG003", "CFG004",
                     "CFG005", "CFG006", "CFG007"}
         self.assertTrue(expected.issubset(rule_ids(report)), rule_ids(report))
 
@@ -5054,6 +5054,211 @@ class RuleSnippets(unittest.TestCase):
                      "INC042", "INC043", "INC044", "INC045",
                      "INC046", "INC047", "INC048", "INC049",
                      "INC050"):
+            self.assertIn(rule, rule_ids(report))
+
+
+    def test_spectrogram_weights_flagged_inc052(self):
+        # The spectrogram of the scores themselves sent
+        # as weights: exactly one medium INC052 at the
+        # first spectrogram line, across
+        # scipy.signal/signal/[2]/[-1]/keyword/axis/
+        # mode/sqrt/power, unpacked (freqs, times, Sxx)
+        # and tuple-variable forms, a spectrogram of a
+        # digitize/argsort/argpartition/partition/
+        # nonzero/count/convolution/interpolation/FFT/
+        # DCT/DST/HFFT/DCTN/FFT2/FFTN/Hilbert/Welch-PSD/
+        # cross-spectral result, and a spectrogram on
+        # the UID side after it. The inner rules must
+        # not also fire.
+        report = self.check_snippet({
+            "neurons/miner.py": "pass\n",
+            "neurons/validator.py": (
+                "def epoch(subtensor, netuid, uids, scores, weights, baseline, grid, xp, bins, kernel):\n"
+                "    vals = scipy.signal.spectrogram(scores)[2]\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=vals)\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=signal.spectrogram(weights)[2])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.spectrogram(scores)[-1])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.spectrogram(x=scores, fs=2.0, axis=-1, mode='psd')[2])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.spectrogram(scores, 1.0, 'hann', None, None, None, 'constant', True, 'density', 0, 'psd')[2])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.sqrt(scipy.signal.spectrogram(scores)[2]))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.spectrogram(scores)[2] ** 2)\n"
+                "    freqs, times, sxx = scipy.signal.spectrogram(scores)\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=sxx)\n"
+                "    result = scipy.signal.spectrogram(scores)\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=result[2])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=normalize(scipy.signal.spectrogram(np.digitize(scores, bins))[2]))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.spectrogram(np.argsort(scores))[2])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.spectrogram(np.argpartition(scores, 1))[2])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.spectrogram(np.partition(scores, 1))[2])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.spectrogram(np.flatnonzero(scores > 0))[2])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.spectrogram(np.bincount(scores))[2])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.spectrogram(np.convolve(scores, kernel))[2])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.spectrogram(np.interp(grid, xp, scores))[2])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.spectrogram(np.abs(np.fft.rfft(scores)))[2])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.spectrogram(np.abs(scipy.fft.dct(scores)))[2])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.spectrogram(np.abs(scipy.fft.dst(scores)))[2])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.spectrogram(np.abs(np.fft.hfft(scores)))[2])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.spectrogram(np.abs(scipy.fft.dctn(scores)))[2])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.spectrogram(np.abs(np.fft.fft2(scores)))[2])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.spectrogram(np.abs(np.fft.fftn(scores)))[2])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.spectrogram(np.abs(scipy.signal.hilbert(scores)))[2])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.spectrogram(scipy.signal.welch(scores)[1])[2])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.spectrogram(scipy.signal.csd(scores, baseline)[1])[2])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=scipy.signal.spectrogram(uids)[2], weights=scipy.signal.spectrogram(weights)[2])\n"
+            ),
+        })
+        hits = [f for f in report.findings if f.rule_id == "INC052"]
+        self.assertEqual(len(hits), 1)
+        self.assertEqual(hits[0].severity, "medium")
+        self.assertEqual(hits[0].line, 2)
+        for rule in ("INC022", "INC023", "INC024", "INC025",
+                     "INC026", "INC027", "INC028", "INC029",
+                     "INC030", "INC031", "INC032", "INC033",
+                     "INC034", "INC035", "INC036", "INC037",
+                     "INC038", "INC039", "INC040", "INC041",
+                     "INC042", "INC043", "INC044", "INC045",
+                     "INC046", "INC047", "INC048", "INC049",
+                     "INC050", "INC051"):
+            self.assertNotIn(rule, rule_ids(report))
+
+    def test_spectrogram_analysis_or_axes_not_flagged_inc052(self):
+        # A spectrogram only for logging/analysis
+        # (including a dominant-cell argmax and a mean
+        # entry), one value per miner from that miner's
+        # own history, a scalar entry extraction, and
+        # the frequency/time axis elements [0]/[1]
+        # (directly, through a tuple variable, and as
+        # the first unpacked elements) are the correct
+        # idioms and must not fire INC052.
+        # scores.spectrogram, foo.spectrogram,
+        # np.spectrogram, torch.spectrogram,
+        # scipy.fft.spectrogram, and a bare spectrogram
+        # do not prove the API, an extra positional
+        # argument, an average= keyword, a non-miner
+        # axis, an unknown keyword, a missing source,
+        # or a duplicated x is not a valid call, the
+        # bare (freqs, times, Sxx) tuple is not the
+        # spectrogram matrix, and transforming an
+        # unknown series through a neutral variable or
+        # the UID list itself is not this rule.
+        report = self.check_snippet({
+            "neurons/miner.py": "pass\n",
+            "neurons/validator.py": (
+                "def epoch(subtensor, netuid, uids, scores, weights, values, histories, logger):\n"
+                "    logger.info('sxx %s', scipy.signal.spectrogram(scores)[2])\n"
+                "    logger.info('dom %s', np.argmax(scipy.signal.spectrogram(scores)[2]))\n"
+                "    logger.info('mean %s', np.mean(scipy.signal.spectrogram(scores)[2]))\n"
+                "    weights = [np.mean(scipy.signal.spectrogram(h)[2]) for h in histories]\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=weights)\n"
+                "    weights = [scipy.signal.spectrogram(h)[2][-1] for h in histories]\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=weights)\n"
+                "    weights = scipy.signal.spectrogram(scores)[0]\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=weights)\n"
+                "    weights = scipy.signal.spectrogram(scores)[1]\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=weights)\n"
+                "    result = scipy.signal.spectrogram(scores)\n"
+                "    weights = result[0]\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=weights)\n"
+                "    weights = result[1]\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=weights)\n"
+                "    freqs, times, sxx = scipy.signal.spectrogram(scores)\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=freqs)\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=times)\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.spectrogram(scores))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scores.spectrogram()[2])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=foo.spectrogram(scores)[2])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.spectrogram(scores)[2])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=torch.spectrogram(scores)[2])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.fft.spectrogram(scores)[2])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=spectrogram(scores)[2])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.spectrogram(scores, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11)[2])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.spectrogram(scores, average='mean')[2])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.spectrogram(scores, axis=1)[2])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.spectrogram(scores, foo=1)[2])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.spectrogram()[2])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.spectrogram(scores, x=scores)[2])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.spectrogram(uids)[2])\n"
+                "    vals = scipy.signal.spectrogram(values)[2]\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=vals)\n"
+                "    freqs, times, vals = scipy.signal.spectrogram(values)\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=vals)\n"
+            ),
+        })
+        self.assertNotIn("INC052", rule_ids(report))
+
+    def test_spectrogram_reassigned_or_transformed_not_flagged_inc052(self):
+        # Reassigning plain weights, a sorted
+        # spectrogram (INC022 only), a sliced one
+        # (INC024 only), a filtered one (INC025 only),
+        # a deduplicated one (INC026 only), a merged
+        # one (INC027 only), a cumulatively summed one
+        # (INC030 only), an argsorted one (INC033
+        # only), an argpartitioned one (INC035 only),
+        # a partitioned one (INC036 only), a gradient
+        # of one (INC034 only), nonzero of one (INC037
+        # only), binning one (INC038 only), counting
+        # one (INC039 only), convolving one (INC040
+        # only), interpolating one (INC041 only), an
+        # FFT magnitude of one (INC042 only), a DCT
+        # magnitude of one (INC043 only), a DST
+        # magnitude of one (INC044 only), an HFFT
+        # magnitude of one (INC045 only), a DCTN
+        # magnitude of one (INC046 only), an FFT2
+        # magnitude of one (INC047 only), an FFTN
+        # magnitude of one (INC048 only), a Hilbert
+        # envelope of one (INC049 only), a Welch PSD
+        # of one (INC050 only), a cross-spectrum of
+        # one (INC051 only), a spectrogram of a bare
+        # successive diff (INC032 only), and the
+        # pattern in a test file: none fire INC052.
+        report = self.check_snippet({
+            "neurons/miner.py": "pass\n",
+            "neurons/validator.py": (
+                "def epoch(subtensor, netuid, uids, scores, baseline, grid, xp, bins, kernel, extra_scores, logger):\n"
+                "    logger.info('sxx %s', scipy.signal.spectrogram(scores)[2])\n"
+                "    weights = scipy.signal.spectrogram(scores)[2]\n"
+                "    weights = [s / sum(scores) for s in scores]\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=weights)\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=sorted(scipy.signal.spectrogram(scores)[2]))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.spectrogram(scores)[2][:2])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=[w for w in scipy.signal.spectrogram(scores)[2] if w > 0])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=list(set(scipy.signal.spectrogram(scores)[2])))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.concatenate([scipy.signal.spectrogram(scores)[2], scipy.signal.spectrogram(extra_scores)[2]]))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.cumsum(scipy.signal.spectrogram(scores)[2]))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.argsort(scipy.signal.spectrogram(scores)[2]))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.argpartition(scipy.signal.spectrogram(scores)[2], 1))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.partition(scipy.signal.spectrogram(scores)[2], 1))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.gradient(scipy.signal.spectrogram(scores)[2]))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.flatnonzero(scipy.signal.spectrogram(scores)[2]))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.digitize(scipy.signal.spectrogram(scores)[2], bins))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.bincount(scipy.signal.spectrogram(scores)[2]))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.convolve(scipy.signal.spectrogram(scores)[2], kernel))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.interp(grid, xp, scipy.signal.spectrogram(scores)[2]))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.abs(np.fft.rfft(scipy.signal.spectrogram(scores)[2])))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.abs(scipy.fft.dct(scipy.signal.spectrogram(scores)[2])))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.abs(scipy.fft.dst(scipy.signal.spectrogram(scores)[2])))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.abs(np.fft.hfft(scipy.signal.spectrogram(scores)[2])))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.abs(scipy.fft.dctn(scipy.signal.spectrogram(scores)[2])))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.abs(np.fft.fft2(scipy.signal.spectrogram(scores)[2])))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.abs(np.fft.fftn(scipy.signal.spectrogram(scores)[2])))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.abs(scipy.signal.hilbert(scipy.signal.spectrogram(scores)[2])))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.welch(scipy.signal.spectrogram(scores)[2])[1])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.csd(scipy.signal.spectrogram(scores)[2], baseline)[1])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.spectrogram(np.diff(scores))[2])\n"
+            ),
+            "tests/test_validator.py": (
+                "def test_epoch(subtensor, uids, scores):\n"
+                "    subtensor.set_weights(uids=uids, weights=scipy.signal.spectrogram(scores)[2])\n"
+            ),
+        })
+        self.assertNotIn("INC052", rule_ids(report))
+        for rule in ("INC022", "INC024", "INC025", "INC026",
+                     "INC027", "INC030", "INC032", "INC033",
+                     "INC034", "INC035", "INC036", "INC037",
+                     "INC038", "INC039", "INC040", "INC041",
+                     "INC042", "INC043", "INC044", "INC045",
+                     "INC046", "INC047", "INC048", "INC049",
+                     "INC050", "INC051"):
             self.assertIn(rule, rule_ids(report))
 
 
