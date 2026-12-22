@@ -536,6 +536,14 @@
           "suggestion": "Use filtering/smoothing only for logging/analysis, extract one value per miner from that miner's own history, or submit each miner's own measured score; never send a UID-order-filtered vector as weights."
         },
         {
+          "rule_id": "INC055",
+          "severity": "medium",
+          "file": "neurons/validator.py",
+          "line": 21,
+          "message": "Weights/scores are resampled before set_weights (scipy.signal.resample(scores, num) or resample_poly(scores, up, down)); each weight is a rebuilt sample mixing miners across UID order, not that miner's measured score.",
+          "suggestion": "Use resampling only for logging/analysis, extract one value per miner from that miner's own history, or submit each miner's own measured score; never send a UID-order-resampled vector as weights."
+        },
+        {
           "rule_id": "INC021",
           "severity": "medium",
           "file": "neurons/validator.py",
@@ -620,7 +628,7 @@
   "summary": {
     "critical": 2,
     "high": 7,
-    "medium": 59,
+    "medium": 60,
     "low": 5
   }
 }
