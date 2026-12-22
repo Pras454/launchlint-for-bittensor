@@ -496,6 +496,14 @@
           "suggestion": "Use a Hilbert transform only for logging/analysis, extract one value per miner from that miner's own history, submit the real component (the original signal) or each miner's own measured score; never send an analytic-signal envelope vector as weights."
         },
         {
+          "rule_id": "INC050",
+          "severity": "medium",
+          "file": "neurons/validator.py",
+          "line": 21,
+          "message": "Weights/scores are replaced by their Welch/periodogram power spectral density before set_weights (scipy.signal.welch(scores)[1]); each weight is power in a frequency bin mixing every miner in UID order, not that miner's measured score.",
+          "suggestion": "Use Welch/periodogram only for logging/analysis, extract one value per miner from that miner's own history, or submit each miner's own measured score; never send a power-spectral-density vector as weights."
+        },
+        {
           "rule_id": "INC021",
           "severity": "medium",
           "file": "neurons/validator.py",
@@ -580,7 +588,7 @@
   "summary": {
     "critical": 2,
     "high": 7,
-    "medium": 54,
+    "medium": 55,
     "low": 5
   }
 }
