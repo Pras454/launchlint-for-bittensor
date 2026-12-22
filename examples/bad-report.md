@@ -3,13 +3,13 @@
 - Target: `fixtures/bad-subnet`
 - Verdict: **FAIL** (gate: score >= 70 and no critical findings)
 - Readiness score: **22.9/100** (grade E)
-- Findings: 2 critical, 7 high, 61 medium, 5 low
+- Findings: 2 critical, 7 high, 62 medium, 5 low
 
 | Category | Score | Findings |
 | --- | ---: | ---: |
 | security | 0 | 10 |
 | structure | 66 | 3 |
-| incentive | 0 | 55 |
+| incentive | 0 | 56 |
 | config | 32 | 7 |
 
 ## security — 0/100
@@ -86,6 +86,7 @@
 - **[MEDIUM] INC054** `neurons/validator.py:21` — Weights/scores are filtered/smoothed before set_weights (scipy.signal.lfilter(b, a, scores), filtfilt, or savgol_filter(scores, 5, 2)); each weight mixes neighbouring miners in UID order, not that miner's measured score. _Fix: Use filtering/smoothing only for logging/analysis, extract one value per miner from that miner's own history, or submit each miner's own measured score; never send a UID-order-filtered vector as weights._
 - **[MEDIUM] INC055** `neurons/validator.py:21` — Weights/scores are resampled before set_weights (scipy.signal.resample(scores, num) or resample_poly(scores, up, down)); each weight is a rebuilt sample mixing miners across UID order, not that miner's measured score. _Fix: Use resampling only for logging/analysis, extract one value per miner from that miner's own history, or submit each miner's own measured score; never send a UID-order-resampled vector as weights._
 - **[MEDIUM] INC056** `neurons/validator.py:21` — Weights/scores are decimated before set_weights (scipy.signal.decimate(scores, q)); each weight is an anti-alias-filtered sample every q-th position in UID order, mixing neighbouring miners, not that miner's measured score. _Fix: Use decimation only for logging/analysis, extract one value per miner from that miner's own history, or submit each miner's own measured score; never send a UID-order-decimated vector as weights._
+- **[MEDIUM] INC057** `neurons/validator.py:21` — Weights/scores are median-filtered before set_weights (scipy.signal.medfilt(scores, 3)); each weight is the median of neighbouring miners' scores in UID order, not that miner's measured score. _Fix: Use median filtering only for logging/analysis, extract one value per miner from that miner's own history, or submit each miner's own measured score; never send a UID-order-median-filtered vector as weights._
 - **[MEDIUM] INC021** `neurons/validator.py:22` — set_weights is called per-UID inside a loop (uids=[uid]); each call is a full weight submission, not an additive per-miner update, and repeated calls hit the set-weights rate limit, so only one miner's weight survives. _Fix: Accumulate all uids/weights during the scoring loop, normalize once, and call set_weights(uids=all_uids, weights=all_weights) once outside the loop._
 - **[LOW] INC006** `neurons/validator.py` — No score/weight logging pattern found in validator code. _Fix: Log per-UID scores and weights for auditability._
 
