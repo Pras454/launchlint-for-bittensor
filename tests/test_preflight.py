@@ -39,7 +39,7 @@ class FixtureE2E(unittest.TestCase):
         self.assertLess(report.score, 40)
         expected = {"STR003", "STR004", "SEC001", "SEC002", "SEC003", "SEC004",
                     "SEC005", "SEC006", "SEC007", "SEC008", "SEC009", "SEC010", "INC002", "INC003", "INC004",
-                    "INC005", "INC006", "INC007", "INC008", "INC009", "INC010", "INC011", "INC012", "INC013", "INC014", "INC015", "INC016", "INC017", "INC018", "INC019", "INC020", "INC021", "INC022", "INC023", "INC024", "INC025", "INC026", "INC027", "INC028", "INC029", "INC030", "INC031", "INC032", "INC033", "INC034", "INC035", "INC036", "INC037", "INC038", "INC039", "INC040", "INC041", "INC042", "INC043", "INC044", "INC045", "INC046", "INC047", "INC048", "CFG001", "CFG002", "CFG003", "CFG004",
+                    "INC005", "INC006", "INC007", "INC008", "INC009", "INC010", "INC011", "INC012", "INC013", "INC014", "INC015", "INC016", "INC017", "INC018", "INC019", "INC020", "INC021", "INC022", "INC023", "INC024", "INC025", "INC026", "INC027", "INC028", "INC029", "INC030", "INC031", "INC032", "INC033", "INC034", "INC035", "INC036", "INC037", "INC038", "INC039", "INC040", "INC041", "INC042", "INC043", "INC044", "INC045", "INC046", "INC047", "INC048", "INC049", "CFG001", "CFG002", "CFG003", "CFG004",
                     "CFG005", "CFG006", "CFG007"}
         self.assertTrue(expected.issubset(rule_ids(report)), rule_ids(report))
 
@@ -4448,6 +4448,205 @@ class RuleSnippets(unittest.TestCase):
         self.assertIn("INC045", rule_ids(report))
         self.assertIn("INC046", rule_ids(report))
         self.assertIn("INC047", rule_ids(report))
+
+    def test_hilbert_weights_flagged_inc049(self):
+        # The Hilbert analytic signal of the scores
+        # themselves sent as weights: exactly one
+        # medium INC049 at the first Hilbert line,
+        # across scipy.signal/signal/hilbert2/keyword/
+        # axis/imag/angle/hypot/power spellings, a
+        # Hilbert transform of a digitize/argsort/
+        # argpartition/partition/nonzero/count/
+        # convolution/interpolation/FFT/DCT/DST/HFFT/
+        # DCTN/FFT2/FFTN result, and a Hilbert
+        # transform on the UID side after it. The
+        # inner index/count/convolution/interpolation/
+        # transform rules must not also fire.
+        report = self.check_snippet({
+            "neurons/miner.py": "pass\n",
+            "neurons/validator.py": (
+                "def epoch(subtensor, netuid, uids, scores, weights, grid, xp, bins, kernel):\n"
+                "    vals = np.abs(scipy.signal.hilbert(scores))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=vals)\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.hilbert(scores))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.abs(signal.hilbert(weights)))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.abs(scipy.signal.hilbert2(scores)))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.hilbert(x=scores, axis=-1))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.hilbert(scores, None, 0))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.hilbert2(scores, N=8))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.hilbert(scores).imag)\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.angle(scipy.signal.hilbert(scores)))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.abs(scipy.signal.hilbert(scores)) ** 2)\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=normalize(np.abs(scipy.signal.hilbert(np.digitize(scores, bins)))))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.hilbert(np.argsort(scores)))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.hilbert(np.argpartition(scores, 1)))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.hilbert(np.partition(scores, 1)))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.hilbert(np.flatnonzero(scores > 0)))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.hilbert(np.bincount(scores)))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.hilbert(np.convolve(scores, kernel)))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.hilbert(np.interp(grid, xp, scores)))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.hilbert(np.abs(np.fft.rfft(scores))))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.hilbert(np.abs(scipy.fft.dct(scores))))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.hilbert(np.abs(scipy.fft.dst(scores))))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.hilbert(np.abs(np.fft.hfft(scores))))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.hilbert(np.abs(scipy.fft.dctn(scores))))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.hilbert(np.abs(np.fft.fft2(scores))))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.hilbert(np.abs(np.fft.fftn(scores))))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=scipy.signal.hilbert(uids), weights=np.abs(scipy.signal.hilbert(weights)))\n"
+            ),
+        })
+        hits = [f for f in report.findings if f.rule_id == "INC049"]
+        self.assertEqual(len(hits), 1)
+        self.assertEqual(hits[0].severity, "medium")
+        self.assertEqual(hits[0].line, 2)
+        for rule in ("INC022", "INC023", "INC024", "INC025",
+                     "INC026", "INC027", "INC028", "INC029",
+                     "INC030", "INC031", "INC032", "INC033",
+                     "INC034", "INC035", "INC036", "INC037",
+                     "INC038", "INC039", "INC040", "INC041",
+                     "INC042", "INC043", "INC044", "INC045",
+                     "INC046", "INC047", "INC048"):
+            self.assertNotIn(rule, rule_ids(report))
+
+    def test_hilbert_analysis_or_real_not_flagged_inc049(self):
+        # A Hilbert transform only for logging/analysis
+        # (including a dominant-entry argmax and a
+        # mean entry), one value per miner from that
+        # miner's own history, a scalar entry
+        # extraction, and the real component (the
+        # original signal itself, directly or through
+        # a variable) are the correct idioms and must
+        # not fire INC049. scores.hilbert, foo.hilbert,
+        # np.hilbert, torch.hilbert, scipy.fft.hilbert,
+        # and a bare hilbert do not prove the API, an
+        # extra positional argument, an axis= keyword
+        # on hilbert2, a non-miner axis, an unknown
+        # keyword, or a missing source is not a valid
+        # call, and transforming an unknown series
+        # through a neutral variable or the UID list
+        # itself is not this rule.
+        report = self.check_snippet({
+            "neurons/miner.py": "pass\n",
+            "neurons/validator.py": (
+                "def epoch(subtensor, netuid, uids, scores, weights, values, histories, logger):\n"
+                "    logger.info('env %s', np.abs(scipy.signal.hilbert(scores)))\n"
+                "    logger.info('dom %s', np.argmax(np.abs(scipy.signal.hilbert(scores))))\n"
+                "    logger.info('mean %s', np.mean(np.abs(scipy.signal.hilbert(scores))))\n"
+                "    weights = [np.mean(np.abs(scipy.signal.hilbert(history))) for history in histories]\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=weights)\n"
+                "    weights = [np.abs(scipy.signal.hilbert(history))[-1] for history in histories]\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=weights)\n"
+                "    weights = scipy.signal.hilbert(scores).real\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=weights)\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.real(scipy.signal.hilbert(scores)))\n"
+                "    vals = scipy.signal.hilbert(scores)\n"
+                "    weights = vals.real\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=weights)\n"
+                "    weights = np.real(vals)\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=weights)\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.abs(scores.hilbert()))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.abs(foo.hilbert(scores)))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.abs(np.hilbert(scores)))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.abs(torch.hilbert(scores)))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.abs(scipy.fft.hilbert(scores)))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.abs(hilbert(scores)))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.hilbert(scores, None, -1, 1))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.hilbert2(scores, None, -1))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.hilbert2(scores, axis=-1))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.hilbert(scores, axis=1))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.hilbert(scores, foo=1))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.hilbert())\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.hilbert(uids))\n"
+                "    vals = scipy.signal.hilbert(values)\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=vals)\n"
+            ),
+        })
+        self.assertNotIn("INC049", rule_ids(report))
+
+    def test_hilbert_reassigned_or_transformed_not_flagged_inc049(self):
+        # Reassigning plain weights, a sorted envelope
+        # (INC022 only), a sliced one (INC024 only), a
+        # filtered one (INC025 only), a deduplicated
+        # one (INC026 only), a merged one (INC027
+        # only), a cumulatively summed one (INC030
+        # only), an argsorted one (INC033 only), an
+        # argpartitioned one (INC035 only), a
+        # partitioned one (INC036 only), a gradient of
+        # one (INC034 only), nonzero of one (INC037
+        # only), binning one (INC038 only), counting
+        # one (INC039 only), convolving one (INC040
+        # only), interpolating one (INC041 only), an
+        # FFT magnitude of one (INC042 only), a DCT
+        # magnitude of one (INC043 only), a DST
+        # magnitude of one (INC044 only), an HFFT
+        # magnitude of one (INC045 only), a DCTN
+        # magnitude of one (INC046 only), an FFT2
+        # magnitude of one (INC047 only), an FFTN
+        # magnitude of one (INC048 only), a Hilbert
+        # transform of a bare successive diff (INC032
+        # only), and the pattern in a test file: none
+        # fire INC049.
+        report = self.check_snippet({
+            "neurons/miner.py": "pass\n",
+            "neurons/validator.py": (
+                "def epoch(subtensor, netuid, uids, scores, grid, xp, bins, kernel, extra_scores, logger):\n"
+                "    logger.info('env %s', np.abs(scipy.signal.hilbert(scores)))\n"
+                "    weights = np.abs(scipy.signal.hilbert(scores))\n"
+                "    weights = [s / sum(scores) for s in scores]\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=weights)\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=sorted(np.abs(scipy.signal.hilbert(scores))))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.abs(scipy.signal.hilbert(scores))[:2])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=[w for w in np.abs(scipy.signal.hilbert(scores)) if w > 0])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=list(set(np.abs(scipy.signal.hilbert(scores)))))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.concatenate([np.abs(scipy.signal.hilbert(scores)), np.abs(scipy.signal.hilbert(extra_scores))]))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.cumsum(np.abs(scipy.signal.hilbert(scores))))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.argsort(np.abs(scipy.signal.hilbert(scores))))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.argpartition(np.abs(scipy.signal.hilbert(scores)), 1))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.partition(np.abs(scipy.signal.hilbert(scores)), 1))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.gradient(np.abs(scipy.signal.hilbert(scores))))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.flatnonzero(np.abs(scipy.signal.hilbert(scores))))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.digitize(np.abs(scipy.signal.hilbert(scores)), bins))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.bincount(np.abs(scipy.signal.hilbert(scores))))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.convolve(np.abs(scipy.signal.hilbert(scores)), kernel))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.interp(grid, xp, np.abs(scipy.signal.hilbert(scores))))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.abs(np.fft.rfft(np.abs(scipy.signal.hilbert(scores)))))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.abs(scipy.fft.dct(np.abs(scipy.signal.hilbert(scores)))))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.abs(scipy.fft.dst(np.abs(scipy.signal.hilbert(scores)))))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.abs(np.fft.hfft(np.abs(scipy.signal.hilbert(scores)))))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.abs(scipy.fft.dctn(np.abs(scipy.signal.hilbert(scores)))))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.abs(np.fft.fft2(np.abs(scipy.signal.hilbert(scores)))))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.abs(np.fft.fftn(np.abs(scipy.signal.hilbert(scores)))))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.abs(scipy.signal.hilbert(np.diff(scores))))\n"
+            ),
+            "tests/test_validator.py": (
+                "def test_epoch(subtensor, uids, scores):\n"
+                "    subtensor.set_weights(uids=uids, weights=np.abs(scipy.signal.hilbert(scores)))\n"
+            ),
+        })
+        self.assertNotIn("INC049", rule_ids(report))
+        self.assertIn("INC022", rule_ids(report))
+        self.assertIn("INC024", rule_ids(report))
+        self.assertIn("INC025", rule_ids(report))
+        self.assertIn("INC026", rule_ids(report))
+        self.assertIn("INC027", rule_ids(report))
+        self.assertIn("INC030", rule_ids(report))
+        self.assertIn("INC032", rule_ids(report))
+        self.assertIn("INC033", rule_ids(report))
+        self.assertIn("INC034", rule_ids(report))
+        self.assertIn("INC035", rule_ids(report))
+        self.assertIn("INC036", rule_ids(report))
+        self.assertIn("INC037", rule_ids(report))
+        self.assertIn("INC038", rule_ids(report))
+        self.assertIn("INC039", rule_ids(report))
+        self.assertIn("INC040", rule_ids(report))
+        self.assertIn("INC041", rule_ids(report))
+        self.assertIn("INC042", rule_ids(report))
+        self.assertIn("INC043", rule_ids(report))
+        self.assertIn("INC044", rule_ids(report))
+        self.assertIn("INC045", rule_ids(report))
+        self.assertIn("INC046", rule_ids(report))
+        self.assertIn("INC047", rule_ids(report))
+        self.assertIn("INC048", rule_ids(report))
 
 
 
