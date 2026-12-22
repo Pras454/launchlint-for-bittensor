@@ -1,0 +1,19 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "launchlint-for-bittensor"
+version = "0.1.0"
+description = "LaunchLint for Bittensor: static readiness and safety linter for Bittensor subnet repositories"
+readme = "README.md"
+license = { text = "MIT" }
+requires-python = ">=3.9"
+dependencies = []
+
+[project.scripts]
+preflight = "preflight.cli:main"
+launchlint = "preflight.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["preflight*"]
