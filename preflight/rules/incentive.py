@@ -1078,7 +1078,7 @@ def _sorted_value_line(node, pair_names, target_name=None):
         argsort_weightish = _argsort_weightish(inner, pair_names) \
             or _argpartition_weightish(inner, pair_names) \
             or _partition_weightish(inner, pair_names) \
-                or _nonzero_weightish(inner, pair_names) or _bin_weightish(inner, pair_names) or _count_weightish(inner, pair_names) or _conv_weightish(inner, pair_names) or _interp_weightish(inner, pair_names) or _fft_weightish(inner, pair_names) or _dct_weightish(inner, pair_names) or _dst_weightish(inner, pair_names) or _hfft_weightish(inner, pair_names) or _dctn_weightish(inner, pair_names) or _fft2_weightish(inner, pair_names) or _fftn_weightish(inner, pair_names)
+                or _nonzero_weightish(inner, pair_names) or _bin_weightish(inner, pair_names) or _count_weightish(inner, pair_names) or _conv_weightish(inner, pair_names) or _interp_weightish(inner, pair_names) or _fft_weightish(inner, pair_names) or _dct_weightish(inner, pair_names) or _dst_weightish(inner, pair_names) or _hfft_weightish(inner, pair_names) or _dctn_weightish(inner, pair_names) or _fft2_weightish(inner, pair_names) or _fftn_weightish(inner, pair_names) or _hilbert_weightish(inner, pair_names)
         if _is_weightish_expr(source) or _is_weightish_expr(inner) \
                 or merged_weightish or repeated_weightish \
                 or rolled_weightish or cumsum_weightish \
@@ -1334,7 +1334,7 @@ def _permuted_value_line(node, pair_names, target_name=None):
                 or _argsort_weightish(source, pair_names) \
                 or _argpartition_weightish(source, pair_names) \
                 or _partition_weightish(source, pair_names) \
-                or _nonzero_weightish(source, pair_names) or _bin_weightish(source, pair_names) or _count_weightish(source, pair_names) or _conv_weightish(source, pair_names) or _interp_weightish(source, pair_names) or _fft_weightish(source, pair_names) or _dct_weightish(source, pair_names) or _dst_weightish(source, pair_names) or _hfft_weightish(source, pair_names) or _dctn_weightish(source, pair_names) or _fft2_weightish(source, pair_names) or _fftn_weightish(source, pair_names) or (
+                or _nonzero_weightish(source, pair_names) or _bin_weightish(source, pair_names) or _count_weightish(source, pair_names) or _conv_weightish(source, pair_names) or _interp_weightish(source, pair_names) or _fft_weightish(source, pair_names) or _dct_weightish(source, pair_names) or _dst_weightish(source, pair_names) or _hfft_weightish(source, pair_names) or _dctn_weightish(source, pair_names) or _fft2_weightish(source, pair_names) or _fftn_weightish(source, pair_names) or _hilbert_weightish(source, pair_names) or (
                 target_name and _is_weight_name(target_name)):
             return node.lineno, kind
         return None
@@ -1735,7 +1735,7 @@ def _resized_value_line(node, pair_names, target_name=None,
                 or _argsort_weightish(source, pair_names) \
                 or _argpartition_weightish(source, pair_names) \
                 or _partition_weightish(source, pair_names) \
-                or _nonzero_weightish(source, pair_names) or _bin_weightish(source, pair_names) or _count_weightish(source, pair_names) or _conv_weightish(source, pair_names) or _interp_weightish(source, pair_names) or _fft_weightish(source, pair_names) or _dct_weightish(source, pair_names) or _dst_weightish(source, pair_names) or _hfft_weightish(source, pair_names) or _dctn_weightish(source, pair_names) or _fft2_weightish(source, pair_names) or _fftn_weightish(source, pair_names) or (
+                or _nonzero_weightish(source, pair_names) or _bin_weightish(source, pair_names) or _count_weightish(source, pair_names) or _conv_weightish(source, pair_names) or _interp_weightish(source, pair_names) or _fft_weightish(source, pair_names) or _dct_weightish(source, pair_names) or _dst_weightish(source, pair_names) or _hfft_weightish(source, pair_names) or _dctn_weightish(source, pair_names) or _fft2_weightish(source, pair_names) or _fftn_weightish(source, pair_names) or _hilbert_weightish(source, pair_names) or (
                 target_name and _is_weight_name(target_name))
         if named:
             return node.lineno, signature
@@ -2107,7 +2107,7 @@ def _comp_filter(node, pair_names, target_name, uid_side):
         or _argsort_weightish(iter_node, pair_names) \
         or _argpartition_weightish(iter_node, pair_names) \
         or _partition_weightish(iter_node, pair_names) \
-                or _nonzero_weightish(iter_node, pair_names) or _bin_weightish(iter_node, pair_names) or _count_weightish(iter_node, pair_names) or _conv_weightish(iter_node, pair_names) or _interp_weightish(iter_node, pair_names) or _fft_weightish(iter_node, pair_names) or _dct_weightish(iter_node, pair_names) or _dst_weightish(iter_node, pair_names) or _hfft_weightish(iter_node, pair_names) or _dctn_weightish(iter_node, pair_names) or _fft2_weightish(iter_node, pair_names) or _fftn_weightish(iter_node, pair_names) or (
+                or _nonzero_weightish(iter_node, pair_names) or _bin_weightish(iter_node, pair_names) or _count_weightish(iter_node, pair_names) or _conv_weightish(iter_node, pair_names) or _interp_weightish(iter_node, pair_names) or _fft_weightish(iter_node, pair_names) or _dct_weightish(iter_node, pair_names) or _dst_weightish(iter_node, pair_names) or _hfft_weightish(iter_node, pair_names) or _dctn_weightish(iter_node, pair_names) or _fft2_weightish(iter_node, pair_names) or _fftn_weightish(iter_node, pair_names) or _hilbert_weightish(iter_node, pair_names) or (
         isinstance(iter_node, ast.Call)
         and _call_name(iter_node) == "enumerate"
         and bool(iter_node.args)
@@ -2270,7 +2270,7 @@ def _filtered_value_line(node, pair_names, target_name=None,
                     or _partition_weightish(
                         source, pair_names) \
                 or _nonzero_weightish(
-                        source, pair_names) or _bin_weightish(source, pair_names) or _count_weightish(source, pair_names) or _conv_weightish(source, pair_names) or _interp_weightish(source, pair_names) or _fft_weightish(source, pair_names) or _dct_weightish(source, pair_names) or _dst_weightish(source, pair_names) or _hfft_weightish(source, pair_names) or _dctn_weightish(source, pair_names) or _fft2_weightish(source, pair_names) or _fftn_weightish(source, pair_names) or (
+                        source, pair_names) or _bin_weightish(source, pair_names) or _count_weightish(source, pair_names) or _conv_weightish(source, pair_names) or _interp_weightish(source, pair_names) or _fft_weightish(source, pair_names) or _dct_weightish(source, pair_names) or _dst_weightish(source, pair_names) or _hfft_weightish(source, pair_names) or _dctn_weightish(source, pair_names) or _fft2_weightish(source, pair_names) or _fftn_weightish(source, pair_names) or _hilbert_weightish(source, pair_names) or (
                     target_name and _is_weight_name(target_name)):
                 return node.lineno, signature, False
             return None
@@ -2304,7 +2304,7 @@ def _filtered_value_line(node, pair_names, target_name=None,
                         or _partition_weightish(
                             source, pair_names) \
                 or _nonzero_weightish(
-                            source, pair_names) or _bin_weightish(source, pair_names) or _count_weightish(source, pair_names) or _conv_weightish(source, pair_names) or _interp_weightish(source, pair_names) or _fft_weightish(source, pair_names) or _dct_weightish(source, pair_names) or _dst_weightish(source, pair_names) or _hfft_weightish(source, pair_names) or _dctn_weightish(source, pair_names) or _fft2_weightish(source, pair_names) or _fftn_weightish(source, pair_names) or (
+                            source, pair_names) or _bin_weightish(source, pair_names) or _count_weightish(source, pair_names) or _conv_weightish(source, pair_names) or _interp_weightish(source, pair_names) or _fft_weightish(source, pair_names) or _dct_weightish(source, pair_names) or _dst_weightish(source, pair_names) or _hfft_weightish(source, pair_names) or _dctn_weightish(source, pair_names) or _fft2_weightish(source, pair_names) or _fftn_weightish(source, pair_names) or _hilbert_weightish(source, pair_names) or (
                         target_name
                         and _is_weight_name(target_name)):
                     return node.lineno, signature, False
@@ -2693,7 +2693,7 @@ def _dedup_value_line(node, pair_names, target_name=None,
         argsort_weightish = _argsort_weightish(source, pair_names) \
             or _argpartition_weightish(source, pair_names) \
             or _partition_weightish(source, pair_names) \
-                or _nonzero_weightish(source, pair_names) or _bin_weightish(source, pair_names) or _count_weightish(source, pair_names) or _conv_weightish(source, pair_names) or _interp_weightish(source, pair_names) or _fft_weightish(source, pair_names) or _dct_weightish(source, pair_names) or _dst_weightish(source, pair_names) or _hfft_weightish(source, pair_names) or _dctn_weightish(source, pair_names) or _fft2_weightish(source, pair_names) or _fftn_weightish(source, pair_names)
+                or _nonzero_weightish(source, pair_names) or _bin_weightish(source, pair_names) or _count_weightish(source, pair_names) or _conv_weightish(source, pair_names) or _interp_weightish(source, pair_names) or _fft_weightish(source, pair_names) or _dct_weightish(source, pair_names) or _dst_weightish(source, pair_names) or _hfft_weightish(source, pair_names) or _dctn_weightish(source, pair_names) or _fft2_weightish(source, pair_names) or _fftn_weightish(source, pair_names) or _hilbert_weightish(source, pair_names)
         if _is_weightish_expr(source) or repeated_weightish \
                 or rolled_weightish or cumsum_weightish \
                 or argsort_weightish or (
@@ -3053,7 +3053,7 @@ def _merged_value_line(node, pair_names, target_name=None,
                     or _partition_weightish(segment,
                                             pair_names) \
                 or _nonzero_weightish(segment,
-                                            pair_names) or _bin_weightish(segment, pair_names) or _count_weightish(segment, pair_names) or _conv_weightish(segment, pair_names) or _interp_weightish(segment, pair_names) or _fft_weightish(segment, pair_names) or _dct_weightish(segment, pair_names) or _dst_weightish(segment, pair_names) or _hfft_weightish(segment, pair_names) or _dctn_weightish(segment, pair_names) or _fft2_weightish(segment, pair_names) or _fftn_weightish(segment, pair_names))
+                                            pair_names) or _bin_weightish(segment, pair_names) or _count_weightish(segment, pair_names) or _conv_weightish(segment, pair_names) or _interp_weightish(segment, pair_names) or _fft_weightish(segment, pair_names) or _dct_weightish(segment, pair_names) or _dst_weightish(segment, pair_names) or _hfft_weightish(segment, pair_names) or _dctn_weightish(segment, pair_names) or _fft2_weightish(segment, pair_names) or _fftn_weightish(segment, pair_names) or _hilbert_weightish(segment, pair_names))
         if named >= 2:
             return node.lineno, ("merge", len(segments))
         return None
@@ -3467,7 +3467,7 @@ def _repeated_value_line(node, pair_names, target_name=None,
                 or _argsort_weightish(source, pair_names) \
                 or _argpartition_weightish(source, pair_names) \
                 or _partition_weightish(source, pair_names) \
-                or _nonzero_weightish(source, pair_names) or _bin_weightish(source, pair_names) or _count_weightish(source, pair_names) or _conv_weightish(source, pair_names) or _interp_weightish(source, pair_names) or _fft_weightish(source, pair_names) or _dct_weightish(source, pair_names) or _dst_weightish(source, pair_names) or _hfft_weightish(source, pair_names) or _dctn_weightish(source, pair_names) or _fft2_weightish(source, pair_names) or _fftn_weightish(source, pair_names) or (
+                or _nonzero_weightish(source, pair_names) or _bin_weightish(source, pair_names) or _count_weightish(source, pair_names) or _conv_weightish(source, pair_names) or _interp_weightish(source, pair_names) or _fft_weightish(source, pair_names) or _dct_weightish(source, pair_names) or _dst_weightish(source, pair_names) or _hfft_weightish(source, pair_names) or _dctn_weightish(source, pair_names) or _fft2_weightish(source, pair_names) or _fftn_weightish(source, pair_names) or _hilbert_weightish(source, pair_names) or (
                 target_name and _is_weight_name(target_name)
                 and not _is_uidish_expr(source))
         if named:
@@ -3818,7 +3818,7 @@ def _rolled_value_line(node, pair_names, target_name=None,
                 or _argsort_weightish(source, pair_names) \
                 or _argpartition_weightish(source, pair_names) \
                 or _partition_weightish(source, pair_names) \
-                or _nonzero_weightish(source, pair_names) or _bin_weightish(source, pair_names) or _count_weightish(source, pair_names) or _conv_weightish(source, pair_names) or _interp_weightish(source, pair_names) or _fft_weightish(source, pair_names) or _dct_weightish(source, pair_names) or _dst_weightish(source, pair_names) or _hfft_weightish(source, pair_names) or _dctn_weightish(source, pair_names) or _fft2_weightish(source, pair_names) or _fftn_weightish(source, pair_names) or (
+                or _nonzero_weightish(source, pair_names) or _bin_weightish(source, pair_names) or _count_weightish(source, pair_names) or _conv_weightish(source, pair_names) or _interp_weightish(source, pair_names) or _fft_weightish(source, pair_names) or _dct_weightish(source, pair_names) or _dst_weightish(source, pair_names) or _hfft_weightish(source, pair_names) or _dctn_weightish(source, pair_names) or _fft2_weightish(source, pair_names) or _fftn_weightish(source, pair_names) or _hilbert_weightish(source, pair_names) or (
                 target_name and _is_weight_name(target_name)
                 and not _is_uidish_expr(source))
         if named:
@@ -4291,7 +4291,7 @@ def _cumulative_value_line(node, pair_names, op, target_name=None,
                 or _argsort_weightish(source, pair_names) \
                 or _argpartition_weightish(source, pair_names) \
                 or _partition_weightish(source, pair_names) \
-                or _nonzero_weightish(source, pair_names) or _bin_weightish(source, pair_names) or _count_weightish(source, pair_names) or _conv_weightish(source, pair_names) or _interp_weightish(source, pair_names) or _fft_weightish(source, pair_names) or _dct_weightish(source, pair_names) or _dst_weightish(source, pair_names) or _hfft_weightish(source, pair_names) or _dctn_weightish(source, pair_names) or _fft2_weightish(source, pair_names) or _fftn_weightish(source, pair_names) \
+                or _nonzero_weightish(source, pair_names) or _bin_weightish(source, pair_names) or _count_weightish(source, pair_names) or _conv_weightish(source, pair_names) or _interp_weightish(source, pair_names) or _fft_weightish(source, pair_names) or _dct_weightish(source, pair_names) or _dst_weightish(source, pair_names) or _hfft_weightish(source, pair_names) or _dctn_weightish(source, pair_names) or _fft2_weightish(source, pair_names) or _fftn_weightish(source, pair_names) or _hilbert_weightish(source, pair_names) \
                 or same_op is not None or (
                 target_name and _is_weight_name(target_name)
                 and not _is_uidish_expr(source))
@@ -4695,7 +4695,7 @@ def _argsort_value_line(node, pair_names, target_name=None):
             or _hfft_source(node, pair_names) is not None \
             or _dctn_source(node, pair_names) is not None \
             or _fft2_source(node, pair_names) is not None \
-            or _fftn_source(node, pair_names) is not None:
+            or _fftn_source(node, pair_names) is not None or _hilbert_source(node, pair_names) is not None:
         # FFT/DCT/DST/HFFT/DCTN/FFT2/FFTN magnitude of this vector is
         # INC042/INC043/INC044/INC045/INC046/INC047/INC048 (the outer transform),
         # not here.
@@ -4752,7 +4752,7 @@ def _argsort_value_line(node, pair_names, target_name=None):
             return None
         if _argsort_source_weightish(source) \
                 or _partition_weightish(source, pair_names) \
-                or _nonzero_weightish(source, pair_names) or _bin_weightish(source, pair_names) or _count_weightish(source, pair_names) or _conv_weightish(source, pair_names) or _interp_weightish(source, pair_names) or _fft_weightish(source, pair_names) or _dct_weightish(source, pair_names) or _dst_weightish(source, pair_names) or _hfft_weightish(source, pair_names) or _dctn_weightish(source, pair_names) or _fft2_weightish(source, pair_names) or _fftn_weightish(source, pair_names) or (
+                or _nonzero_weightish(source, pair_names) or _bin_weightish(source, pair_names) or _count_weightish(source, pair_names) or _conv_weightish(source, pair_names) or _interp_weightish(source, pair_names) or _fft_weightish(source, pair_names) or _dct_weightish(source, pair_names) or _dst_weightish(source, pair_names) or _hfft_weightish(source, pair_names) or _dctn_weightish(source, pair_names) or _fft2_weightish(source, pair_names) or _fftn_weightish(source, pair_names) or _hilbert_weightish(source, pair_names) or (
                 target_name and _is_weight_name(target_name)
                 and not _is_uidish_expr(source)):
             return node.lineno
@@ -4965,7 +4965,7 @@ def _inc033_argsort_weight_lines(tree):
                 if _fft2_source(weights, pair_names) \
                         is not None:
                     continue  # outer FFT2/RFFT2 magnitude is INC047
-                if _fftn_source(weights, pair_names) \
+                if _fftn_source(weights, pair_names) is not None or _hilbert_source(weights, pair_names) \
                         is not None:
                     continue  # outer FFTN/RFFTN magnitude is INC048
                 hits = []
@@ -5016,7 +5016,7 @@ def _inc033_argsort_weight_lines(tree):
                 or _dct_source(value, pair_names) is not None \
                 or _dst_source(value, pair_names) is not None \
                 or _hfft_source(value, pair_names) is not None \
-                or _dctn_source(value, pair_names) is not None or _fft2_source(value, pair_names) is not None or _fftn_source(value, pair_names) is not None
+                or _dctn_source(value, pair_names) is not None or _fft2_source(value, pair_names) is not None or _fftn_source(value, pair_names) is not None or _hilbert_source(value, pair_names) is not None
             if (isinstance(value, ast.Call) \
                     and _call_name(value) in (
                         "argpartition", "partition")
@@ -5033,7 +5033,7 @@ def _inc033_argsort_weight_lines(tree):
                     or _dct_source(value, pair_names) is not None \
                     or _dst_source(value, pair_names) is not None \
                     or _hfft_source(value, pair_names) is not None \
-                    or _dctn_source(value, pair_names) is not None or _fft2_source(value, pair_names) is not None or _fftn_source(value, pair_names) is not None) \
+                    or _dctn_source(value, pair_names) is not None or _fft2_source(value, pair_names) is not None or _fftn_source(value, pair_names) is not None or _hilbert_source(value, pair_names) is not None) \
                     and not any(_is_weight_name(name)
                                 for name in names):
                 # Argpartitioning/partitioning an argsort
@@ -5226,7 +5226,7 @@ def _argpartition_value_line(node, pair_names, target_name=None):
             or _hfft_source(node, pair_names) is not None \
             or _dctn_source(node, pair_names) is not None \
             or _fft2_source(node, pair_names) is not None \
-            or _fftn_source(node, pair_names) is not None:
+            or _fftn_source(node, pair_names) is not None or _hilbert_source(node, pair_names) is not None:
         # FFT/DCT/DST/HFFT/DCTN/FFT2/FFTN magnitude of this vector is
         # INC042/INC043/INC044/INC045/INC046/INC047/INC048 (the outer transform),
         # not here.
@@ -5284,7 +5284,7 @@ def _argpartition_value_line(node, pair_names, target_name=None):
             return None
         if _argsort_source_weightish(source) \
                 or _partition_weightish(source, pair_names) \
-                or _nonzero_weightish(source, pair_names) or _bin_weightish(source, pair_names) or _count_weightish(source, pair_names) or _conv_weightish(source, pair_names) or _interp_weightish(source, pair_names) or _fft_weightish(source, pair_names) or _dct_weightish(source, pair_names) or _dst_weightish(source, pair_names) or _hfft_weightish(source, pair_names) or _dctn_weightish(source, pair_names) or _fft2_weightish(source, pair_names) or _fftn_weightish(source, pair_names) or (
+                or _nonzero_weightish(source, pair_names) or _bin_weightish(source, pair_names) or _count_weightish(source, pair_names) or _conv_weightish(source, pair_names) or _interp_weightish(source, pair_names) or _fft_weightish(source, pair_names) or _dct_weightish(source, pair_names) or _dst_weightish(source, pair_names) or _hfft_weightish(source, pair_names) or _dctn_weightish(source, pair_names) or _fft2_weightish(source, pair_names) or _fftn_weightish(source, pair_names) or _hilbert_weightish(source, pair_names) or (
                 target_name and _is_weight_name(target_name)
                 and not _is_uidish_expr(source)):
             return node.lineno
@@ -5438,7 +5438,7 @@ def _inc035_argpartition_weight_lines(tree):
                 if _fft2_source(weights, pair_names) \
                         is not None:
                     continue  # outer FFT2/RFFT2 magnitude is INC047
-                if _fftn_source(weights, pair_names) \
+                if _fftn_source(weights, pair_names) is not None or _hilbert_source(weights, pair_names) \
                         is not None:
                     continue  # outer FFTN/RFFTN magnitude is INC048
                 hits = []
@@ -5480,7 +5480,7 @@ def _inc035_argpartition_weight_lines(tree):
                 or _dct_source(value, pair_names) is not None \
                 or _dst_source(value, pair_names) is not None \
                 or _hfft_source(value, pair_names) is not None \
-                or _dctn_source(value, pair_names) is not None or _fft2_source(value, pair_names) is not None or _fftn_source(value, pair_names) is not None
+                or _dctn_source(value, pair_names) is not None or _fft2_source(value, pair_names) is not None or _fftn_source(value, pair_names) is not None or _hilbert_source(value, pair_names) is not None
             if (isinstance(value, ast.Call) \
                     and _call_name(value) in (
                         "argsort", "partition")
@@ -5497,7 +5497,7 @@ def _inc035_argpartition_weight_lines(tree):
                     or _dct_source(value, pair_names) is not None \
                     or _dst_source(value, pair_names) is not None \
                     or _hfft_source(value, pair_names) is not None \
-                    or _dctn_source(value, pair_names) is not None or _fft2_source(value, pair_names) is not None or _fftn_source(value, pair_names) is not None) \
+                    or _dctn_source(value, pair_names) is not None or _fft2_source(value, pair_names) is not None or _fftn_source(value, pair_names) is not None or _hilbert_source(value, pair_names) is not None) \
                     and not any(_is_weight_name(name)
                                 for name in names):
                 # Argsorting/partitioning an argpartition
@@ -5683,7 +5683,7 @@ def _partition_value_line(node, pair_names, target_name=None):
             or _hfft_source(node, pair_names) is not None \
             or _dctn_source(node, pair_names) is not None \
             or _fft2_source(node, pair_names) is not None \
-            or _fftn_source(node, pair_names) is not None:
+            or _fftn_source(node, pair_names) is not None or _hilbert_source(node, pair_names) is not None:
         # FFT/DCT/DST/HFFT/DCTN/FFT2/FFTN magnitude of this vector is
         # INC042/INC043/INC044/INC045/INC046/INC047/INC048 (the outer transform),
         # not here.
@@ -5743,7 +5743,7 @@ def _partition_value_line(node, pair_names, target_name=None):
                 or _argsort_weightish(source, pair_names) \
                 or _argpartition_weightish(source, pair_names) \
                 or _partition_weightish(source, pair_names) \
-                or _nonzero_weightish(source, pair_names) or _bin_weightish(source, pair_names) or _count_weightish(source, pair_names) or _conv_weightish(source, pair_names) or _interp_weightish(source, pair_names) or _fft_weightish(source, pair_names) or _dct_weightish(source, pair_names) or _dst_weightish(source, pair_names) or _hfft_weightish(source, pair_names) or _dctn_weightish(source, pair_names) or _fft2_weightish(source, pair_names) or _fftn_weightish(source, pair_names) or (
+                or _nonzero_weightish(source, pair_names) or _bin_weightish(source, pair_names) or _count_weightish(source, pair_names) or _conv_weightish(source, pair_names) or _interp_weightish(source, pair_names) or _fft_weightish(source, pair_names) or _dct_weightish(source, pair_names) or _dst_weightish(source, pair_names) or _hfft_weightish(source, pair_names) or _dctn_weightish(source, pair_names) or _fft2_weightish(source, pair_names) or _fftn_weightish(source, pair_names) or _hilbert_weightish(source, pair_names) or (
                 target_name and _is_weight_name(target_name)
                 and not _is_uidish_expr(source)):
             return node.lineno
@@ -5895,7 +5895,7 @@ def _inc036_partition_weight_lines(tree):
                 if _fft2_source(weights, pair_names) \
                         is not None:
                     continue  # outer FFT2/RFFT2 magnitude is INC047
-                if _fftn_source(weights, pair_names) \
+                if _fftn_source(weights, pair_names) is not None or _hilbert_source(weights, pair_names) \
                         is not None:
                     continue  # outer FFTN/RFFTN magnitude is INC048
                 hits = []
@@ -5935,7 +5935,7 @@ def _inc036_partition_weight_lines(tree):
                 or _dct_source(value, pair_names) is not None \
                 or _dst_source(value, pair_names) is not None \
                 or _hfft_source(value, pair_names) is not None \
-                or _dctn_source(value, pair_names) is not None or _fft2_source(value, pair_names) is not None or _fftn_source(value, pair_names) is not None
+                or _dctn_source(value, pair_names) is not None or _fft2_source(value, pair_names) is not None or _fftn_source(value, pair_names) is not None or _hilbert_source(value, pair_names) is not None
             is_partition = _partition_source(
                 value, pair_names) is not None
             if (isinstance(value, ast.Call) \
@@ -5954,7 +5954,7 @@ def _inc036_partition_weight_lines(tree):
                     or _dct_source(value, pair_names) is not None \
                     or _dst_source(value, pair_names) is not None \
                     or _hfft_source(value, pair_names) is not None \
-                    or _dctn_source(value, pair_names) is not None or _fft2_source(value, pair_names) is not None or _fftn_source(value, pair_names) is not None) \
+                    or _dctn_source(value, pair_names) is not None or _fft2_source(value, pair_names) is not None or _fftn_source(value, pair_names) is not None or _hilbert_source(value, pair_names) is not None) \
                     and not any(_is_weight_name(name)
                                 for name in names):
                 # Argsorting/argpartitioning a partition
@@ -6231,7 +6231,7 @@ def _nonzero_value_line(node, pair_names, target_name=None):
             or _hfft_source(node, pair_names) is not None \
             or _dctn_source(node, pair_names) is not None \
             or _fft2_source(node, pair_names) is not None \
-            or _fftn_source(node, pair_names) is not None:
+            or _fftn_source(node, pair_names) is not None or _hilbert_source(node, pair_names) is not None:
         # FFT/DCT/DST/HFFT/DCTN/FFT2/FFTN magnitude of this vector is
         # INC042/INC043/INC044/INC045/INC046/INC047/INC048 (the outer transform),
         # not here.
@@ -6295,7 +6295,7 @@ def _nonzero_value_line(node, pair_names, target_name=None):
                 or _argsort_weightish(source, pair_names) \
                 or _argpartition_weightish(source, pair_names) \
                 or _partition_weightish(source, pair_names) \
-                or _nonzero_weightish(source, pair_names) or _bin_weightish(source, pair_names) or _count_weightish(source, pair_names) or _conv_weightish(source, pair_names) or _interp_weightish(source, pair_names) or _fft_weightish(source, pair_names) or _dct_weightish(source, pair_names) or _dst_weightish(source, pair_names) or _hfft_weightish(source, pair_names) or _dctn_weightish(source, pair_names) or _fft2_weightish(source, pair_names) or _fftn_weightish(source, pair_names) or (
+                or _nonzero_weightish(source, pair_names) or _bin_weightish(source, pair_names) or _count_weightish(source, pair_names) or _conv_weightish(source, pair_names) or _interp_weightish(source, pair_names) or _fft_weightish(source, pair_names) or _dct_weightish(source, pair_names) or _dst_weightish(source, pair_names) or _hfft_weightish(source, pair_names) or _dctn_weightish(source, pair_names) or _fft2_weightish(source, pair_names) or _fftn_weightish(source, pair_names) or _hilbert_weightish(source, pair_names) or (
                 target_name and _is_weight_name(target_name)
                 and not _nonzero_source_uidish(source)):
             return node.lineno
@@ -6443,7 +6443,7 @@ def _inc037_nonzero_weight_lines(tree):
                 if _fft2_source(weights, pair_names) \
                         is not None:
                     continue  # outer FFT2/RFFT2 magnitude is INC047
-                if _fftn_source(weights, pair_names) \
+                if _fftn_source(weights, pair_names) is not None or _hilbert_source(weights, pair_names) \
                         is not None:
                     continue  # outer FFTN/RFFTN magnitude is INC048
                 hits = []
@@ -6483,7 +6483,7 @@ def _inc037_nonzero_weight_lines(tree):
                 or _dct_source(value, pair_names) is not None \
                 or _dst_source(value, pair_names) is not None \
                 or _hfft_source(value, pair_names) is not None \
-                or _dctn_source(value, pair_names) is not None or _fft2_source(value, pair_names) is not None or _fftn_source(value, pair_names) is not None
+                or _dctn_source(value, pair_names) is not None or _fft2_source(value, pair_names) is not None or _fftn_source(value, pair_names) is not None or _hilbert_source(value, pair_names) is not None
             is_nonzero = _nonzero_source(
                 value, pair_names) is not None
             if (isinstance(value, ast.Call)
@@ -6499,7 +6499,7 @@ def _inc037_nonzero_weight_lines(tree):
                     or _dct_source(value, pair_names) is not None \
                     or _dst_source(value, pair_names) is not None \
                     or _hfft_source(value, pair_names) is not None \
-                    or _dctn_source(value, pair_names) is not None or _fft2_source(value, pair_names) is not None or _fftn_source(value, pair_names) is not None) \
+                    or _dctn_source(value, pair_names) is not None or _fft2_source(value, pair_names) is not None or _fftn_source(value, pair_names) is not None or _hilbert_source(value, pair_names) is not None) \
                     and not any(_is_weight_name(name)
                                 for name in names):
                 # Argsorting/argpartitioning/partitioning
@@ -6706,7 +6706,7 @@ def _bin_value_line(node, pair_names, target_name=None):
             or _hfft_source(node, pair_names) is not None \
             or _dctn_source(node, pair_names) is not None \
             or _fft2_source(node, pair_names) is not None \
-            or _fftn_source(node, pair_names) is not None:
+            or _fftn_source(node, pair_names) is not None or _hilbert_source(node, pair_names) is not None:
         # FFT/DCT/DST/HFFT/DCTN/FFT2/FFTN magnitude of this vector is
         # INC042/INC043/INC044/INC045/INC046/INC047/INC048 (the outer transform),
         # not here.
@@ -6791,7 +6791,7 @@ def _bin_value_line(node, pair_names, target_name=None):
                 or _argpartition_weightish(source, pair_names) \
                 or _partition_weightish(source, pair_names) \
                 or _nonzero_weightish(source, pair_names) \
-                or _bin_weightish(source, pair_names) or _count_weightish(source, pair_names) or _conv_weightish(source, pair_names) or _interp_weightish(source, pair_names) or _fft_weightish(source, pair_names) or _dct_weightish(source, pair_names) or _dst_weightish(source, pair_names) or _hfft_weightish(source, pair_names) or _dctn_weightish(source, pair_names) or _fft2_weightish(source, pair_names) or _fftn_weightish(source, pair_names) or (
+                or _bin_weightish(source, pair_names) or _count_weightish(source, pair_names) or _conv_weightish(source, pair_names) or _interp_weightish(source, pair_names) or _fft_weightish(source, pair_names) or _dct_weightish(source, pair_names) or _dst_weightish(source, pair_names) or _hfft_weightish(source, pair_names) or _dctn_weightish(source, pair_names) or _fft2_weightish(source, pair_names) or _fftn_weightish(source, pair_names) or _hilbert_weightish(source, pair_names) or (
                 target_name and _is_weight_name(target_name)
                 and not _nonzero_source_uidish(source)):
             return node.lineno
@@ -6938,7 +6938,7 @@ def _inc038_bin_weight_lines(tree):
                 if _fft2_source(weights, pair_names) \
                         is not None:
                     continue  # outer FFT2/RFFT2 magnitude is INC047
-                if _fftn_source(weights, pair_names) \
+                if _fftn_source(weights, pair_names) is not None or _hilbert_source(weights, pair_names) \
                         is not None:
                     continue  # outer FFTN/RFFTN magnitude is INC048
                 hits = []
@@ -6978,7 +6978,7 @@ def _inc038_bin_weight_lines(tree):
                 or _dct_source(value, pair_names) is not None \
                 or _dst_source(value, pair_names) is not None \
                 or _hfft_source(value, pair_names) is not None \
-                or _dctn_source(value, pair_names) is not None or _fft2_source(value, pair_names) is not None or _fftn_source(value, pair_names) is not None
+                or _dctn_source(value, pair_names) is not None or _fft2_source(value, pair_names) is not None or _fftn_source(value, pair_names) is not None or _hilbert_source(value, pair_names) is not None
             is_bin = _bin_source(value, pair_names) is not None
             if (isinstance(value, ast.Call)
                     and _call_name(value) in (
@@ -6993,7 +6993,7 @@ def _inc038_bin_weight_lines(tree):
                     or _dct_source(value, pair_names) is not None \
                     or _dst_source(value, pair_names) is not None \
                     or _hfft_source(value, pair_names) is not None \
-                    or _dctn_source(value, pair_names) is not None or _fft2_source(value, pair_names) is not None or _fftn_source(value, pair_names) is not None) \
+                    or _dctn_source(value, pair_names) is not None or _fft2_source(value, pair_names) is not None or _fftn_source(value, pair_names) is not None or _hilbert_source(value, pair_names) is not None) \
                     and not any(_is_weight_name(name)
                                 for name in names):
                 # Argsorting/argpartitioning/partitioning/
@@ -7224,7 +7224,7 @@ def _count_value_line(node, pair_names, target_name=None):
             or _hfft_source(node, pair_names) is not None \
             or _dctn_source(node, pair_names) is not None \
             or _fft2_source(node, pair_names) is not None \
-            or _fftn_source(node, pair_names) is not None:
+            or _fftn_source(node, pair_names) is not None or _hilbert_source(node, pair_names) is not None:
         # FFT/DCT/DST/HFFT/DCTN/FFT2/FFTN magnitude of this vector is
         # INC042/INC043/INC044/INC045/INC046/INC047/INC048 (the outer transform),
         # not here.
@@ -7314,7 +7314,7 @@ def _count_value_line(node, pair_names, target_name=None):
                 or _partition_weightish(source, pair_names) \
                 or _nonzero_weightish(source, pair_names) \
                 or _bin_weightish(source, pair_names) \
-                or _count_weightish(source, pair_names) or _conv_weightish(source, pair_names) or _interp_weightish(source, pair_names) or _fft_weightish(source, pair_names) or _dct_weightish(source, pair_names) or _dst_weightish(source, pair_names) or _hfft_weightish(source, pair_names) or _dctn_weightish(source, pair_names) or _fft2_weightish(source, pair_names) or _fftn_weightish(source, pair_names) or (
+                or _count_weightish(source, pair_names) or _conv_weightish(source, pair_names) or _interp_weightish(source, pair_names) or _fft_weightish(source, pair_names) or _dct_weightish(source, pair_names) or _dst_weightish(source, pair_names) or _hfft_weightish(source, pair_names) or _dctn_weightish(source, pair_names) or _fft2_weightish(source, pair_names) or _fftn_weightish(source, pair_names) or _hilbert_weightish(source, pair_names) or (
                 target_name and _is_weight_name(target_name)
                 and not _nonzero_source_uidish(source)):
             return node.lineno
@@ -7462,7 +7462,7 @@ def _inc039_count_weight_lines(tree):
                 if _fft2_source(weights, pair_names) \
                         is not None:
                     continue  # outer FFT2/RFFT2 magnitude is INC047
-                if _fftn_source(weights, pair_names) \
+                if _fftn_source(weights, pair_names) is not None or _hilbert_source(weights, pair_names) \
                         is not None:
                     continue  # outer FFTN/RFFTN magnitude is INC048
                 hits = []
@@ -7513,7 +7513,7 @@ def _inc039_count_weight_lines(tree):
                 or _dct_source(value, pair_names) is not None \
                 or _dst_source(value, pair_names) is not None \
                 or _hfft_source(value, pair_names) is not None \
-                or _dctn_source(value, pair_names) is not None or _fft2_source(value, pair_names) is not None or _fftn_source(value, pair_names) is not None
+                or _dctn_source(value, pair_names) is not None or _fft2_source(value, pair_names) is not None or _fftn_source(value, pair_names) is not None or _hilbert_source(value, pair_names) is not None
             is_count = _count_source(value, pair_names) \
                 is not None
             if (isinstance(value, ast.Call)
@@ -7530,7 +7530,7 @@ def _inc039_count_weight_lines(tree):
                     or _dct_source(value, pair_names) is not None \
                     or _dst_source(value, pair_names) is not None \
                     or _hfft_source(value, pair_names) is not None \
-                    or _dctn_source(value, pair_names) is not None or _fft2_source(value, pair_names) is not None or _fftn_source(value, pair_names) is not None) \
+                    or _dctn_source(value, pair_names) is not None or _fft2_source(value, pair_names) is not None or _fftn_source(value, pair_names) is not None or _hilbert_source(value, pair_names) is not None) \
                     and not any(_is_weight_name(name)
                                 for name in names + unpack_names):
                 # Argsorting/argpartitioning/partitioning/
@@ -7772,7 +7772,7 @@ def _conv_value_line(node, pair_names, target_name=None):
             or _hfft_source(node, pair_names) is not None \
             or _dctn_source(node, pair_names) is not None \
             or _fft2_source(node, pair_names) is not None \
-            or _fftn_source(node, pair_names) is not None:
+            or _fftn_source(node, pair_names) is not None or _hilbert_source(node, pair_names) is not None:
         # FFT/DCT/DST/HFFT/DCTN/FFT2/FFTN magnitude of this vector is
         # INC042/INC043/INC044/INC045/INC046/INC047/INC048 (the outer transform),
         # not here.
@@ -7859,7 +7859,7 @@ def _conv_value_line(node, pair_names, target_name=None):
                 or _nonzero_weightish(source, pair_names) \
                 or _bin_weightish(source, pair_names) \
                 or _count_weightish(source, pair_names) \
-                or _conv_weightish(source, pair_names) or _interp_weightish(source, pair_names) or _fft_weightish(source, pair_names) or _dct_weightish(source, pair_names) or _dst_weightish(source, pair_names) or _hfft_weightish(source, pair_names) or _dctn_weightish(source, pair_names) or _fft2_weightish(source, pair_names) or _fftn_weightish(source, pair_names) or (
+                or _conv_weightish(source, pair_names) or _interp_weightish(source, pair_names) or _fft_weightish(source, pair_names) or _dct_weightish(source, pair_names) or _dst_weightish(source, pair_names) or _hfft_weightish(source, pair_names) or _dctn_weightish(source, pair_names) or _fft2_weightish(source, pair_names) or _fftn_weightish(source, pair_names) or _hilbert_weightish(source, pair_names) or (
                 target_name and _is_weight_name(target_name)
                 and not _nonzero_source_uidish(source)):
             return node.lineno
@@ -8007,7 +8007,7 @@ def _inc040_conv_weight_lines(tree):
                 if _fft2_source(weights, pair_names) \
                         is not None:
                     continue  # outer FFT2/RFFT2 magnitude is INC047
-                if _fftn_source(weights, pair_names) \
+                if _fftn_source(weights, pair_names) is not None or _hilbert_source(weights, pair_names) \
                         is not None:
                     continue  # outer FFTN/RFFTN magnitude is INC048
                 hits = []
@@ -8047,7 +8047,7 @@ def _inc040_conv_weight_lines(tree):
                 or _dct_source(value, pair_names) is not None \
                 or _dst_source(value, pair_names) is not None \
                 or _hfft_source(value, pair_names) is not None \
-                or _dctn_source(value, pair_names) is not None or _fft2_source(value, pair_names) is not None or _fftn_source(value, pair_names) is not None
+                or _dctn_source(value, pair_names) is not None or _fft2_source(value, pair_names) is not None or _fftn_source(value, pair_names) is not None or _hilbert_source(value, pair_names) is not None
             is_conv = _conv_source(value, pair_names) \
                 is not None
             if (isinstance(value, ast.Call)
@@ -8065,7 +8065,7 @@ def _inc040_conv_weight_lines(tree):
                     or _dct_source(value, pair_names) is not None \
                     or _dst_source(value, pair_names) is not None \
                     or _hfft_source(value, pair_names) is not None \
-                    or _dctn_source(value, pair_names) is not None or _fft2_source(value, pair_names) is not None or _fftn_source(value, pair_names) is not None) \
+                    or _dctn_source(value, pair_names) is not None or _fft2_source(value, pair_names) is not None or _fftn_source(value, pair_names) is not None or _hilbert_source(value, pair_names) is not None) \
                     and not any(_is_weight_name(name)
                                 for name in names):
                 # An outer index/count op on a convolved
@@ -8392,7 +8392,7 @@ def _interp_value_line(node, pair_names, target_name=None):
                 or _bin_weightish(source, pair_names) \
                 or _count_weightish(source, pair_names) \
                 or _conv_weightish(source, pair_names) \
-                or _interp_weightish(source, pair_names) or _fft_weightish(source, pair_names) or _dct_weightish(source, pair_names) or _dst_weightish(source, pair_names) or _hfft_weightish(source, pair_names) or _dctn_weightish(source, pair_names) or _fft2_weightish(source, pair_names) or _fftn_weightish(source, pair_names) or (
+                or _interp_weightish(source, pair_names) or _fft_weightish(source, pair_names) or _dct_weightish(source, pair_names) or _dst_weightish(source, pair_names) or _hfft_weightish(source, pair_names) or _dctn_weightish(source, pair_names) or _fft2_weightish(source, pair_names) or _fftn_weightish(source, pair_names) or _hilbert_weightish(source, pair_names) or (
                 target_name and _is_weight_name(target_name)
                 and _interp_query_is_grid(query)
                 and not _nonzero_source_uidish(source)
@@ -8545,7 +8545,7 @@ def _inc041_interp_weight_lines(tree):
                 if _fft2_source(weights, pair_names) \
                         is not None:
                     continue  # outer FFT2/RFFT2 magnitude is INC047
-                if _fftn_source(weights, pair_names) \
+                if _fftn_source(weights, pair_names) is not None or _hilbert_source(weights, pair_names) \
                         is not None:
                     continue  # outer FFTN/RFFTN magnitude is INC048
                 hits = []
@@ -8585,7 +8585,7 @@ def _inc041_interp_weight_lines(tree):
                 or _dct_source(value, pair_names) is not None \
                 or _dst_source(value, pair_names) is not None \
                 or _hfft_source(value, pair_names) is not None \
-                or _dctn_source(value, pair_names) is not None or _fft2_source(value, pair_names) is not None or _fftn_source(value, pair_names) is not None
+                or _dctn_source(value, pair_names) is not None or _fft2_source(value, pair_names) is not None or _fftn_source(value, pair_names) is not None or _hilbert_source(value, pair_names) is not None
             is_interp = _interp_source(value, pair_names) \
                 is not None
             if (isinstance(value, ast.Call)
@@ -8603,7 +8603,7 @@ def _inc041_interp_weight_lines(tree):
                     or _dct_source(value, pair_names) is not None \
                     or _dst_source(value, pair_names) is not None \
                     or _hfft_source(value, pair_names) is not None \
-                    or _dctn_source(value, pair_names) is not None or _fft2_source(value, pair_names) is not None or _fftn_source(value, pair_names) is not None) \
+                    or _dctn_source(value, pair_names) is not None or _fft2_source(value, pair_names) is not None or _fftn_source(value, pair_names) is not None or _hilbert_source(value, pair_names) is not None) \
                     and not any(_is_weight_name(name)
                                 for name in names):
                 # An outer index/count/convolution op on
@@ -8880,7 +8880,7 @@ def _fft_value_line(node, pair_names, target_name=None):
         # FFT2/RFFT2 magnitude of this vector is INC047
         # (the outer two-dimensional op), not here.
         return None
-    if _fftn_source(node, pair_names) is not None:
+    if _fftn_source(node, pair_names) is not None or _hilbert_source(node, pair_names) is not None:
         # FFTN/RFFTN magnitude of this vector is INC048
         # (the outer n-dimensional op), not here.
         return None
@@ -8914,7 +8914,7 @@ def _fft_value_line(node, pair_names, target_name=None):
         return None
     source = _fft_source(node, pair_names)
     if source is None and isinstance(node, ast.Call) \
-            and _call_name(node) in ("rfft", "fft", "dct", "dst", "hfft", "dctn", "dstn", "fft2", "rfft2", "fftn", "rfftn"):
+            and _call_name(node) in ("rfft", "fft", "dct", "dst", "hfft", "dctn", "dstn", "fft2", "rfft2", "fftn", "rfftn", "hilbert", "hilbert2"):
         # An FFT form this rule deliberately does
         # not prove (scores.rfft, foo.fft.rfft,
         # extra arguments, missing source, a
@@ -8967,7 +8967,7 @@ def _fft_value_line(node, pair_names, target_name=None):
                 or _count_weightish(source, pair_names) \
                 or _conv_weightish(source, pair_names) \
                 or _interp_weightish(source, pair_names) \
-                or _fft_weightish(source, pair_names) or _dct_weightish(source, pair_names) or _dst_weightish(source, pair_names) or _hfft_weightish(source, pair_names) or _dctn_weightish(source, pair_names) or _fft2_weightish(source, pair_names) or _fftn_weightish(source, pair_names) or (
+                or _fft_weightish(source, pair_names) or _dct_weightish(source, pair_names) or _dst_weightish(source, pair_names) or _hfft_weightish(source, pair_names) or _dctn_weightish(source, pair_names) or _fft2_weightish(source, pair_names) or _fftn_weightish(source, pair_names) or _hilbert_weightish(source, pair_names) or (
                 target_name and _is_weight_name(target_name)
                 and not _nonzero_source_uidish(source)
                 and not isinstance(
@@ -9119,7 +9119,7 @@ def _inc042_fft_weight_lines(tree):
                 if _fft2_source(weights, pair_names) \
                         is not None:
                     continue  # outer FFT2/RFFT2 magnitude is INC047
-                if _fftn_source(weights, pair_names) \
+                if _fftn_source(weights, pair_names) is not None or _hilbert_source(weights, pair_names) \
                         is not None:
                     continue  # outer FFTN/RFFTN magnitude is INC048
                 hits = []
@@ -9159,7 +9159,7 @@ def _inc042_fft_weight_lines(tree):
                 or _dct_source(value, pair_names) is not None \
                 or _dst_source(value, pair_names) is not None \
                 or _hfft_source(value, pair_names) is not None \
-                or _dctn_source(value, pair_names) is not None or _fft2_source(value, pair_names) is not None or _fftn_source(value, pair_names) is not None
+                or _dctn_source(value, pair_names) is not None or _fft2_source(value, pair_names) is not None or _fftn_source(value, pair_names) is not None or _hilbert_source(value, pair_names) is not None
             is_fft = _fft_source(value, pair_names) \
                 is not None
             if (isinstance(value, ast.Call)
@@ -9177,7 +9177,7 @@ def _inc042_fft_weight_lines(tree):
                     or _dct_source(value, pair_names) is not None \
                     or _dst_source(value, pair_names) is not None \
                     or _hfft_source(value, pair_names) is not None \
-                    or _dctn_source(value, pair_names) is not None or _fft2_source(value, pair_names) is not None or _fftn_source(value, pair_names) is not None) \
+                    or _dctn_source(value, pair_names) is not None or _fft2_source(value, pair_names) is not None or _fftn_source(value, pair_names) is not None or _hilbert_source(value, pair_names) is not None) \
                     and not any(_is_weight_name(name)
                                 for name in names):
                 # An outer index/count/convolution/
@@ -9433,7 +9433,7 @@ def _dct_value_line(node, pair_names, target_name=None):
         # FFT2/RFFT2 magnitude of this vector is INC047
         # (the outer two-dimensional op), not here.
         return None
-    if _fftn_source(node, pair_names) is not None:
+    if _fftn_source(node, pair_names) is not None or _hilbert_source(node, pair_names) is not None:
         # FFTN/RFFTN magnitude of this vector is INC048
         # (the outer n-dimensional op), not here.
         return None
@@ -9467,7 +9467,7 @@ def _dct_value_line(node, pair_names, target_name=None):
         return None
     source = _dct_source(node, pair_names)
     if source is None and isinstance(node, ast.Call) \
-            and _call_name(node) in ("dct", "dst", "rfft", "fft", "hfft", "dctn", "dstn", "fft2", "rfft2", "fftn", "rfftn"):
+            and _call_name(node) in ("dct", "dst", "rfft", "fft", "hfft", "dctn", "dstn", "fft2", "rfft2", "fftn", "rfftn", "hilbert", "hilbert2"):
         # A DCT/FFT form this rule deliberately
         # does not prove (scores.dct, foo.dct,
         # extra arguments, missing source, a
@@ -9520,7 +9520,7 @@ def _dct_value_line(node, pair_names, target_name=None):
                 or _count_weightish(source, pair_names) \
                 or _conv_weightish(source, pair_names) \
                 or _interp_weightish(source, pair_names) \
-                or _fft_weightish(source, pair_names) or _dct_weightish(source, pair_names) or _dst_weightish(source, pair_names) or _hfft_weightish(source, pair_names) or _dctn_weightish(source, pair_names) or _fft2_weightish(source, pair_names) or _fftn_weightish(source, pair_names) or (
+                or _fft_weightish(source, pair_names) or _dct_weightish(source, pair_names) or _dst_weightish(source, pair_names) or _hfft_weightish(source, pair_names) or _dctn_weightish(source, pair_names) or _fft2_weightish(source, pair_names) or _fftn_weightish(source, pair_names) or _hilbert_weightish(source, pair_names) or (
                 target_name and _is_weight_name(target_name)
                 and not _nonzero_source_uidish(source)
                 and not isinstance(
@@ -9673,7 +9673,7 @@ def _inc043_dct_weight_lines(tree):
                 if _fft2_source(weights, pair_names) \
                         is not None:
                     continue  # outer FFT2/RFFT2 magnitude is INC047
-                if _fftn_source(weights, pair_names) \
+                if _fftn_source(weights, pair_names) is not None or _hilbert_source(weights, pair_names) \
                         is not None:
                     continue  # outer FFTN/RFFTN magnitude is INC048
                 hits = []
@@ -9713,7 +9713,7 @@ def _inc043_dct_weight_lines(tree):
                 or _dct_source(value, pair_names) is not None \
                 or _dst_source(value, pair_names) is not None \
                 or _hfft_source(value, pair_names) is not None \
-                or _dctn_source(value, pair_names) is not None or _fft2_source(value, pair_names) is not None or _fftn_source(value, pair_names) is not None
+                or _dctn_source(value, pair_names) is not None or _fft2_source(value, pair_names) is not None or _fftn_source(value, pair_names) is not None or _hilbert_source(value, pair_names) is not None
             is_dct = _dct_source(value, pair_names) \
                 is not None
             if (isinstance(value, ast.Call)
@@ -9732,7 +9732,7 @@ def _inc043_dct_weight_lines(tree):
                     or _dct_source(value, pair_names) is not None \
                     or _dst_source(value, pair_names) is not None \
                     or _hfft_source(value, pair_names) is not None \
-                    or _dctn_source(value, pair_names) is not None or _fft2_source(value, pair_names) is not None or _fftn_source(value, pair_names) is not None) \
+                    or _dctn_source(value, pair_names) is not None or _fft2_source(value, pair_names) is not None or _fftn_source(value, pair_names) is not None or _hilbert_source(value, pair_names) is not None) \
                     and not any(_is_weight_name(name)
                                 for name in names):
                 # An outer index/count/convolution/
@@ -9988,7 +9988,7 @@ def _dst_value_line(node, pair_names, target_name=None):
         # FFT2/RFFT2 magnitude of this vector is INC047
         # (the outer two-dimensional op), not here.
         return None
-    if _fftn_source(node, pair_names) is not None:
+    if _fftn_source(node, pair_names) is not None or _hilbert_source(node, pair_names) is not None:
         # FFTN/RFFTN magnitude of this vector is INC048
         # (the outer n-dimensional op), not here.
         return None
@@ -10022,7 +10022,7 @@ def _dst_value_line(node, pair_names, target_name=None):
         return None
     source = _dst_source(node, pair_names)
     if source is None and isinstance(node, ast.Call) \
-            and _call_name(node) in ("dst", "dct", "rfft", "fft", "hfft", "dctn", "dstn", "fft2", "rfft2", "fftn", "rfftn"):
+            and _call_name(node) in ("dst", "dct", "rfft", "fft", "hfft", "dctn", "dstn", "fft2", "rfft2", "fftn", "rfftn", "hilbert", "hilbert2"):
         # A DST/FFT form this rule deliberately
         # does not prove (scores.dst, foo.dst,
         # extra arguments, missing source, a
@@ -10075,7 +10075,7 @@ def _dst_value_line(node, pair_names, target_name=None):
                 or _count_weightish(source, pair_names) \
                 or _conv_weightish(source, pair_names) \
                 or _interp_weightish(source, pair_names) \
-                or _fft_weightish(source, pair_names) or _dst_weightish(source, pair_names) or _hfft_weightish(source, pair_names) or _dctn_weightish(source, pair_names) or _fft2_weightish(source, pair_names) or _fftn_weightish(source, pair_names) or _dct_weightish(source, pair_names) or (
+                or _fft_weightish(source, pair_names) or _dst_weightish(source, pair_names) or _hfft_weightish(source, pair_names) or _dctn_weightish(source, pair_names) or _fft2_weightish(source, pair_names) or _fftn_weightish(source, pair_names) or _hilbert_weightish(source, pair_names) or _dct_weightish(source, pair_names) or (
                 target_name and _is_weight_name(target_name)
                 and not _nonzero_source_uidish(source)
                 and not isinstance(
@@ -10229,7 +10229,7 @@ def _inc044_dst_weight_lines(tree):
                 if _fft2_source(weights, pair_names) \
                         is not None:
                     continue  # outer FFT2/RFFT2 magnitude is INC047
-                if _fftn_source(weights, pair_names) \
+                if _fftn_source(weights, pair_names) is not None or _hilbert_source(weights, pair_names) \
                         is not None:
                     continue  # outer FFTN/RFFTN magnitude is INC048
                 hits = []
@@ -10269,7 +10269,7 @@ def _inc044_dst_weight_lines(tree):
                 or _dst_source(value, pair_names) is not None \
                 or _dct_source(value, pair_names) is not None \
                 or _hfft_source(value, pair_names) is not None \
-                or _dctn_source(value, pair_names) is not None or _fft2_source(value, pair_names) is not None or _fftn_source(value, pair_names) is not None
+                or _dctn_source(value, pair_names) is not None or _fft2_source(value, pair_names) is not None or _fftn_source(value, pair_names) is not None or _hilbert_source(value, pair_names) is not None
             is_dst = _dst_source(value, pair_names) \
                 is not None
             if (isinstance(value, ast.Call)
@@ -10288,7 +10288,7 @@ def _inc044_dst_weight_lines(tree):
                     or _dst_source(value, pair_names) is not None \
                     or _dct_source(value, pair_names) is not None \
                     or _hfft_source(value, pair_names) is not None \
-                    or _dctn_source(value, pair_names) is not None or _fft2_source(value, pair_names) is not None or _fftn_source(value, pair_names) is not None) \
+                    or _dctn_source(value, pair_names) is not None or _fft2_source(value, pair_names) is not None or _fftn_source(value, pair_names) is not None or _hilbert_source(value, pair_names) is not None) \
                     and not any(_is_weight_name(name)
                                 for name in names):
                 # An outer index/count/convolution/
@@ -10576,7 +10576,7 @@ def _hfft_value_line(node, pair_names, target_name=None):
         return None
     source = _hfft_source(node, pair_names)
     if source is None and isinstance(node, ast.Call) \
-            and _call_name(node) in ("hfft", "dct", "dst", "rfft", "fft", "dctn", "dstn", "fft2", "rfft2", "fftn", "rfftn"):
+            and _call_name(node) in ("hfft", "dct", "dst", "rfft", "fft", "dctn", "dstn", "fft2", "rfft2", "fftn", "rfftn", "hilbert", "hilbert2"):
         # A HFFT/FFT form this rule deliberately
         # does not prove (scores.hfft, foo.hfft,
         # extra arguments, missing source, a
@@ -10629,7 +10629,7 @@ def _hfft_value_line(node, pair_names, target_name=None):
                 or _count_weightish(source, pair_names) \
                 or _conv_weightish(source, pair_names) \
                 or _interp_weightish(source, pair_names) \
-                or _fft_weightish(source, pair_names) or _hfft_weightish(source, pair_names) or _dctn_weightish(source, pair_names) or _fft2_weightish(source, pair_names) or _fftn_weightish(source, pair_names) or _dct_weightish(source, pair_names) or _dst_weightish(source, pair_names) or (
+                or _fft_weightish(source, pair_names) or _hfft_weightish(source, pair_names) or _dctn_weightish(source, pair_names) or _fft2_weightish(source, pair_names) or _fftn_weightish(source, pair_names) or _hilbert_weightish(source, pair_names) or _dct_weightish(source, pair_names) or _dst_weightish(source, pair_names) or (
                 target_name and _is_weight_name(target_name)
                 and not _nonzero_source_uidish(source)
                 and not isinstance(
@@ -10784,7 +10784,7 @@ def _inc045_hfft_weight_lines(tree):
                 if _fft2_source(weights, pair_names) \
                         is not None:
                     continue  # outer FFT2/RFFT2 magnitude is INC047
-                if _fftn_source(weights, pair_names) \
+                if _fftn_source(weights, pair_names) is not None or _hilbert_source(weights, pair_names) \
                         is not None:
                     continue  # outer FFTN/RFFTN magnitude is INC048
                 hits = []
@@ -10824,7 +10824,7 @@ def _inc045_hfft_weight_lines(tree):
                 or _hfft_source(value, pair_names) is not None \
                 or _dst_source(value, pair_names) is not None \
                 or _dct_source(value, pair_names) is not None \
-                or _dctn_source(value, pair_names) is not None or _fft2_source(value, pair_names) is not None or _fftn_source(value, pair_names) is not None
+                or _dctn_source(value, pair_names) is not None or _fft2_source(value, pair_names) is not None or _fftn_source(value, pair_names) is not None or _hilbert_source(value, pair_names) is not None
             is_hfft = _hfft_source(value, pair_names) \
                 is not None
             if (isinstance(value, ast.Call)
@@ -10843,7 +10843,7 @@ def _inc045_hfft_weight_lines(tree):
                     or _hfft_source(value, pair_names) is not None \
                     or _dst_source(value, pair_names) is not None \
                     or _dct_source(value, pair_names) is not None \
-                    or _dctn_source(value, pair_names) is not None or _fft2_source(value, pair_names) is not None or _fftn_source(value, pair_names) is not None) \
+                    or _dctn_source(value, pair_names) is not None or _fft2_source(value, pair_names) is not None or _fftn_source(value, pair_names) is not None or _hilbert_source(value, pair_names) is not None) \
                     and not any(_is_weight_name(name)
                                 for name in names):
                 # An outer index/count/convolution/
@@ -11145,7 +11145,7 @@ def _dctn_value_line(node, pair_names, target_name=None):
         return None
     source = _dctn_source(node, pair_names)
     if source is None and isinstance(node, ast.Call) \
-            and _call_name(node) in ("dctn", "dstn", "hfft", "dct", "dst", "rfft", "fft", "fft2", "rfft2", "fftn", "rfftn"):
+            and _call_name(node) in ("dctn", "dstn", "hfft", "dct", "dst", "rfft", "fft", "fft2", "rfft2", "fftn", "rfftn", "hilbert", "hilbert2"):
         # A DCTN/DSTN/FFT form this rule deliberately
         # does not prove (scores.dctn, foo.dctn,
         # extra arguments, missing source, a
@@ -11198,7 +11198,7 @@ def _dctn_value_line(node, pair_names, target_name=None):
                 or _count_weightish(source, pair_names) \
                 or _conv_weightish(source, pair_names) \
                 or _interp_weightish(source, pair_names) \
-                or _fft_weightish(source, pair_names) or _dctn_weightish(source, pair_names) or _fft2_weightish(source, pair_names) or _fftn_weightish(source, pair_names) or _dct_weightish(source, pair_names) or _dst_weightish(source, pair_names) or _hfft_weightish(source, pair_names) or (
+                or _fft_weightish(source, pair_names) or _dctn_weightish(source, pair_names) or _fft2_weightish(source, pair_names) or _fftn_weightish(source, pair_names) or _hilbert_weightish(source, pair_names) or _dct_weightish(source, pair_names) or _dst_weightish(source, pair_names) or _hfft_weightish(source, pair_names) or (
                 target_name and _is_weight_name(target_name)
                 and not _nonzero_source_uidish(source)
                 and not isinstance(
@@ -11353,7 +11353,7 @@ def _inc046_dctn_weight_lines(tree):
                 if _fft2_source(weights, pair_names) \
                         is not None:
                     continue  # outer FFT2/RFFT2 magnitude is INC047
-                if _fftn_source(weights, pair_names) \
+                if _fftn_source(weights, pair_names) is not None or _hilbert_source(weights, pair_names) \
                         is not None:
                     continue  # outer FFTN/RFFTN magnitude is INC048
                 hits = []
@@ -11390,7 +11390,7 @@ def _inc046_dctn_weight_lines(tree):
                 or _conv_source(value, pair_names) is not None \
                 or _interp_source(value, pair_names) is not None \
                 or _fft_source(value, pair_names) is not None \
-                or _dctn_source(value, pair_names) is not None or _fft2_source(value, pair_names) is not None or _fftn_source(value, pair_names) is not None \
+                or _dctn_source(value, pair_names) is not None or _fft2_source(value, pair_names) is not None or _fftn_source(value, pair_names) is not None or _hilbert_source(value, pair_names) is not None \
                 or _hfft_source(value, pair_names) is not None \
                 or _dst_source(value, pair_names) is not None \
                 or _dct_source(value, pair_names) is not None
@@ -11409,7 +11409,7 @@ def _inc046_dctn_weight_lines(tree):
                     or _interp_source(value, pair_names)
                     is not None
                     or _fft_source(value, pair_names) is not None \
-                    or _dctn_source(value, pair_names) is not None or _fft2_source(value, pair_names) is not None or _fftn_source(value, pair_names) is not None \
+                    or _dctn_source(value, pair_names) is not None or _fft2_source(value, pair_names) is not None or _fftn_source(value, pair_names) is not None or _hilbert_source(value, pair_names) is not None \
                     or _hfft_source(value, pair_names) is not None \
                     or _dst_source(value, pair_names) is not None \
                     or _dct_source(value, pair_names) is not None) \
@@ -11758,7 +11758,7 @@ def _fft2_value_line(node, pair_names, target_name=None):
         return None
     source = _fft2_source(node, pair_names)
     if source is None and isinstance(node, ast.Call) \
-            and _call_name(node) in ("fft2", "rfft2", "fftn", "rfftn", "dctn", "dstn", "hfft", "dct", "dst", "rfft", "fft"):
+            and _call_name(node) in ("fft2", "rfft2", "fftn", "rfftn", "hilbert", "hilbert2", "dctn", "dstn", "hfft", "dct", "dst", "rfft", "fft"):
         # An FFT2/RFFT2/transform form this rule deliberately
         # does not prove (scores.fft2, foo.fft2,
         # extra arguments, missing source, a
@@ -11811,7 +11811,7 @@ def _fft2_value_line(node, pair_names, target_name=None):
                 or _count_weightish(source, pair_names) \
                 or _conv_weightish(source, pair_names) \
                 or _interp_weightish(source, pair_names) \
-                or _fft_weightish(source, pair_names) or _fft2_weightish(source, pair_names) or _fftn_weightish(source, pair_names) or _dctn_weightish(source, pair_names) or _dct_weightish(source, pair_names) or _dst_weightish(source, pair_names) or _hfft_weightish(source, pair_names) or (
+                or _fft_weightish(source, pair_names) or _fft2_weightish(source, pair_names) or _fftn_weightish(source, pair_names) or _hilbert_weightish(source, pair_names) or _dctn_weightish(source, pair_names) or _dct_weightish(source, pair_names) or _dst_weightish(source, pair_names) or _hfft_weightish(source, pair_names) or (
                 target_name and _is_weight_name(target_name)
                 and not _nonzero_source_uidish(source)
                 and not isinstance(
@@ -11968,7 +11968,7 @@ def _inc047_fft2_weight_lines(tree):
                 if _dctn_source(weights, pair_names) \
                         is not None:
                     continue  # outer DCTN/DSTN magnitude is INC046
-                if _fftn_source(weights, pair_names) \
+                if _fftn_source(weights, pair_names) is not None or _hilbert_source(weights, pair_names) \
                         is not None:
                     continue  # outer FFTN/RFFTN magnitude is INC048
                 hits = []
@@ -12005,7 +12005,7 @@ def _inc047_fft2_weight_lines(tree):
                 or _conv_source(value, pair_names) is not None \
                 or _interp_source(value, pair_names) is not None \
                 or _fft_source(value, pair_names) is not None \
-                or _fft2_source(value, pair_names) is not None or _fftn_source(value, pair_names) is not None or _dctn_source(value, pair_names) is not None \
+                or _fft2_source(value, pair_names) is not None or _fftn_source(value, pair_names) is not None or _hilbert_source(value, pair_names) is not None or _dctn_source(value, pair_names) is not None \
                 or _hfft_source(value, pair_names) is not None \
                 or _dst_source(value, pair_names) is not None \
                 or _dct_source(value, pair_names) is not None
@@ -12024,7 +12024,7 @@ def _inc047_fft2_weight_lines(tree):
                     or _interp_source(value, pair_names)
                     is not None
                     or _fft_source(value, pair_names) is not None \
-                    or _fft2_source(value, pair_names) is not None or _fftn_source(value, pair_names) is not None or _dctn_source(value, pair_names) is not None \
+                    or _fft2_source(value, pair_names) is not None or _fftn_source(value, pair_names) is not None or _hilbert_source(value, pair_names) is not None or _dctn_source(value, pair_names) is not None \
                     or _hfft_source(value, pair_names) is not None \
                     or _dst_source(value, pair_names) is not None \
                     or _dct_source(value, pair_names) is not None) \
@@ -12352,6 +12352,10 @@ def _fftn_value_line(node, pair_names, target_name=None):
         # FFT2/RFFT2 magnitude of this vector is INC047
         # (the outer two-dimensional op), not here.
         return None
+    if _hilbert_source(node, pair_names) is not None:
+        # Hilbert envelope of this vector is INC049
+        # (the outer analytic-signal op), not here.
+        return None
     if _functional_sort_source(node, pair_names) is not None \
             or _permutation_source(node, pair_names) is not None:
         return None
@@ -12382,7 +12386,7 @@ def _fftn_value_line(node, pair_names, target_name=None):
         return None
     source = _fftn_source(node, pair_names)
     if source is None and isinstance(node, ast.Call) \
-            and _call_name(node) in ("fftn", "rfftn", "fft2", "rfft2", "dctn", "dstn", "hfft", "dct", "dst", "rfft", "fft"):
+            and _call_name(node) in ("hilbert", "hilbert2", "fftn", "rfftn", "fft2", "rfft2", "dctn", "dstn", "hfft", "dct", "dst", "rfft", "fft"):
         # An FFTN/RFFTN/transform form this rule deliberately
         # does not prove (scores.fftn, foo.fftn,
         # extra arguments, missing source, a
@@ -12435,7 +12439,7 @@ def _fftn_value_line(node, pair_names, target_name=None):
                 or _count_weightish(source, pair_names) \
                 or _conv_weightish(source, pair_names) \
                 or _interp_weightish(source, pair_names) \
-                or _fft_weightish(source, pair_names) or _fftn_weightish(source, pair_names) or _fft2_weightish(source, pair_names) or _dctn_weightish(source, pair_names) or _dct_weightish(source, pair_names) or _dst_weightish(source, pair_names) or _hfft_weightish(source, pair_names) or (
+                or _fft_weightish(source, pair_names) or _fftn_weightish(source, pair_names) or _hilbert_weightish(source, pair_names) or _fft2_weightish(source, pair_names) or _dctn_weightish(source, pair_names) or _dct_weightish(source, pair_names) or _dst_weightish(source, pair_names) or _hfft_weightish(source, pair_names) or (
                 target_name and _is_weight_name(target_name)
                 and not _nonzero_source_uidish(source)
                 and not isinstance(
@@ -12596,6 +12600,9 @@ def _inc048_fftn_weight_lines(tree):
                 if _fft2_source(weights, pair_names) \
                         is not None:
                     continue  # outer FFT2/RFFT2 magnitude is INC047
+                if _hilbert_source(weights, pair_names) \
+                        is not None:
+                    continue  # outer Hilbert envelope is INC049
                 hits = []
                 direct = _fftn_value_line(
                     weights, pair_names, "weights")
@@ -12630,7 +12637,7 @@ def _inc048_fftn_weight_lines(tree):
                 or _conv_source(value, pair_names) is not None \
                 or _interp_source(value, pair_names) is not None \
                 or _fft_source(value, pair_names) is not None \
-                or _fftn_source(value, pair_names) is not None or _fft2_source(value, pair_names) is not None or _dctn_source(value, pair_names) is not None \
+                or _fftn_source(value, pair_names) is not None or _hilbert_source(value, pair_names) is not None or _fft2_source(value, pair_names) is not None or _dctn_source(value, pair_names) is not None \
                 or _hfft_source(value, pair_names) is not None \
                 or _dst_source(value, pair_names) is not None \
                 or _dct_source(value, pair_names) is not None
@@ -12649,7 +12656,7 @@ def _inc048_fftn_weight_lines(tree):
                     or _interp_source(value, pair_names)
                     is not None
                     or _fft_source(value, pair_names) is not None \
-                    or _fftn_source(value, pair_names) is not None or _fft2_source(value, pair_names) is not None or _dctn_source(value, pair_names) is not None \
+                    or _fftn_source(value, pair_names) is not None or _hilbert_source(value, pair_names) is not None or _fft2_source(value, pair_names) is not None or _dctn_source(value, pair_names) is not None \
                     or _hfft_source(value, pair_names) is not None \
                     or _dst_source(value, pair_names) is not None \
                     or _dct_source(value, pair_names) is not None) \
@@ -12729,6 +12736,638 @@ def _inc048_fftn_weight_lines(tree):
                                set(pair_names),
                                set(permuted_names))
     return lines
+
+def _hilbert_source(node, pair_names):
+    """Source expr of a provable Hilbert analytic-signal vector.
+
+    Forms: scipy.signal.hilbert(scores) /
+    signal.hilbert(scores) / scipy.signal.hilbert2(scores),
+    with an x= keyword, plus the envelope/phase spellings
+    abs(...), np.square(...), np.abs(...) ** 2,
+    np.power(..., 2), np.sqrt(np.abs(...)), the
+    imaginary (quadrature) component (spec.imag,
+    np.imag(spec)), the phase np.angle(spec), and
+    np.hypot(spec.real, spec.imag). The Hilbert
+    transform treats the score vector as a signal in
+    UID order -- an order with no meaning between
+    miners -- and returns a complex analytic signal
+    whose every entry mixes every miner; the envelope
+    magnitude is not any one miner's score. Distinct
+    from INC040 (a kernel mixes neighbouring miners),
+    INC041 (resampling), and INC042-INC048 (frequency
+    coefficients; here the analytic-signal envelope in
+    the miner positions). Not provable here: the real
+    component (hilbert(scores).real / np.real(...) is
+    the original signal itself, an identity), scores
+    .hilbert() / foo.hilbert / np.hilbert /
+    torch.hilbert / scipy.fft.hilbert (no such APIs),
+    extra positional arguments beyond the real
+    signatures (hilbert x, N, axis; hilbert2 x, N), an
+    axis= keyword on hilbert2, an axis other than the
+    provable miner axis (0 or -1; axis is the third
+    positional), unknown keywords, a missing source,
+    and uid/weight pairs as the source.
+    """
+    if isinstance(node, ast.Attribute) and node.attr == "imag":
+        return _hilbert_source(node.value, pair_names)
+    if isinstance(node, ast.Attribute) and node.attr == "real":
+        # The real part of the analytic signal is the
+        # original signal itself: an identity, clean.
+        return None
+    if isinstance(node, ast.BinOp) \
+            and isinstance(node.op, ast.Pow) \
+            and _number_literal_value(node.right) == 2:
+        return _hilbert_source(node.left, pair_names)
+    if not isinstance(node, ast.Call):
+        return None
+    name = _call_name(node)
+    if name in ("abs", "absolute", "square", "sqrt",
+                "imag", "angle"):
+        if len(node.args) != 1:
+            return None
+        return _hilbert_source(node.args[0], pair_names)
+    if name == "real":
+        return None
+    if name == "power":
+        if len(node.args) != 2 \
+                or _number_literal_value(node.args[1]) != 2:
+            return None
+        return _hilbert_source(node.args[0], pair_names)
+    if name == "hypot":
+        for arg in node.args:
+            source = _hilbert_source(arg, pair_names)
+            if source is not None:
+                return source
+        return None
+    if not isinstance(node.func, ast.Attribute) \
+            or node.func.attr not in ("hilbert", "hilbert2"):
+        return None
+    receiver = node.func.value
+    if isinstance(receiver, ast.Name) \
+            and receiver.id == "signal":
+        pass
+    elif isinstance(receiver, ast.Attribute) \
+            and receiver.attr == "signal" \
+            and isinstance(receiver.value, ast.Name) \
+            and receiver.value.id == "scipy":
+        pass
+    else:
+        return None
+    two_d = node.func.attr == "hilbert2"
+    if len(node.args) > (2 if two_d else 3):
+        return None
+    keywords = {kw.arg: kw.value for kw in node.keywords}
+    if set(keywords) - ({"x", "N"} if two_d
+                        else {"x", "N", "axis"}):
+        return None
+    if node.args and "x" in keywords:
+        return None
+    source = node.args[0] if node.args else keywords.get("x")
+    if source is None:
+        return None
+    if not two_d:
+        axis = node.args[2] if len(node.args) >= 3 \
+            else keywords.get("axis")
+        if axis is not None and _literal_int(axis) not in (0, -1):
+            return None
+    if isinstance(source, ast.Call) \
+            and _call_name(source) == "zip":
+        return None
+    if isinstance(source, ast.Name) \
+            and source.id in pair_names:
+        return None
+    return source
+
+
+def _hilbert_weightish(node, pair_names):
+    """True for a Hilbert analytic-signal vector of weights/scores."""
+    source = _hilbert_source(node, pair_names)
+    return source is not None \
+        and _nonzero_source_weightish(source)
+
+
+def _hilbert_value_line(node, pair_names, target_name=None):
+    """Line of an Hilbert analytic-signal vector producing this value.
+
+    Unwraps conversion/normalization wrappers
+    (list(np.abs(scipy.signal.hilbert(scores))),
+    normalize(np.abs(scipy.signal.hilbert(scores))),
+    .tolist(), np.abs(scipy.signal.hilbert(scores)) /
+    len(scores), [float(w) for w in
+    np.abs(scipy.signal.hilbert(scores))]). A reduction/
+    extraction wrapper carries no pairing:
+    len(...), sum(...), np.mean(...),
+    np.argmax(np.abs(scipy.signal.hilbert(scores))) (the
+    dominant entry, for analysis), and one
+    element (np.abs(scipy.signal.hilbert(scores))[-1]) are
+    clean, as is a Hilbert transform only for logging -- it
+    never reaches set_weights as values. The real
+    component (scipy.signal.hilbert(scores).real) is
+    the original signal itself and is clean, as is
+    an inverse transform back to the miner domain.
+    Sorting/reversing/slicing/filtering/
+    deduplicating/merging/repeating/rolling/
+    accumulating/differencing the analytic-signal vector
+    (or taking its gradient or argsorting/
+    argpartitioning/partitioning/nonzero-ing/
+    binning/counting/convolving/interpolating/
+    transforming it) is INC022-INC048, not a second
+    finding here; a bare already-transformed source
+    inside the Hilbert transform
+    (np.abs(scipy.signal.hilbert(np.cumsum(scores))))
+    likewise stays the inner transform's rule. A
+    Hilbert transform of an argsort/argpartition/
+    partition/nonzero/bin/count/convolution/
+    interpolation/FFT/DCT/DST/HFFT/DCTN/DSTN/FFT2/
+    RFFT2/FFTN/RFFTN result is this rule (the outer
+    analytic-signal op). The source must name weights/scores (or
+    land in a weight/score target from a non-UID,
+    non-literal source), so transforming an
+    unknown series through a neutral variable, one
+    value extracted per miner from that miner's
+    own history, and transforming the UID list
+    itself stay clean.
+    """
+    if node is None:
+        return None
+    if isinstance(node, ast.Call) and _call_name(node) in (
+            "sum", "len", "min", "max", "any", "all", "bool",
+            "take", "index_select", "gather", "zip",
+            "argmax", "argmin", "mean", "median", "std",
+            "var", "average", "norm"):
+        return None
+    if isinstance(node, ast.Call) and _call_name(node) in (
+            "irfft", "ifft", "ihfft", "idct", "idst",
+            "idctn", "idstn", "ifft2", "irfft2", "ifftn", "irfftn"):
+        # The inverse transform returns to the miner
+        # domain (round-trip / n-dimensional filtering).
+        return None
+    if isinstance(node, ast.Attribute) and node.attr == "real" \
+            and _hilbert_source(node.value, pair_names) \
+            is not None:
+        # hilbert(scores).real is the original signal
+        # itself: an identity, not the envelope.
+        return None
+    if isinstance(node, ast.Call) and _call_name(node) == "real" \
+            and len(node.args) == 1 \
+            and isinstance(node.args[0], ast.Call) \
+            and isinstance(node.args[0].func, ast.Attribute) \
+            and node.args[0].func.attr in ("hilbert", "hilbert2") \
+            and _hilbert_source(node.args[0], pair_names) \
+            is not None:
+        # np.real(hilbert(scores)) is likewise the
+        # original signal itself.
+        return None
+    if isinstance(node, ast.Call) and _call_name(node) in (
+            "argsort", "argpartition", "partition"):
+        # Argsorting/argpartitioning/partitioning a
+        # analytic-signal vector is INC033/INC035/INC036
+        # (the outer op), not a second finding here.
+        return None
+    if _nonzero_source(node, pair_names) is not None:
+        # Nonzero indices of an analytic-signal vector are
+        # INC037 (the outer index op), not here.
+        return None
+    if _bin_source(node, pair_names) is not None:
+        # Bin indices of an analytic-signal vector are
+        # INC038 (the outer index op), not here.
+        return None
+    if _count_source(node, pair_names) is not None:
+        # Per-bin counts of an analytic-signal vector are
+        # INC039 (the outer count op), not here.
+        return None
+    if _conv_source(node, pair_names) is not None:
+        # Convolution/correlation of a magnitude
+        # vector is INC040 (the outer mixing op),
+        # not here.
+        return None
+    if _interp_source(node, pair_names) is not None:
+        # Interpolation of an analytic-signal vector is
+        # INC041 (the outer resampling op), not here.
+        return None
+    if _fft_source(node, pair_names) is not None:
+        # FFT magnitude of this vector is INC042
+        # (the outer frequency op), not here.
+        return None
+    if _dct_source(node, pair_names) is not None:
+        # DCT magnitude of this vector is INC043
+        # (the outer cosine op), not here.
+        return None
+    if _dst_source(node, pair_names) is not None:
+        # DST magnitude of this vector is INC044
+        # (the outer sine op), not here.
+        return None
+    if _hfft_source(node, pair_names) is not None:
+        # HFFT magnitude of this vector is INC045
+        # (the outer Hermitian op), not here.
+        return None
+    if _dctn_source(node, pair_names) is not None:
+        # DCTN/DSTN magnitude of this vector is INC046
+        # (the outer n-dimensional op), not here.
+        return None
+    if _fft2_source(node, pair_names) is not None:
+        # FFT2/RFFT2 magnitude of this vector is INC047
+        # (the outer two-dimensional op), not here.
+        return None
+    if _fftn_source(node, pair_names) is not None:
+        # FFTN/RFFTN magnitude of this vector is INC048
+        # (the outer n-dimensional op), not here.
+        return None
+    if _functional_sort_source(node, pair_names) is not None \
+            or _permutation_source(node, pair_names) is not None:
+        return None
+    if _dedup_source(node, pair_names) is not None:
+        return None
+    if _resize_source(node, pair_names) is not None:
+        return None
+    if isinstance(node, ast.Call) and _call_name(node) in (
+            "filter", "masked_select", "compress", "topk"):
+        return None
+    if _merge_segments(node, pair_names) is not None:
+        return None
+    if _repeat_source(node, pair_names) is not None \
+            or _roll_source(node, pair_names) is not None \
+            or _cum_source(node, pair_names) is not None:
+        return None
+    if isinstance(node, (ast.ListComp, ast.SetComp,
+                         ast.GeneratorExp, ast.Subscript)) \
+            and _filtered_value_line(
+                node, pair_names, target_name) is not None:
+        return None
+    if isinstance(node, ast.Subscript) \
+            and _literal_int(node.slice) is not None \
+            and _hilbert_source(node.value, pair_names) \
+            is not None:
+        # One element of an analytic-signal vector is a
+        # scalar extraction, not the whole vector.
+        return None
+    source = _hilbert_source(node, pair_names)
+    if source is None and isinstance(node, ast.Call) \
+            and _call_name(node) in ("hilbert", "hilbert2", "fftn", "rfftn", "fft2", "rfft2", "dctn", "dstn", "hfft", "dct", "dst", "rfft", "fft"):
+        # A Hilbert/transform form this rule deliberately
+        # does not prove (scores.hilbert, foo.hilbert,
+        # extra arguments, missing source, a
+        # non-miner axis): do not unwrap into its
+        # argument and flag an inner call.
+        return None
+    if source is not None:
+        if _sorted_value_line(source, pair_names,
+                              target_name) is not None \
+                or _permuted_value_line(
+                    source, pair_names, target_name) \
+                is not None \
+                or _resized_value_line(
+                    source, pair_names, target_name) \
+                is not None \
+                or _filtered_value_line(
+                    source, pair_names, target_name) \
+                is not None \
+                or _dedup_value_line(
+                    source, pair_names, target_name) \
+                is not None \
+                or _merged_value_line(
+                    source, pair_names, target_name) \
+                is not None \
+                or _repeated_value_line(
+                    source, pair_names, target_name) \
+                is not None \
+                or _rolled_value_line(
+                    source, pair_names, target_name) \
+                is not None \
+                or _cumsum_value_line(
+                    source, pair_names, target_name) \
+                is not None \
+                or _cumprod_value_line(
+                    source, pair_names, target_name) \
+                is not None \
+                or _diff_value_line(
+                    source, pair_names, target_name) \
+                is not None \
+                or _gradient_value_line(
+                    source, pair_names, target_name) \
+                is not None:
+            return None
+        if _nonzero_source_weightish(source) \
+                or _argsort_weightish(source, pair_names) \
+                or _argpartition_weightish(source, pair_names) \
+                or _partition_weightish(source, pair_names) \
+                or _nonzero_weightish(source, pair_names) \
+                or _bin_weightish(source, pair_names) \
+                or _count_weightish(source, pair_names) \
+                or _conv_weightish(source, pair_names) \
+                or _interp_weightish(source, pair_names) \
+                or _fft_weightish(source, pair_names) or _fftn_weightish(source, pair_names) or _hilbert_weightish(source, pair_names) or _fft2_weightish(source, pair_names) or _dctn_weightish(source, pair_names) or _dct_weightish(source, pair_names) or _dst_weightish(source, pair_names) or _hfft_weightish(source, pair_names) or (
+                target_name and _is_weight_name(target_name)
+                and not _nonzero_source_uidish(source)
+                and not isinstance(
+                    source, (ast.List, ast.Tuple))):
+            return node.lineno
+        return None
+    if isinstance(node, (ast.ListComp, ast.GeneratorExp)):
+        if any(gen.ifs for gen in node.generators):
+            return None  # filtering the result is INC025
+        if _comp_index_use(node):
+            return None
+        for gen in node.generators:
+            line = _hilbert_value_line(gen.iter, pair_names,
+                                   target_name)
+            if line is not None:
+                return line
+        return None
+    if isinstance(node, ast.Subscript):
+        # tier_weights[idx] maps indices to weights
+        # (clean); only the subscripted value itself
+        # can be an Hilbert analytic-signal vector.
+        return _hilbert_value_line(node.value, pair_names,
+                               target_name)
+    if isinstance(node, (ast.List, ast.Tuple)):
+        for elt in node.elts:
+            value = elt.value if isinstance(elt, ast.Starred) \
+                else elt
+            line = _hilbert_value_line(value, pair_names,
+                                   target_name)
+            if line is not None:
+                return line
+        return None
+    if isinstance(node, (ast.BinOp, ast.UnaryOp)):
+        for child in ast.iter_child_nodes(node):
+            if isinstance(child, ast.expr):
+                line = _hilbert_value_line(child, pair_names,
+                                       target_name)
+                if line is not None:
+                    return line
+        return None
+    if isinstance(node, ast.Attribute):
+        return _hilbert_value_line(node.value, pair_names,
+                               target_name)
+    if isinstance(node, ast.Call):
+        parts = []
+        if isinstance(node.func, ast.Attribute):
+            parts.append(node.func.value)
+        parts.extend(node.args)
+        parts.extend(kw.value for kw in node.keywords)
+        for part in parts:
+            line = _hilbert_value_line(part, pair_names,
+                                   target_name)
+            if line is not None:
+                return line
+    return None
+
+
+def _inc049_hilbert_weight_lines(tree):
+    """Hilbert analytic-signal lines whose result reaches set_weights.
+
+    Sending the Hilbert transform of the scores themselves as
+    weights -- weights = np.abs(scipy.signal.hilbert(scores))
+    -- replaces each miner's weight with an
+    analytic-signal envelope value: every entry
+    mixes every miner in UID order, an order with no
+    meaning between miners, and entries are complex.
+    Distinct from INC040 (a kernel mixes
+    neighbouring miners; here the whole vector
+    becomes an analytic signal), INC041
+    (the series resampled at query points),
+    INC042 (one-dimensional frequency-bin magnitudes),
+    INC043 (cosine coefficients), INC044 (sine
+    coefficients), INC045 (Hermitian spectrum), and
+    INC046 (n-dimensional DCT/DST coefficients),
+    INC047 (two-dimensional FFT coefficients), and
+    INC048 (n-dimensional FFT coefficients; here the
+    analytic-signal envelope). Narrow
+    flow-based trigger per scope, in source order:
+    only provable scipy.signal hilbert/hilbert2 forms
+    fire, the analytic-signal vector must reach a
+    set_weights weights argument as values, and a
+    Hilbert transform only for
+    logging/analysis (including a
+    dominant-entry argmax or a mean
+    entry), one value extracted per miner
+    from that miner's own history, the real
+    component back to the original signal, and
+    reassigning plain weights are not flagged.
+    Transforming on the UID side does not suppress
+    it: those values are unrelated.
+    """
+    parents = {}
+    for node in ast.walk(tree):
+        for child in ast.iter_child_nodes(node):
+            parents[child] = node
+
+    def scope_of(node):
+        ancestor = node
+        while ancestor in parents:
+            ancestor = parents[ancestor]
+            if isinstance(ancestor, (ast.FunctionDef,
+                                     ast.AsyncFunctionDef,
+                                     ast.ClassDef, ast.Module)):
+                return ancestor
+        return tree
+
+    events = {}
+    for node in ast.walk(tree):
+        if isinstance(node, (ast.Assign, ast.AnnAssign,
+                             ast.AugAssign)):
+            if node.value is not None:
+                events.setdefault(id(scope_of(node)), []).append(node)
+        elif isinstance(node, ast.Call) \
+                and _call_name(node) == "set_weights":
+            events.setdefault(id(scope_of(node)), []).append(node)
+
+    def run_scope(scope_events, tainted, pair_names,
+                  permuted_names):
+        lines = []
+        for node in sorted(scope_events,
+                           key=lambda n: (n.lineno, n.col_offset)):
+            if isinstance(node, ast.Call):  # set_weights
+                weights = _weights_arg(node)
+                if isinstance(weights, ast.Call) \
+                        and _call_name(weights) in (
+                            "argsort", "argpartition",
+                            "partition"):
+                    continue  # outer op INC033/INC035/INC036
+                if _nonzero_source(weights, pair_names) \
+                        is not None:
+                    continue  # outer nonzero is INC037
+                if _bin_source(weights, pair_names) \
+                        is not None:
+                    continue  # outer bin index is INC038
+                if _count_source(weights, pair_names) \
+                        is not None:
+                    continue  # outer count is INC039
+                if _conv_source(weights, pair_names) \
+                        is not None:
+                    continue  # outer convolution is INC040
+                if _interp_source(weights, pair_names) \
+                        is not None:
+                    continue  # outer interpolation is INC041
+                if _fft_source(weights, pair_names) \
+                        is not None:
+                    continue  # outer FFT magnitude is INC042
+                if _dct_source(weights, pair_names) \
+                        is not None:
+                    continue  # outer DCT magnitude is INC043
+                if _dst_source(weights, pair_names) \
+                        is not None:
+                    continue  # outer DST magnitude is INC044
+                if _hfft_source(weights, pair_names) \
+                        is not None:
+                    continue  # outer HFFT magnitude is INC045
+                if _dctn_source(weights, pair_names) \
+                        is not None:
+                    continue  # outer DCTN/DSTN magnitude is INC046
+                if _fft2_source(weights, pair_names) \
+                        is not None:
+                    continue  # outer FFT2/RFFT2 magnitude is INC047
+                if _fftn_source(weights, pair_names) \
+                        is not None:
+                    continue  # outer FFTN/RFFTN magnitude is INC048
+                hits = []
+                direct = _hilbert_value_line(
+                    weights, pair_names, "weights")
+                if direct is not None:
+                    hits.append(direct)
+                if weights is not None:
+                    hits += [tainted[name] for name in
+                             _value_referenced_names(weights)
+                             if name in tainted]
+                if hits:
+                    lines.append(min(hits))
+                continue
+            targets = node.targets if isinstance(node, ast.Assign) \
+                else [node.target]
+            names = [t.id for t in targets
+                     if isinstance(t, ast.Name)]
+            value = node.value
+            has_zip = any(isinstance(sub, ast.Call)
+                          and _call_name(sub) == "zip"
+                          for sub in ast.walk(value))
+            if has_zip:
+                pair_names.update(names)
+            referenced = _value_referenced_names(value)
+            is_permuted = _argsort_source(value, pair_names) \
+                is not None or _argpartition_source(
+                    value, pair_names) is not None \
+                or _partition_source(value, pair_names) \
+                is not None or _nonzero_source(
+                    value, pair_names) is not None \
+                or _bin_source(value, pair_names) is not None \
+                or _count_source(value, pair_names) is not None \
+                or _conv_source(value, pair_names) is not None \
+                or _interp_source(value, pair_names) is not None \
+                or _fft_source(value, pair_names) is not None \
+                or _fftn_source(value, pair_names) is not None or _hilbert_source(value, pair_names) is not None or _fft2_source(value, pair_names) is not None or _dctn_source(value, pair_names) is not None \
+                or _hfft_source(value, pair_names) is not None \
+                or _dst_source(value, pair_names) is not None \
+                or _dct_source(value, pair_names) is not None
+            is_hilbert = _hilbert_source(value, pair_names) \
+                is not None
+            if (isinstance(value, ast.Call)
+                    and _call_name(value) in (
+                        "argsort", "argpartition",
+                        "partition", "nonzero",
+                        "flatnonzero", "argwhere",
+                        "searchsorted", "digitize",
+                        "bucketize", "bincount",
+                        "histogram", "histc")
+                    or _conv_source(value, pair_names)
+                    is not None
+                    or _interp_source(value, pair_names)
+                    is not None
+                    or _fft_source(value, pair_names) is not None \
+                    or _fftn_source(value, pair_names) is not None or _hilbert_source(value, pair_names) is not None or _fft2_source(value, pair_names) is not None or _dctn_source(value, pair_names) is not None \
+                    or _hfft_source(value, pair_names) is not None \
+                    or _dst_source(value, pair_names) is not None \
+                    or _dct_source(value, pair_names) is not None) \
+                    and not any(_is_weight_name(name)
+                                for name in names):
+                # An outer index/count/convolution/
+                # interpolation/transform op on an
+                # analytic-signal vector
+                # vector into a neutral variable
+                # carries that op's taint, not this
+                # rule's; transforming into a neutral
+                # variable is this rule's own taint
+                # (is_hilbert below). Reassigning the
+                # weight vector itself keeps the
+                # earlier taint, as with every other
+                # transform in the chain.
+                if not is_hilbert:
+                    referenced = set()
+            if isinstance(value, ast.Call) \
+                    and _call_name(value) in (
+                        "irfft", "ifft", "ihfft", "idct", "idst",
+                        "idctn", "idstn", "ifft2", "irfft2", "ifftn", "irfftn",
+                        "sum", "len", "min", "max",
+                        "argmax", "argmin", "mean",
+                        "median", "std", "var",
+                        "average", "norm"):
+                # The inverse transform returns to
+                # the miner domain and a reduction
+                # is one analysis value: neither
+                # carries the analytic-signal taint.
+                referenced = set()
+            if isinstance(value, ast.Subscript) \
+                    and _literal_int(value.slice) is not None:
+                # One extracted entry is a scalar, not
+                # the analytic-signal vector.
+                referenced = set()
+            if isinstance(value, ast.Attribute) \
+                    and value.attr == "real" \
+                    and isinstance(value.value, ast.Name):
+                # analytic.real is the original signal
+                # itself: it does not carry the taint.
+                referenced = set()
+            if isinstance(value, ast.Call) \
+                    and _call_name(value) == "real" \
+                    and len(value.args) == 1 \
+                    and isinstance(value.args[0], ast.Name):
+                # np.real(analytic) likewise.
+                referenced = set()
+            for name in names:
+                line = _hilbert_value_line(value, pair_names, name)
+                if is_hilbert and _value_referenced_names(
+                        _hilbert_source(value, pair_names)
+                ) & permuted_names:
+                    # A Hilbert transform of an argsort/
+                    # argpartition/partition/nonzero/
+                    # bin/count/convolution/
+                    # interpolation/transform result held in
+                    # a neutral variable is still the
+                    # outer analytic-signal op.
+                    line = value.lineno
+                carried = []
+                if not has_zip:
+                    carried = [tainted[ref] for ref in referenced
+                               if ref in tainted]
+                if isinstance(node, ast.AugAssign) \
+                        and name in tainted:
+                    carried.append(tainted[name])
+                hits = carried + ([line] if line is not None
+                                  else [])
+                if hits:
+                    tainted[name] = min(hits)
+                elif not isinstance(node, ast.AugAssign):
+                    tainted.pop(name, None)
+                if is_permuted:
+                    permuted_names.add(name)
+                elif not isinstance(node, ast.AugAssign):
+                    permuted_names.discard(name)
+        return lines
+
+    lines = []
+    module_state = ({}, set(), set())
+    module_id = id(tree)
+    for scope_id, scope_events in events.items():
+        if scope_id == module_id:
+            lines += run_scope(scope_events, *module_state)
+    for scope_id, scope_events in events.items():
+        if scope_id != module_id:
+            tainted, pair_names, permuted_names = module_state
+            lines += run_scope(scope_events, dict(tainted),
+                               set(pair_names),
+                               set(permuted_names))
+    return lines
+
 
 def _assignments_from(nodes):
     result = {}
@@ -13928,4 +14567,31 @@ def check(ctx):
             findings.append(Finding(CAT, "INC048", "medium", f.rel_path, min(fftn_lines),
                 "Weights/scores are replaced by their n-dimensional FFT coefficients before set_weights (np.abs(np.fft.fftn(scores))); each weight is an n-dimensional coefficient mixing every miner in UID order, not that miner's measured score.",
                 "Use an FFTN/RFFTN only for logging/analysis, extract one value per miner from that miner's own history, transform back with np.fft.ifftn/irfftn before submitting, or submit each miner's own measured score; never send an n-dimensional coefficient vector as weights."))
+        # INC049: the Hilbert analytic signal of the
+        # scores themselves is sent as weights (weights =
+        # np.abs(scipy.signal.hilbert(scores))) and
+        # reaches set_weights as values, so each weight
+        # is an envelope value mixing every miner in
+        # UID order, and entries are complex. Distinct
+        # from INC040 (a kernel mixes neighbouring
+        # miners), INC041 (resampling), and INC042-
+        # INC048 (frequency coefficients; here the
+        # analytic-signal envelope). Narrow flow-based
+        # trigger: only provable scipy.signal
+        # hilbert/hilbert2 forms fire, the vector must
+        # reach set_weights as values in the same
+        # scope, and a Hilbert transform only for
+        # logging/analysis, one value per miner from
+        # that miner's own history, the real component
+        # (the original signal itself), and transforming
+        # the UID list itself are not flagged. One
+        # finding per file at the first Hilbert line.
+    for f in ctx.py_files:
+        if f.is_test or f.tree is None or _is_example_or_mock(f):
+            continue
+        hilbert_lines = _inc049_hilbert_weight_lines(f.tree)
+        if hilbert_lines:
+            findings.append(Finding(CAT, "INC049", "medium", f.rel_path, min(hilbert_lines),
+                "Weights/scores are replaced by their Hilbert analytic-signal envelope before set_weights (np.abs(scipy.signal.hilbert(scores))); each weight is an envelope value mixing every miner in UID order, not that miner's measured score.",
+                "Use a Hilbert transform only for logging/analysis, extract one value per miner from that miner's own history, submit the real component (the original signal) or each miner's own measured score; never send an analytic-signal envelope vector as weights."))
     return findings
