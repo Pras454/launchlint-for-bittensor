@@ -624,6 +624,14 @@
           "suggestion": "Use generic filtering only for logging/analysis, extract one value per miner from that miner's own history, or submit each miner's own measured score; never send a UID-order-generic-filtered vector as weights."
         },
         {
+          "rule_id": "INC066",
+          "severity": "medium",
+          "file": "neurons/validator.py",
+          "line": 21,
+          "message": "Weights/scores are grey-eroded before set_weights (scipy.ndimage.grey_erosion(scores, size=3)); each weight is the minimum of neighbouring miners' scores in UID order, not that miner's measured score.",
+          "suggestion": "Use grey erosion only for logging/analysis, extract one value per miner from that miner's own history, or submit each miner's own measured score; never send a UID-order-grey-eroded vector as weights."
+        },
+        {
           "rule_id": "INC021",
           "severity": "medium",
           "file": "neurons/validator.py",
@@ -708,7 +716,7 @@
   "summary": {
     "critical": 2,
     "high": 7,
-    "medium": 70,
+    "medium": 71,
     "low": 5
   }
 }
