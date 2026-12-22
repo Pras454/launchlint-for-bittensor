@@ -1,0 +1,22 @@
+name: "LaunchLint for Bittensor"
+description: "Static readiness and safety gate for Bittensor subnet repositories"
+inputs:
+  path:
+    description: "Path to the subnet repository to check"
+    required: false
+    default: "."
+  fail-under:
+    description: "Minimum readiness score to pass"
+    required: false
+    default: "70"
+runs:
+  using: "composite"
+  steps:
+    - uses: actions/setup-python@v5
+      with:
+        python-version: "3.12"
+    - shell: bash
+      run: |
+        PYTHONPATH="${{ github.action_path }}" python3 -m preflight check "${{ inputs.path }}" --fail-under "${{ inputs.fail-under }}" --out launchlint-report.md || code=$?
+        cat launchlint-report.md >> "$GITHUB_STEP_SUMMARY"
+        exit ${code:-0}
