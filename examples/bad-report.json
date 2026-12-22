@@ -608,6 +608,14 @@
           "suggestion": "Use percentile filtering only for logging/analysis, extract one value per miner from that miner's own history, or submit each miner's own measured score; never send a UID-order-percentile-filtered vector as weights."
         },
         {
+          "rule_id": "INC064",
+          "severity": "medium",
+          "file": "neurons/validator.py",
+          "line": 21,
+          "message": "Weights/scores are rank-filtered before set_weights (scipy.ndimage.rank_filter(scores, 1, size=3)); each weight is the rank element of neighbouring miners' scores in UID order, not that miner's measured score.",
+          "suggestion": "Use rank filtering only for logging/analysis, extract one value per miner from that miner's own history, or submit each miner's own measured score; never send a UID-order-rank-filtered vector as weights."
+        },
+        {
           "rule_id": "INC021",
           "severity": "medium",
           "file": "neurons/validator.py",
@@ -692,7 +700,7 @@
   "summary": {
     "critical": 2,
     "high": 7,
-    "medium": 68,
+    "medium": 69,
     "low": 5
   }
 }
