@@ -39,7 +39,7 @@ class FixtureE2E(unittest.TestCase):
         self.assertLess(report.score, 40)
         expected = {"STR003", "STR004", "SEC001", "SEC002", "SEC003", "SEC004",
                     "SEC005", "SEC006", "SEC007", "SEC008", "SEC009", "SEC010", "INC002", "INC003", "INC004",
-                    "INC005", "INC006", "INC007", "INC008", "INC009", "INC010", "INC011", "INC012", "INC013", "INC014", "INC015", "INC016", "INC017", "INC018", "INC019", "INC020", "INC021", "INC022", "INC023", "INC024", "INC025", "INC026", "INC027", "INC028", "INC029", "INC030", "INC031", "INC032", "INC033", "INC034", "INC035", "INC036", "INC037", "INC038", "INC039", "INC040", "INC041", "INC042", "INC043", "INC044", "INC045", "INC046", "INC047", "CFG001", "CFG002", "CFG003", "CFG004",
+                    "INC005", "INC006", "INC007", "INC008", "INC009", "INC010", "INC011", "INC012", "INC013", "INC014", "INC015", "INC016", "INC017", "INC018", "INC019", "INC020", "INC021", "INC022", "INC023", "INC024", "INC025", "INC026", "INC027", "INC028", "INC029", "INC030", "INC031", "INC032", "INC033", "INC034", "INC035", "INC036", "INC037", "INC038", "INC039", "INC040", "INC041", "INC042", "INC043", "INC044", "INC045", "INC046", "INC047", "INC048", "CFG001", "CFG002", "CFG003", "CFG004",
                     "CFG005", "CFG006", "CFG007"}
         self.assertTrue(expected.issubset(rule_ids(report)), rule_ids(report))
 
@@ -4255,6 +4255,199 @@ class RuleSnippets(unittest.TestCase):
         self.assertIn("INC044", rule_ids(report))
         self.assertIn("INC045", rule_ids(report))
         self.assertIn("INC046", rule_ids(report))
+
+    def test_fftn_weights_flagged_inc047(self):
+        # The n-dimensional FFT of the scores
+        # themselves sent as weights: exactly one
+        # medium INC048 at the first FFTN line, across
+        # numpy/scipy/torch/bare-fft/keyword/axes/
+        # power/real/fftshift spellings, an FFTN of a
+        # digitize/argsort/argpartition/partition/
+        # nonzero/count/convolution/interpolation/
+        # FFT/DCT/DST/HFFT/DCTN/FFT2 result, an
+        # axes=(0, 1, 2) spelling, and an FFTN on
+        # the UID side after it. The inner index/
+        # count/convolution/interpolation/transform
+        # rules must not also fire.
+        report = self.check_snippet({
+            "neurons/miner.py": "pass\n",
+            "neurons/validator.py": (
+                "def epoch(subtensor, netuid, uids, scores, weights, grid, xp, bins, kernel):\n"
+                "    vals = np.abs(np.fft.fftn(scores))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=vals)\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.fft.rfftn(scores))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.fft.fftn(scores))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=torch.abs(torch.fft.rfftn(scores)))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=fft.fftn(weights))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.fft.fftn(a=scores, axes=(-2, -1)))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.fft.rfftn(x=scores, axes=(0,)))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=torch.fft.fftn(input=scores, dim=(0, 1)))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.abs(np.fft.fftn(scores)) ** 2)\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.fft.fftn(scores).real)\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.abs(np.fft.fftshift(np.fft.fftn(scores))))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=normalize(np.abs(np.fft.fftn(np.digitize(scores, bins)))))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.fft.fftn(np.argsort(scores)))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.fft.fftn(np.argpartition(scores, 1)))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.fft.fftn(np.partition(scores, 1)))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.fft.fftn(np.flatnonzero(scores > 0)))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.fft.fftn(np.bincount(scores)))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.fft.fftn(np.convolve(scores, kernel)))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.fft.fftn(np.interp(grid, xp, scores)))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.fft.fftn(np.abs(np.fft.rfft(scores))))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.fft.fftn(np.abs(scipy.fft.dct(scores))))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.fft.fftn(np.abs(scipy.fft.dst(scores))))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.fft.fftn(np.abs(np.fft.hfft(scores))))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.fft.fftn(np.abs(scipy.fft.dctn(scores))))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.fft.fftn(np.abs(np.fft.fft2(scores))))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.fft.fftn(a=scores, axes=(0, 1, 2)))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=np.fft.fftn(uids), weights=np.abs(np.fft.fftn(weights)))\n"
+            ),
+        })
+        hits = [f for f in report.findings if f.rule_id == "INC048"]
+        self.assertEqual(len(hits), 1)
+        self.assertEqual(hits[0].severity, "medium")
+        self.assertEqual(hits[0].line, 2)
+        for rule in ("INC022", "INC023", "INC024", "INC025",
+                     "INC026", "INC027", "INC028", "INC029",
+                     "INC030", "INC031", "INC032", "INC033",
+                     "INC034", "INC035", "INC036", "INC037",
+                     "INC038", "INC039", "INC040", "INC041",
+                     "INC042", "INC043", "INC044", "INC045",
+                     "INC046", "INC047"):
+            self.assertNotIn(rule, rule_ids(report))
+
+    def test_fftn_analysis_or_inverse_not_flagged_inc047(self):
+        # An FFTN/RFFTN only for logging/analysis
+        # (including a dominant-entry argmax and a
+        # mean entry), one value per miner from that
+        # miner's own history, a scalar entry
+        # extraction, and the inverse transform
+        # (ifftn/irfftn) back to the miner domain are
+        # the correct idioms and must not fire
+        # INC048. scores.fftn, foo.fftn, and
+        # scipy.fftpack.fftn do not exist, an extra
+        # positional argument, a missing source, an
+        # axis= keyword, dim=/axes= on the wrong API,
+        # or non-miner axes is not a valid call, and
+        # transforming an unknown series through a
+        # neutral variable or the UID list itself is
+        # not this rule.
+        report = self.check_snippet({
+            "neurons/miner.py": "pass\n",
+            "neurons/validator.py": (
+                "def epoch(subtensor, netuid, uids, scores, weights, values, histories, logger):\n"
+                "    logger.info('coef %s', np.abs(np.fft.fftn(scores)))\n"
+                "    logger.info('dom %s', np.argmax(np.abs(np.fft.fftn(scores))))\n"
+                "    logger.info('mean %s', np.mean(np.abs(np.fft.rfftn(scores))))\n"
+                "    weights = [np.mean(np.abs(np.fft.fftn(history))) for history in histories]\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=weights)\n"
+                "    weights = [np.abs(np.fft.rfftn(history))[-1] for history in histories]\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=weights)\n"
+                "    weights = np.fft.ifftn(np.fft.fftn(scores))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=weights)\n"
+                "    weights = np.fft.irfftn(np.fft.rfftn(scores) * values)\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=weights)\n"
+                "    vals = np.abs(np.fft.fftn(scores))\n"
+                "    weights = np.fft.ifftn(vals)\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=weights)\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.abs(scores.fftn()))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.abs(foo.fftn(scores)))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.abs(scipy.fftpack.fftn(scores)))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.fft.fftn(scores, None, None, None, 1))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.fft.fftn(scores, None, None, None, False, None, 1))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.fft.fftn())\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.fft.fftn(scores, axes=(1,)))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.fft.fftn(scores, axes=(1, 2)))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.fft.fftn(scores, axis=0))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.fft.fftn(scores, dim=(0, 1)))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=torch.fft.fftn(scores, axes=(0, 1)))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.fft.fftn(uids))\n"
+                "    vals = np.fft.fftn(values)\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=vals)\n"
+            ),
+        })
+        self.assertNotIn("INC048", rule_ids(report))
+
+    def test_fftn_reassigned_or_transformed_not_flagged_inc047(self):
+        # Reassigning plain weights, a sorted
+        # coefficient vector (INC022 only), a sliced
+        # one (INC024 only), a filtered one (INC025
+        # only), a deduplicated one (INC026 only), a
+        # merged one (INC027 only), a cumulatively
+        # summed one (INC030 only), an argsorted one
+        # (INC033 only), an argpartitioned one
+        # (INC035 only), a partitioned one (INC036
+        # only), a gradient of one (INC034 only),
+        # nonzero of one (INC037 only), binning one
+        # (INC038 only), counting one (INC039 only),
+        # convolving one (INC040 only), interpolating
+        # one (INC041 only), an FFT magnitude of one
+        # (INC042 only), a DCT magnitude of one
+        # (INC043 only), a DST magnitude of one
+        # (INC044 only), an HFFT magnitude of one
+        # (INC045 only), a DCTN magnitude of one
+        # (INC046 only), an FFTN of a bare successive
+        # diff (INC032 only), and the pattern in a
+        # test file: none fire INC048.
+        report = self.check_snippet({
+            "neurons/miner.py": "pass\n",
+            "neurons/validator.py": (
+                "def epoch(subtensor, netuid, uids, scores, grid, xp, bins, kernel, extra_scores, logger):\n"
+                "    logger.info('coef %s', np.abs(np.fft.fftn(scores)))\n"
+                "    weights = np.abs(np.fft.fftn(scores))\n"
+                "    weights = [s / sum(scores) for s in scores]\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=weights)\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=sorted(np.abs(np.fft.fftn(scores))))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.abs(np.fft.fftn(scores))[:2])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=[w for w in np.abs(np.fft.fftn(scores)) if w > 0])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=list(set(np.abs(np.fft.fftn(scores)))))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.concatenate([np.abs(np.fft.fftn(scores)), np.abs(np.fft.fftn(extra_scores))]))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.cumsum(np.abs(np.fft.fftn(scores))))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.argsort(np.abs(np.fft.fftn(scores))))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.argpartition(np.abs(np.fft.fftn(scores)), 1))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.partition(np.abs(np.fft.fftn(scores)), 1))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.gradient(np.abs(np.fft.fftn(scores))))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.flatnonzero(np.abs(np.fft.fftn(scores))))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.digitize(np.abs(np.fft.fftn(scores)), bins))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.bincount(np.abs(np.fft.fftn(scores))))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.convolve(np.abs(np.fft.fftn(scores)), kernel))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.interp(grid, xp, np.abs(np.fft.fftn(scores))))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.abs(np.fft.rfft(np.abs(np.fft.fftn(scores)))))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.abs(scipy.fft.dct(np.abs(np.fft.fftn(scores)))))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.abs(scipy.fft.dst(np.abs(np.fft.fftn(scores)))))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.abs(np.fft.hfft(np.abs(np.fft.fftn(scores)))))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.abs(scipy.fft.dctn(np.abs(np.fft.fftn(scores)))))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.abs(np.fft.fft2(np.abs(np.fft.fftn(scores)))))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.abs(np.fft.fftn(np.diff(scores))))\n"
+            ),
+            "tests/test_validator.py": (
+                "def test_epoch(subtensor, uids, scores):\n"
+                "    subtensor.set_weights(uids=uids, weights=np.abs(np.fft.fftn(scores)))\n"
+            ),
+        })
+        self.assertNotIn("INC048", rule_ids(report))
+        self.assertIn("INC022", rule_ids(report))
+        self.assertIn("INC024", rule_ids(report))
+        self.assertIn("INC025", rule_ids(report))
+        self.assertIn("INC026", rule_ids(report))
+        self.assertIn("INC027", rule_ids(report))
+        self.assertIn("INC030", rule_ids(report))
+        self.assertIn("INC032", rule_ids(report))
+        self.assertIn("INC033", rule_ids(report))
+        self.assertIn("INC034", rule_ids(report))
+        self.assertIn("INC035", rule_ids(report))
+        self.assertIn("INC036", rule_ids(report))
+        self.assertIn("INC037", rule_ids(report))
+        self.assertIn("INC038", rule_ids(report))
+        self.assertIn("INC039", rule_ids(report))
+        self.assertIn("INC040", rule_ids(report))
+        self.assertIn("INC041", rule_ids(report))
+        self.assertIn("INC042", rule_ids(report))
+        self.assertIn("INC043", rule_ids(report))
+        self.assertIn("INC044", rule_ids(report))
+        self.assertIn("INC045", rule_ids(report))
+        self.assertIn("INC046", rule_ids(report))
+        self.assertIn("INC047", rule_ids(report))
 
 
 
