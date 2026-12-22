@@ -39,7 +39,7 @@ class FixtureE2E(unittest.TestCase):
         self.assertLess(report.score, 40)
         expected = {"STR003", "STR004", "SEC001", "SEC002", "SEC003", "SEC004",
                     "SEC005", "SEC006", "SEC007", "SEC008", "SEC009", "SEC010", "INC002", "INC003", "INC004",
-                    "INC005", "INC006", "INC007", "INC008", "INC009", "INC010", "INC011", "INC012", "INC013", "INC014", "INC015", "INC016", "INC017", "INC018", "INC019", "INC020", "INC021", "INC022", "INC023", "INC024", "INC025", "INC026", "INC027", "INC028", "INC029", "INC030", "INC031", "INC032", "INC033", "INC034", "INC035", "INC036", "INC037", "INC038", "INC039", "INC040", "INC041", "INC042", "INC043", "INC044", "INC045", "INC046", "INC047", "INC048", "INC049", "INC050", "INC051", "INC052", "INC053", "INC054", "INC055", "INC056", "CFG001", "CFG002", "CFG003", "CFG004",
+                    "INC005", "INC006", "INC007", "INC008", "INC009", "INC010", "INC011", "INC012", "INC013", "INC014", "INC015", "INC016", "INC017", "INC018", "INC019", "INC020", "INC021", "INC022", "INC023", "INC024", "INC025", "INC026", "INC027", "INC028", "INC029", "INC030", "INC031", "INC032", "INC033", "INC034", "INC035", "INC036", "INC037", "INC038", "INC039", "INC040", "INC041", "INC042", "INC043", "INC044", "INC045", "INC046", "INC047", "INC048", "INC049", "INC050", "INC051", "INC052", "INC053", "INC054", "INC055", "INC056", "INC057", "CFG001", "CFG002", "CFG003", "CFG004",
                     "CFG005", "CFG006", "CFG007"}
         self.assertTrue(expected.issubset(rule_ids(report)), rule_ids(report))
 
@@ -5842,6 +5842,170 @@ class RuleSnippets(unittest.TestCase):
         for rule in ("INC022", "INC024", "INC030", "INC032",
                      "INC033", "INC049", "INC050", "INC051",
                      "INC052", "INC053", "INC054", "INC055"):
+            self.assertIn(rule, rule_ids(report))
+
+
+    def test_median_filtered_weights_flagged_inc057(self):
+        # Median-filtered scores sent as weights:
+        # exactly one medium INC057 at the first
+        # medfilt line, across scipy.signal/signal/
+        # keyword/default-kernel/tuple-kernel/
+        # variable-kernel/abs/sqrt/power forms, a
+        # medfilt of a digitize/argsort/cross-
+        # spectral/spectrogram/Hilbert/FFT/
+        # convolution/interpolation/detrend/filter/
+        # resample/decimate result (and of a Welch
+        # result through a neutral variable), and a
+        # medfilt on the UID side after it. Inner
+        # rules must not also fire.
+        report = self.check_snippet({
+            "neurons/miner.py": "pass\n",
+            "neurons/validator.py": (
+                "def epoch(subtensor, netuid, uids, scores, weights, baseline, bins, kernel, b, a, grid, xp, k):\n"
+                "    vals = scipy.signal.medfilt(scores, 3)\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=vals)\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=signal.medfilt(weights))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.medfilt(volume=scores, kernel_size=5))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.medfilt(scores, kernel_size=None))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.medfilt(scores, (5,)))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.medfilt(scores, k))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.abs(scipy.signal.medfilt(scores, 3)))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.sqrt(np.abs(scipy.signal.medfilt(scores, 3))))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.medfilt(scores, 3) ** 2)\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=normalize(scipy.signal.medfilt(np.digitize(scores, bins), 3)))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.medfilt(np.argsort(scores), 3))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.medfilt(scipy.signal.csd(scores, baseline)[1], 3))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.medfilt(scipy.signal.spectrogram(scores)[2], 3))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.medfilt(np.abs(scipy.signal.hilbert(scores)), 3))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.medfilt(np.abs(np.fft.rfft(scores)), 3))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.medfilt(np.convolve(scores, kernel), 3))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.medfilt(np.interp(grid, xp, scores), 3))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.medfilt(scipy.signal.detrend(scores), 3))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.medfilt(scipy.signal.lfilter(b, a, scores), 3))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.medfilt(scipy.signal.resample(scores, 8), 3))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.medfilt(scipy.signal.decimate(scores, 2), 3))\n"
+                "    psd = scipy.signal.welch(scores)[1]\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.medfilt(psd, 3))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=scipy.signal.medfilt(uids, 3), weights=scipy.signal.medfilt(weights, 3))\n"
+            ),
+        })
+        hits = [f for f in report.findings if f.rule_id == "INC057"]
+        self.assertEqual(len(hits), 1)
+        self.assertEqual(hits[0].severity, "medium")
+        self.assertEqual(hits[0].line, 2)
+        for rule in ("INC022", "INC023", "INC024", "INC025",
+                     "INC026", "INC027", "INC028", "INC029",
+                     "INC030", "INC031", "INC032", "INC033",
+                     "INC034", "INC035", "INC036", "INC037",
+                     "INC038", "INC039", "INC040", "INC041",
+                     "INC042", "INC043", "INC044", "INC045",
+                     "INC046", "INC047", "INC048", "INC049",
+                     "INC050", "INC051", "INC052", "INC053",
+                     "INC054", "INC055", "INC056"):
+            self.assertNotIn(rule, rule_ids(report))
+
+    def test_medfilt_analysis_or_unproven_not_flagged_inc057(self):
+        # Median filtering only for logging/
+        # analysis (including a dominant-entry
+        # argmax and a mean entry), one value per
+        # miner from that miner's own history, and
+        # a scalar entry extraction are correct
+        # idioms. scores.medfilt, foo.medfilt,
+        # np.medfilt, and a bare medfilt name do
+        # not prove the API; an extra positional
+        # argument, an identity (kernel_size=1),
+        # even, zero, negative, float, string, or
+        # multi-element-tuple literal kernel, an
+        # unknown or duplicated keyword, or a
+        # missing volume is not a provable call;
+        # median filtering an unknown series
+        # through a neutral variable or the UID
+        # list itself is not this rule.
+        report = self.check_snippet({
+            "neurons/miner.py": "pass\n",
+            "neurons/validator.py": (
+                "def epoch(subtensor, netuid, uids, scores, weights, values, histories, logger):\n"
+                "    logger.info('med %s', scipy.signal.medfilt(scores, 3))\n"
+                "    logger.info('dom %s', np.argmax(scipy.signal.medfilt(scores, 3)))\n"
+                "    logger.info('mean %s', np.mean(scipy.signal.medfilt(scores, 3)))\n"
+                "    weights = [np.mean(scipy.signal.medfilt(h, 3)) for h in histories]\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=weights)\n"
+                "    weights = [scipy.signal.medfilt(h, 3)[-1] for h in histories]\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=weights)\n"
+                "    weights = scipy.signal.medfilt(scores, 3)[-1]\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=weights)\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scores.medfilt(3))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=foo.medfilt(scores, 3))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.medfilt(scores, 3))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=medfilt(scores, 3))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.medfilt(scores, 3, 1))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.medfilt(scores, 1))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.medfilt(scores, 4))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.medfilt(scores, 0))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.medfilt(scores, -3))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.medfilt(scores, 3.0))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.medfilt(scores, '3'))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.medfilt(scores, (3, 3)))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.medfilt(scores, 3, foo=1))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.medfilt(scores, 3, volume=scores))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.medfilt(kernel_size=3))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.medfilt(uids, 3))\n"
+                "    vals = scipy.signal.medfilt(values, 3)\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=vals)\n"
+            ),
+        })
+        self.assertNotIn("INC057", rule_ids(report))
+
+    def test_medfilt_reassigned_or_transformed_not_flagged_inc057(self):
+        # Reassigning plain weights, a sorted
+        # median-filtered vector (INC022 only), a
+        # sliced one (INC024 only), a cumulatively
+        # summed one (INC030 only), an argsorted
+        # one (INC033 only), a differenced one
+        # (INC032 only), a Welch PSD of one
+        # (INC050 only), a spectrogram of one
+        # (INC052 only), a Hilbert envelope of one
+        # (INC049 only), a cross-spectrum of one
+        # (INC051 only), a detrended one (INC053
+        # only), a filtered one (INC054 only), a
+        # resampled one (INC055 only), a decimated
+        # one (INC056 only), median filtering a
+        # bare successive diff (INC032 only), and
+        # the pattern in a test file: none fire
+        # INC057.
+        report = self.check_snippet({
+            "neurons/miner.py": "pass\n",
+            "neurons/validator.py": (
+                "def epoch(subtensor, netuid, uids, scores, baseline, logger, b, a):\n"
+                "    logger.info('med %s', scipy.signal.medfilt(scores, 3))\n"
+                "    weights = scipy.signal.medfilt(scores, 3)\n"
+                "    weights = [s / sum(scores) for s in scores]\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=weights)\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=sorted(scipy.signal.medfilt(scores, 3)))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.medfilt(scores, 3)[::2])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.cumsum(scipy.signal.medfilt(scores, 3)))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.argsort(scipy.signal.medfilt(scores, 3)))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.diff(scipy.signal.medfilt(scores, 3)))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.welch(scipy.signal.medfilt(scores, 3))[1])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.spectrogram(scipy.signal.medfilt(scores, 3))[2])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.abs(scipy.signal.hilbert(scipy.signal.medfilt(scores, 3))))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.csd(scipy.signal.medfilt(scores, 3), baseline)[1])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.detrend(scipy.signal.medfilt(scores, 3)))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.lfilter(b, a, scipy.signal.medfilt(scores, 3)))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.resample(scipy.signal.medfilt(scores, 3), 8))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.decimate(scipy.signal.medfilt(scores, 3), 2))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.medfilt(np.diff(scores), 3))\n"
+            ),
+            "tests/test_validator.py": (
+                "def test_epoch(subtensor, uids, scores):\n"
+                "    subtensor.set_weights(uids=uids, weights=scipy.signal.medfilt(scores, 3))\n"
+            ),
+        })
+        self.assertNotIn("INC057", rule_ids(report))
+        for rule in ("INC022", "INC024", "INC030", "INC032",
+                     "INC033", "INC049", "INC050", "INC051",
+                     "INC052", "INC053", "INC054", "INC055",
+                     "INC056"):
             self.assertIn(rule, rule_ids(report))
 
 
