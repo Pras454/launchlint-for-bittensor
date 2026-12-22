@@ -39,7 +39,7 @@ class FixtureE2E(unittest.TestCase):
         self.assertLess(report.score, 40)
         expected = {"STR003", "STR004", "SEC001", "SEC002", "SEC003", "SEC004",
                     "SEC005", "SEC006", "SEC007", "SEC008", "SEC009", "SEC010", "INC002", "INC003", "INC004",
-                    "INC005", "INC006", "INC007", "INC008", "INC009", "INC010", "INC011", "INC012", "INC013", "INC014", "INC015", "INC016", "INC017", "INC018", "INC019", "INC020", "INC021", "INC022", "INC023", "INC024", "INC025", "INC026", "INC027", "INC028", "INC029", "INC030", "INC031", "INC032", "INC033", "INC034", "INC035", "INC036", "INC037", "INC038", "INC039", "INC040", "INC041", "INC042", "INC043", "INC044", "INC045", "INC046", "INC047", "INC048", "INC049", "CFG001", "CFG002", "CFG003", "CFG004",
+                    "INC005", "INC006", "INC007", "INC008", "INC009", "INC010", "INC011", "INC012", "INC013", "INC014", "INC015", "INC016", "INC017", "INC018", "INC019", "INC020", "INC021", "INC022", "INC023", "INC024", "INC025", "INC026", "INC027", "INC028", "INC029", "INC030", "INC031", "INC032", "INC033", "INC034", "INC035", "INC036", "INC037", "INC038", "INC039", "INC040", "INC041", "INC042", "INC043", "INC044", "INC045", "INC046", "INC047", "INC048", "INC049", "INC050", "CFG001", "CFG002", "CFG003", "CFG004",
                     "CFG005", "CFG006", "CFG007"}
         self.assertTrue(expected.issubset(rule_ids(report)), rule_ids(report))
 
@@ -4648,6 +4648,213 @@ class RuleSnippets(unittest.TestCase):
         self.assertIn("INC047", rule_ids(report))
         self.assertIn("INC048", rule_ids(report))
 
+
+
+    def test_psd_weights_flagged_inc050(self):
+        # The Welch/periodogram power spectral density
+        # of the scores themselves sent as weights:
+        # exactly one medium INC050 at the first PSD
+        # line, across scipy.signal/signal/welch/
+        # periodogram/[1]/[-1]/keyword/axis/sqrt/power,
+        # unpacked (freqs, Pxx) and tuple-variable
+        # forms, a PSD of a digitize/argsort/
+        # argpartition/partition/nonzero/count/
+        # convolution/interpolation/FFT/DCT/DST/HFFT/
+        # DCTN/FFT2/FFTN/Hilbert result, and a PSD on
+        # the UID side after it. The inner index/count/
+        # convolution/interpolation/transform rules
+        # must not also fire.
+        report = self.check_snippet({
+            "neurons/miner.py": "pass\n",
+            "neurons/validator.py": (
+                "def epoch(subtensor, netuid, uids, scores, weights, grid, xp, bins, kernel):\n"
+                "    vals = scipy.signal.welch(scores)[1]\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=vals)\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=signal.periodogram(weights)[1])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.welch(scores)[-1])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.welch(x=scores, fs=2.0, axis=-1)[1])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.periodogram(scores, 1.0, 'boxcar', None, 'constant', True, 'density', 0)[1])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.sqrt(scipy.signal.welch(scores)[1]))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.welch(scores)[1] ** 2)\n"
+                "    freqs, psd = scipy.signal.welch(scores)\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=psd)\n"
+                "    result = scipy.signal.periodogram(scores)\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=result[1])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=normalize(scipy.signal.welch(np.digitize(scores, bins))[1]))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.welch(np.argsort(scores))[1])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.welch(np.argpartition(scores, 1))[1])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.welch(np.partition(scores, 1))[1])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.welch(np.flatnonzero(scores > 0))[1])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.welch(np.bincount(scores))[1])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.welch(np.convolve(scores, kernel))[1])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.welch(np.interp(grid, xp, scores))[1])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.welch(np.abs(np.fft.rfft(scores)))[1])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.welch(np.abs(scipy.fft.dct(scores)))[1])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.welch(np.abs(scipy.fft.dst(scores)))[1])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.welch(np.abs(np.fft.hfft(scores)))[1])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.welch(np.abs(scipy.fft.dctn(scores)))[1])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.welch(np.abs(np.fft.fft2(scores)))[1])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.welch(np.abs(np.fft.fftn(scores)))[1])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.welch(np.abs(scipy.signal.hilbert(scores)))[1])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=scipy.signal.welch(uids)[1], weights=scipy.signal.welch(weights)[1])\n"
+            ),
+        })
+        hits = [f for f in report.findings if f.rule_id == "INC050"]
+        self.assertEqual(len(hits), 1)
+        self.assertEqual(hits[0].severity, "medium")
+        self.assertEqual(hits[0].line, 2)
+        for rule in ("INC022", "INC023", "INC024", "INC025",
+                     "INC026", "INC027", "INC028", "INC029",
+                     "INC030", "INC031", "INC032", "INC033",
+                     "INC034", "INC035", "INC036", "INC037",
+                     "INC038", "INC039", "INC040", "INC041",
+                     "INC042", "INC043", "INC044", "INC045",
+                     "INC046", "INC047", "INC048", "INC049"):
+            self.assertNotIn(rule, rule_ids(report))
+
+    def test_psd_analysis_or_freqs_not_flagged_inc050(self):
+        # A PSD only for logging/analysis (including a
+        # dominant-bin argmax and a mean entry), one
+        # value per miner from that miner's own
+        # history, a scalar entry extraction, and the
+        # frequency axis element [0] (directly, through
+        # a tuple variable, and as the first unpacked
+        # element) are the correct idioms and must not
+        # fire INC050. scores.welch, foo.welch,
+        # np.welch, torch.welch, scipy.fft.welch, and a
+        # bare welch do not prove the API, an extra
+        # positional argument, an average= keyword on
+        # periodogram, a non-miner axis, an unknown
+        # keyword, or a missing source is not a valid
+        # call, the bare (freqs, Pxx) tuple is not the
+        # PSD vector, and transforming an unknown
+        # series through a neutral variable or the UID
+        # list itself is not this rule.
+        report = self.check_snippet({
+            "neurons/miner.py": "pass\n",
+            "neurons/validator.py": (
+                "def epoch(subtensor, netuid, uids, scores, weights, values, histories, logger):\n"
+                "    logger.info('psd %s', scipy.signal.welch(scores)[1])\n"
+                "    logger.info('dom %s', np.argmax(scipy.signal.welch(scores)[1]))\n"
+                "    logger.info('mean %s', np.mean(scipy.signal.welch(scores)[1]))\n"
+                "    weights = [np.mean(scipy.signal.welch(history)[1]) for history in histories]\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=weights)\n"
+                "    weights = [scipy.signal.welch(history)[1][-1] for history in histories]\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=weights)\n"
+                "    weights = scipy.signal.welch(scores)[0]\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=weights)\n"
+                "    result = scipy.signal.welch(scores)\n"
+                "    weights = result[0]\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=weights)\n"
+                "    freqs, psd = scipy.signal.welch(scores)\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=freqs)\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.welch(scores))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scores.welch()[1])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=foo.welch(scores)[1])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.welch(scores)[1])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=torch.welch(scores)[1])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.fft.welch(scores)[1])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=welch(scores)[1])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.periodogram(scores, 1, 2, 3, 4, 5, 6, 7, 8)[1])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.periodogram(scores, average='mean')[1])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.welch(scores, axis=1)[1])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.welch(scores, foo=1)[1])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.welch()[1])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.welch(uids)[1])\n"
+                "    vals = scipy.signal.welch(values)[1]\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=vals)\n"
+                "    freqs, vals = scipy.signal.welch(values)\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=vals)\n"
+            ),
+        })
+        self.assertNotIn("INC050", rule_ids(report))
+
+    def test_psd_reassigned_or_transformed_not_flagged_inc050(self):
+        # Reassigning plain weights, a sorted PSD
+        # (INC022 only), a sliced one (INC024 only), a
+        # filtered one (INC025 only), a deduplicated
+        # one (INC026 only), a merged one (INC027
+        # only), a cumulatively summed one (INC030
+        # only), an argsorted one (INC033 only), an
+        # argpartitioned one (INC035 only), a
+        # partitioned one (INC036 only), a gradient of
+        # one (INC034 only), nonzero of one (INC037
+        # only), binning one (INC038 only), counting
+        # one (INC039 only), convolving one (INC040
+        # only), interpolating one (INC041 only), an
+        # FFT magnitude of one (INC042 only), a DCT
+        # magnitude of one (INC043 only), a DST
+        # magnitude of one (INC044 only), an HFFT
+        # magnitude of one (INC045 only), a DCTN
+        # magnitude of one (INC046 only), an FFT2
+        # magnitude of one (INC047 only), an FFTN
+        # magnitude of one (INC048 only), a Hilbert
+        # envelope of one (INC049 only), a PSD of a
+        # bare successive diff (INC032 only), and the
+        # pattern in a test file: none fire INC050.
+        report = self.check_snippet({
+            "neurons/miner.py": "pass\n",
+            "neurons/validator.py": (
+                "def epoch(subtensor, netuid, uids, scores, grid, xp, bins, kernel, extra_scores, logger):\n"
+                "    logger.info('psd %s', scipy.signal.welch(scores)[1])\n"
+                "    weights = scipy.signal.welch(scores)[1]\n"
+                "    weights = [s / sum(scores) for s in scores]\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=weights)\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=sorted(scipy.signal.welch(scores)[1]))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.welch(scores)[1][:2])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=[w for w in scipy.signal.welch(scores)[1] if w > 0])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=list(set(scipy.signal.welch(scores)[1])))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.concatenate([scipy.signal.welch(scores)[1], scipy.signal.welch(extra_scores)[1]]))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.cumsum(scipy.signal.welch(scores)[1]))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.argsort(scipy.signal.welch(scores)[1]))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.argpartition(scipy.signal.welch(scores)[1], 1))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.partition(scipy.signal.welch(scores)[1], 1))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.gradient(scipy.signal.welch(scores)[1]))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.flatnonzero(scipy.signal.welch(scores)[1]))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.digitize(scipy.signal.welch(scores)[1], bins))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.bincount(scipy.signal.welch(scores)[1]))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.convolve(scipy.signal.welch(scores)[1], kernel))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.interp(grid, xp, scipy.signal.welch(scores)[1]))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.abs(np.fft.rfft(scipy.signal.welch(scores)[1])))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.abs(scipy.fft.dct(scipy.signal.welch(scores)[1])))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.abs(scipy.fft.dst(scipy.signal.welch(scores)[1])))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.abs(np.fft.hfft(scipy.signal.welch(scores)[1])))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.abs(scipy.fft.dctn(scipy.signal.welch(scores)[1])))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.abs(np.fft.fft2(scipy.signal.welch(scores)[1])))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.abs(np.fft.fftn(scipy.signal.welch(scores)[1])))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.abs(scipy.signal.hilbert(scipy.signal.welch(scores)[1])))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.welch(np.diff(scores))[1])\n"
+            ),
+            "tests/test_validator.py": (
+                "def test_epoch(subtensor, uids, scores):\n"
+                "    subtensor.set_weights(uids=uids, weights=scipy.signal.welch(scores)[1])\n"
+            ),
+        })
+        self.assertNotIn("INC050", rule_ids(report))
+        self.assertIn("INC022", rule_ids(report))
+        self.assertIn("INC024", rule_ids(report))
+        self.assertIn("INC025", rule_ids(report))
+        self.assertIn("INC026", rule_ids(report))
+        self.assertIn("INC027", rule_ids(report))
+        self.assertIn("INC030", rule_ids(report))
+        self.assertIn("INC032", rule_ids(report))
+        self.assertIn("INC033", rule_ids(report))
+        self.assertIn("INC034", rule_ids(report))
+        self.assertIn("INC035", rule_ids(report))
+        self.assertIn("INC036", rule_ids(report))
+        self.assertIn("INC037", rule_ids(report))
+        self.assertIn("INC038", rule_ids(report))
+        self.assertIn("INC039", rule_ids(report))
+        self.assertIn("INC040", rule_ids(report))
+        self.assertIn("INC041", rule_ids(report))
+        self.assertIn("INC042", rule_ids(report))
+        self.assertIn("INC043", rule_ids(report))
+        self.assertIn("INC044", rule_ids(report))
+        self.assertIn("INC045", rule_ids(report))
+        self.assertIn("INC046", rule_ids(report))
+        self.assertIn("INC047", rule_ids(report))
+        self.assertIn("INC048", rule_ids(report))
+        self.assertIn("INC049", rule_ids(report))
 
 
 class Scoring(unittest.TestCase):
