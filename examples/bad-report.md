@@ -3,13 +3,13 @@
 - Target: `fixtures/bad-subnet`
 - Verdict: **FAIL** (gate: score >= 70 and no critical findings)
 - Readiness score: **22.9/100** (grade E)
-- Findings: 2 critical, 7 high, 106 medium, 5 low
+- Findings: 2 critical, 7 high, 107 medium, 5 low
 
 | Category | Score | Findings |
 | --- | ---: | ---: |
 | security | 0 | 10 |
 | structure | 66 | 3 |
-| incentive | 0 | 100 |
+| incentive | 0 | 101 |
 | config | 32 | 7 |
 
 ## security — 0/100
@@ -131,6 +131,7 @@
 - **[MEDIUM] INC099** `neurons/validator.py:21` — Weights/scores are black-tophat transformed before set_weights (scipy.ndimage.black_tophat(scores, size=3)); each weight is the grey closing minus the input over neighbouring miners in UID order, not that miner's measured score. _Fix: Use black_tophat only for logging/analysis, extract one value per miner from that miner's own history, or submit each miner's own measured score; never send a UID-order black-tophat vector as weights._
 - **[MEDIUM] INC100** `neurons/validator.py:21` — Weights/scores are white-tophat transformed before set_weights (scipy.ndimage.white_tophat(scores, size=3)); each weight is the input minus the grey opening over neighbouring miners in UID order, not that miner's measured score. _Fix: Use white_tophat only for logging/analysis, extract one value per miner from that miner's own history, or submit each miner's own measured score; never send a UID-order white-tophat vector as weights._
 - **[MEDIUM] INC101** `neurons/validator.py:21` — Weights/scores are binary-opening transformed before set_weights (scipy.ndimage.binary_opening(scores)); each weight is a bool decided by the zero/non-zero pattern of neighbouring miners in UID order, with magnitudes discarded, not that miner's measured score. _Fix: Use binary_opening only for logging/analysis, extract one value per miner from that miner's own history, or submit each miner's own measured score; never send a UID-order binary-opening mask as weights._
+- **[MEDIUM] INC102** `neurons/validator.py:21` — Weights/scores are binary-erosion transformed before set_weights (scipy.ndimage.binary_erosion(scores)); each weight is a bool decided by the zero/non-zero pattern of neighbouring miners in UID order, with magnitudes discarded, not that miner's measured score. _Fix: Use binary_erosion only for logging/analysis, extract one value per miner from that miner's own history, or submit each miner's own measured score; never send a UID-order binary-erosion mask as weights._
 - **[MEDIUM] INC021** `neurons/validator.py:22` — set_weights is called per-UID inside a loop (uids=[uid]); each call is a full weight submission, not an additive per-miner update, and repeated calls hit the set-weights rate limit, so only one miner's weight survives. _Fix: Accumulate all uids/weights during the scoring loop, normalize once, and call set_weights(uids=all_uids, weights=all_weights) once outside the loop._
 - **[LOW] INC006** `neurons/validator.py` — No score/weight logging pattern found in validator code. _Fix: Log per-UID scores and weights for auditability._
 
