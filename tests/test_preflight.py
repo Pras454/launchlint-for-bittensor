@@ -39,7 +39,7 @@ class FixtureE2E(unittest.TestCase):
         self.assertLess(report.score, 40)
         expected = {"STR003", "STR004", "SEC001", "SEC002", "SEC003", "SEC004",
                     "SEC005", "SEC006", "SEC007", "SEC008", "SEC009", "SEC010", "INC002", "INC003", "INC004",
-                    "INC005", "INC006", "INC007", "INC008", "INC009", "INC010", "INC011", "INC012", "INC013", "INC014", "INC015", "INC016", "INC017", "INC018", "INC019", "INC020", "INC021", "INC022", "INC023", "INC024", "INC025", "INC026", "INC027", "INC028", "INC029", "INC030", "INC031", "INC032", "INC033", "INC034", "INC035", "INC036", "INC037", "INC038", "INC039", "INC040", "INC041", "INC042", "INC043", "INC044", "INC045", "INC046", "INC047", "INC048", "INC049", "INC050", "INC051", "INC052", "INC053", "INC054", "INC055", "INC056", "INC057", "INC058", "INC059", "INC060", "INC061", "INC062", "INC063", "INC064", "INC065", "INC066", "INC067", "INC068", "INC069", "INC070", "INC071", "INC072", "INC073", "INC074", "INC075", "INC076", "INC077", "INC078", "INC079", "INC080", "INC081", "INC082", "INC083", "INC084", "INC085", "INC086", "INC087", "INC088", "INC089", "INC090", "INC091", "INC092", "INC093", "INC094", "INC095", "INC096", "INC097", "INC098", "INC099", "INC100", "INC101", "INC102", "INC103", "INC104", "INC105", "INC106", "INC107", "INC108", "INC109", "INC110", "INC111", "INC112", "INC113", "INC114", "INC115", "INC116", "INC117", "INC118", "INC119", "CFG001", "CFG002", "CFG003", "CFG004",
+                    "INC005", "INC006", "INC007", "INC008", "INC009", "INC010", "INC011", "INC012", "INC013", "INC014", "INC015", "INC016", "INC017", "INC018", "INC019", "INC020", "INC021", "INC022", "INC023", "INC024", "INC025", "INC026", "INC027", "INC028", "INC029", "INC030", "INC031", "INC032", "INC033", "INC034", "INC035", "INC036", "INC037", "INC038", "INC039", "INC040", "INC041", "INC042", "INC043", "INC044", "INC045", "INC046", "INC047", "INC048", "INC049", "INC050", "INC051", "INC052", "INC053", "INC054", "INC055", "INC056", "INC057", "INC058", "INC059", "INC060", "INC061", "INC062", "INC063", "INC064", "INC065", "INC066", "INC067", "INC068", "INC069", "INC070", "INC071", "INC072", "INC073", "INC074", "INC075", "INC076", "INC077", "INC078", "INC079", "INC080", "INC081", "INC082", "INC083", "INC084", "INC085", "INC086", "INC087", "INC088", "INC089", "INC090", "INC091", "INC092", "INC093", "INC094", "INC095", "INC096", "INC097", "INC098", "INC099", "INC100", "INC101", "INC102", "INC103", "INC104", "INC105", "INC106", "INC107", "INC108", "INC109", "INC110", "INC111", "INC112", "INC113", "INC114", "INC115", "INC116", "INC117", "INC118", "INC119", "INC120", "CFG001", "CFG002", "CFG003", "CFG004",
                     "CFG005", "CFG006", "CFG007"}
         self.assertTrue(expected.issubset(rule_ids(report)), rule_ids(report))
 
@@ -24966,6 +24966,338 @@ class RuleSnippets(unittest.TestCase):
         for rule in ("INC022", "INC024", "INC030", "INC032", "INC033", "INC049", "INC050", "INC051", "INC052", "INC053", "INC054", "INC055", "INC056", "INC057", "INC058", "INC059", "INC060", "INC061", "INC062", "INC063", "INC064", "INC065", "INC066", "INC067", "INC068", "INC069", "INC070", "INC071", "INC072", "INC073", "INC074", "INC075", "INC076", "INC077", "INC078", "INC079", "INC080", "INC081", "INC082", "INC083", "INC084", "INC085", "INC086", "INC087", "INC088", "INC089", "INC090", "INC091", "INC092", "INC093", "INC094", "INC095", "INC096", "INC097", "INC098", "INC099", "INC100", "INC101", "INC102", "INC103", "INC104", "INC105", "INC106", "INC107", "INC108", "INC109", "INC110", "INC111", "INC112", "INC113", "INC114", "INC115", "INC116", "INC117", "INC118"):
             self.assertIn(rule, rule_ids(report))
 
+
+    def test_ndimage_extrema_weights_flagged_inc120(self):
+        # ndimage.extrema minima/maxima sent as
+        # weights: exactly one medium INC120 at the
+        # first extrema line, across scipy.ndimage/
+        # ndimage/keyword/[0]/[1]/[-4]/[-3]/labels-
+        # list/one-entry-index/scalar-labels/astype/
+        # abs/power/unpacked mins-maxs/tuple-variable
+        # forms (labels and a non-empty index
+        # sequence both required), an inverse
+        # transform of the minima vector, and an
+        # extrema of a real or complex inner
+        # transform result. Inner rules must not
+        # also fire.
+        report = self.check_snippet({
+            "neurons/miner.py": "pass\n",
+            "neurons/validator.py": (
+                "def epoch(subtensor, netuid, uids, scores, weights, labels, index, markers, kernel, fn, coords, matrix, mapping):\n"
+                "    vals = scipy.ndimage.extrema(scores, labels, index)[0]\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=vals)\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.extrema(scores, labels, index)[1])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=ndimage.extrema(weights, labels, index)[0])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.extrema(input=scores, labels=labels, index=index)[-4])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.extrema(scores, labels, index)[-3])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.extrema(scores, [1, 1, 2, 2], [2, 1, 3])[0])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.extrema(scores, labels, [2])[1])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.extrema(scores, (1, 1, 2), (1, 2))[0])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.extrema(scores, 1, index)[0])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.extrema(scores, [1.9, 1.1, 2, 2], [1, 2])[1])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.extrema(scores, [True, True, False], [True, False])[0])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.extrema(scores, labels, ['1', '2'])[0])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.extrema(scores, labels, [b'1', b'2'])[1])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.extrema(scores, labels, [1.5, 2])[0])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.extrema(scores.astype(float), labels, index)[0])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.extrema(scores.astype(complex), labels, index)[1])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.real(scipy.ndimage.extrema(scores, labels, index)[0]))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.extrema(scores, labels, index)[1] ** 2)\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.square(scipy.ndimage.extrema(scores, labels, index)[0]))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.abs(scipy.ndimage.extrema(scores, labels, index)[1]))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.sqrt(np.abs(scipy.ndimage.extrema(scores, labels, index)[0])))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.power(scipy.ndimage.extrema(scores, labels, index)[1], 2))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=normalize(scipy.ndimage.extrema(scores, labels, index)[0]))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.fft.ifft(scipy.ndimage.extrema(scores, labels, index)[0]))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.fft.ifft(scipy.ndimage.extrema(np.fft.fft(scores), labels, index)[1]))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.minimum(scipy.ndimage.extrema(scores, labels, index)[0], 1))\n"
+                "    mins, maxs, _, _ = scipy.ndimage.extrema(scores, labels, index)\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=mins)\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=maxs)\n"
+                "    ext = scipy.ndimage.extrema(scores, labels, index)\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=ext[0])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=normalize(ext[1]))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.extrema(scipy.ndimage.gaussian_filter1d(scores, 1), labels, index)[0])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.extrema(scipy.ndimage.uniform_filter1d(scores, 3), labels, index)[0])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.extrema(scipy.ndimage.maximum_filter1d(scores, 3), labels, index)[0])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.extrema(scipy.ndimage.minimum_filter1d(scores, 3), labels, index)[0])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.extrema(scipy.ndimage.percentile_filter(scores, 75, size=3), labels, index)[0])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.extrema(scipy.ndimage.rank_filter(scores, 1, size=3), labels, index)[0])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.extrema(scipy.ndimage.generic_filter1d(scores, fn, 3), labels, index)[0])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.extrema(scipy.ndimage.grey_erosion(scores, size=3), labels, index)[0])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.extrema(scipy.ndimage.grey_dilation(scores, size=3), labels, index)[0])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.extrema(scipy.ndimage.grey_opening(scores, size=3), labels, index)[0])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.extrema(scipy.ndimage.grey_closing(scores, size=3), labels, index)[0])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.extrema(scipy.ndimage.morphological_gradient(scores, size=3), labels, index)[0])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.extrema(scipy.ndimage.median_filter(scores, size=3), labels, index)[0])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.extrema(scipy.ndimage.generic_filter(scores, fn, size=3), labels, index)[0])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.extrema(scipy.ndimage.gaussian_filter(scores, 1), labels, index)[0])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.extrema(scipy.ndimage.uniform_filter(scores, size=3), labels, index)[0])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.extrema(scipy.ndimage.maximum_filter(scores, size=3), labels, index)[0])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.extrema(scipy.ndimage.minimum_filter(scores, size=3), labels, index)[0])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.extrema(scipy.ndimage.gaussian_laplace(scores, 1), labels, index)[0])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.extrema(scipy.ndimage.gaussian_gradient_magnitude(scores, 1), labels, index)[0])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.extrema(scipy.ndimage.laplace(scores), labels, index)[0])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.extrema(scipy.ndimage.sobel(scores), labels, index)[0])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.extrema(scipy.ndimage.prewitt(scores), labels, index)[0])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.extrema(scipy.ndimage.correlate1d(scores, kernel), labels, index)[0])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.extrema(scipy.ndimage.convolve1d(scores, kernel), labels, index)[0])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.extrema(scipy.ndimage.correlate(scores, kernel), labels, index)[0])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.extrema(scipy.ndimage.convolve(scores, kernel), labels, index)[0])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.extrema(scipy.ndimage.shift(scores, 1), labels, index)[0])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.extrema(scipy.ndimage.zoom(scores, 2), labels, index)[0])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.extrema(scipy.ndimage.map_coordinates(scores, coords), labels, index)[0])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.extrema(scipy.ndimage.affine_transform(scores, matrix), labels, index)[0])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.extrema(scipy.ndimage.geometric_transform(scores, mapping), labels, index)[0])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.extrema(scipy.ndimage.morphological_laplace(scores, 3), labels, index)[0])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.extrema(scipy.ndimage.black_tophat(scores, 3), labels, index)[0])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.extrema(scipy.ndimage.white_tophat(scores, 3), labels, index)[0])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.extrema(scipy.signal.medfilt(scores, 3), labels, index)[0])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.extrema(scipy.ndimage.label(scores)[0], labels, index)[0])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.extrema(scipy.ndimage.watershed_ift(scores, markers), labels, index)[0])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.extrema(scipy.ndimage.distance_transform_bf(scores), labels, index)[0])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.extrema(scipy.ndimage.binary_erosion(scores), labels, index)[0])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.extrema(scipy.ndimage.histogram(scores, 0, 1, 4), labels, index)[0])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.extrema(scipy.ndimage.sum_labels(scores, labels, index), labels, index)[0])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.extrema(scipy.ndimage.mean(scores, labels, index), labels, index)[0])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.extrema(scipy.ndimage.variance(scores, labels, index), labels, index)[0])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.extrema(scipy.ndimage.standard_deviation(scores, labels, index), labels, index)[0])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.extrema(scipy.ndimage.maximum(scores, labels, index), labels, index)[0])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.extrema(scipy.ndimage.minimum(scores, labels, index), labels, index)[0])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.extrema(scipy.ndimage.median(scores, labels, index), labels, index)[0])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.extrema(scipy.ndimage.extrema(scores, labels, index)[0], labels, index)[0])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.extrema(np.abs(np.fft.fft(scores)), labels, index)[0])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.extrema(scipy.fft.dct(scores), labels, index)[0])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.extrema(scipy.signal.detrend(scores), labels, index)[0])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.extrema(np.fft.fft(scores), labels, index)[0])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.extrema(scipy.signal.hilbert(scores), labels, index)[0])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.extrema(scipy.ndimage.fourier_shift(scores, 1), labels, index)[0])\n"
+                "    subtensor.set_weights(netuid=scipy.ndimage.extrema(uids, labels, index)[0], uids=uids, weights=scipy.ndimage.extrema(scores, labels, index)[0])\n"
+            ),
+        })
+        hits = [f for f in report.findings if f.rule_id == "INC120"]
+        self.assertEqual(len(hits), 1)
+        self.assertEqual(hits[0].severity, "medium")
+        self.assertEqual(hits[0].line, 2)
+        for rule in ("INC022", "INC023", "INC024", "INC025", "INC026", "INC027", "INC028", "INC029", "INC030", "INC031", "INC032", "INC033", "INC034", "INC035", "INC036", "INC037", "INC038", "INC039", "INC040", "INC041", "INC042", "INC043", "INC044", "INC045", "INC046", "INC047", "INC048", "INC049", "INC050", "INC051", "INC052", "INC053", "INC054", "INC055", "INC056", "INC057", "INC058", "INC059", "INC060", "INC061", "INC062", "INC063", "INC064", "INC065", "INC066", "INC067", "INC068", "INC069", "INC070", "INC071", "INC072", "INC073", "INC074", "INC075", "INC076", "INC077", "INC078", "INC079", "INC080", "INC081", "INC082", "INC083", "INC084", "INC085", "INC086", "INC087", "INC088", "INC089", "INC090", "INC091", "INC092", "INC093", "INC094", "INC095", "INC096", "INC097", "INC098", "INC099", "INC100", "INC101", "INC102", "INC103", "INC104", "INC105", "INC106", "INC107", "INC108", "INC109", "INC110", "INC111", "INC112", "INC113", "INC114", "INC115", "INC116", "INC117", "INC118", "INC119"):
+            self.assertNotIn(rule, rule_ids(report))
+
+    def test_ndimage_extrema_analysis_or_unproven_not_flagged_inc120(self):
+        # Transforming only for logging/analysis
+        # (including a dominant-label argmax and a
+        # mean entry), one value per miner from that
+        # miner's own history, the bare tuple, the
+        # position lists [2]/[3] (direct, tuple
+        # variable, and unpacked), a scalar entry
+        # extraction, and the plain inverse round
+        # trip are correct idioms. A literal
+        # parameter that is not a real extrema
+        # vector call (missing/None labels or index,
+        # a scalar index, an empty index, empty/
+        # dict/set/nested labels, a non-numeric/
+        # None/complex/nested/dict index element)
+        # is the scalar tuple or raises and is not
+        # provable. Complex input is supported
+        # (extrema(fft(scores), labels, index)[0]
+        # fires, in the positive test), so it is not
+        # a negative form here. A mask/mode/output/
+        # weights/structure/metric/axis/sampling/
+        # iterations/origin keyword (not in the real
+        # signature), an extra positional argument,
+        # or an unknown or duplicated keyword is not
+        # a provable call; scores.extrema,
+        # foo.extrema, scipy.signal.extrema, and a
+        # bare extrema name do not prove this API;
+        # transforming an unknown series through a
+        # neutral variable or the UID list itself is
+        # not this rule.
+        report = self.check_snippet({
+            "neurons/miner.py": "pass\n",
+            "neurons/validator.py": (
+                "def epoch(subtensor, netuid, uids, scores, weights, values, histories, labels, index, markers, logger, mask):\n"
+                "    logger.info('u %s', scipy.ndimage.extrema(scores, labels, index)[0])\n"
+                "    logger.info('dom %s', np.argmax(scipy.ndimage.extrema(scores, labels, index)[0]))\n"
+                "    logger.info('mean %s', np.mean(scipy.ndimage.extrema(scores, labels, index)[1]))\n"
+                "    weights = [np.mean(scipy.ndimage.extrema(h, labels, index)[0]) for h in histories]\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=weights)\n"
+                "    weights = [scipy.ndimage.extrema(h, labels, index)[0][-1] for h in histories]\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=weights)\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.fft.ifft(np.fft.fft(scores)))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.extrema(scores, labels, index))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.extrema(scores, labels, index)[2])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.extrema(scores, labels, index)[3])\n"
+                "    ext = scipy.ndimage.extrema(scores, labels, index)\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=ext[2])\n"
+                "    _, _, minpos, maxpos = scipy.ndimage.extrema(scores, labels, index)\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=minpos)\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.extrema(scores)[0])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.extrema(scores, labels)[0])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.extrema(scores, labels, 1)[0])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.extrema(scores, None, index)[0])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.extrema(scores, labels, [])[0])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.mean(scipy.ndimage.extrema(scores, labels, index)[0]))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.median(scipy.ndimage.extrema(scores, labels, index)[0]))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.extrema(scores, labels, index)[0][-1])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.extrema(scores, [], index)[0])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.extrema(scores, {0: 1}, index)[0])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.extrema(scores, {1, 2}, index)[0])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.extrema(scores, [1, None, 2], index)[0])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.extrema(scores, [[1, 1, 2]], index)[0])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.extrema(scores, labels, ['a', 'b'])[0])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.extrema(scores, labels, [None, 2])[0])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.extrema(scores, labels, [1j, 2])[0])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.extrema(scores, labels, [[1, 2]])[0])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.extrema(scores, labels, {0: 1})[0])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.extrema(scores, labels, index, mask=mask)[0])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.extrema(scores, labels, index, mode='reflect')[0])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.extrema(scores, labels, index, output=None)[0])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.extrema(scores, labels, index, weights=weights)[0])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.extrema(scores, labels, index, structure=None)[0])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.extrema(scores, labels, index, metric='taxicab')[0])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.extrema(scores, labels, index, axis=0)[0])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.extrema(scores, labels, index, sampling=1)[0])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.extrema(scores, labels, index, iterations=1)[0])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.extrema(scores, labels, index, origin=0)[0])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.extrema(scores, labels, index, foo=1)[0])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.extrema(scores, labels, index, None)[0])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.extrema(scores, labels, index, index=index)[0])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.extrema()[0])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.extrema(labels=labels, index=index)[0])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.extrema(None, labels, index)[0])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.extrema(uids, labels, index)[0])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scores.extrema(labels, index)[0])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=foo.extrema(scores, labels, index)[0])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.extrema(scores, labels, index)[0])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=extrema(scores, labels, index)[0])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.watershed_ift(scores, markers))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.label(scores)[0])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.grey_erosion(scores, size=3))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.mean(scores, labels, index))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.variance(scores, labels, index))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.standard_deviation(scores, labels, index))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.maximum(scores, labels, index))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.minimum(scores, labels, index))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.median(scores, labels, index))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.histogram(scores, 0, 1, 4, labels, index))\n"
+                "    vals = scipy.ndimage.extrema(values, labels, index)[0]\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=vals)\n"
+            ),
+        })
+        self.assertNotIn("INC120", rule_ids(report))
+
+    def test_ndimage_extrema_reassigned_or_transformed_not_flagged_inc120(self):
+        # Reassigning plain weights, a sorted/
+        # sliced/cumulatively summed/argsorted/
+        # differenced minima vector, and an outer
+        # transform of it (only the outer rule
+        # fires, including sum-labels INC112,
+        # per-label-mean INC113, per-label-variance
+        # INC114, per-label-standard-deviation
+        # INC115, per-label-maximum INC116,
+        # per-label-minimum INC117, per-label-median
+        # INC118, and ndimage-histogram INC119), a
+        # scalar extraction from a tuple variable, a
+        # bad extrema form of the vector, and the
+        # pattern in a test file: none fire INC120.
+        report = self.check_snippet({
+            "neurons/miner.py": "pass\n",
+            "neurons/validator.py": (
+                "def epoch(subtensor, netuid, uids, scores, labels, index, markers, logger, b, a, fn, kernel, coords, matrix, mask):\n"
+                "    logger.info('u %s', scipy.ndimage.extrema(scores, labels, index)[0])\n"
+                "    weights = scipy.ndimage.extrema(scores, labels, index)[0]\n"
+                "    weights = [s / sum(scores) for s in scores]\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=weights)\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=sorted(scipy.ndimage.extrema(scores, labels, index)[0]))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.extrema(scores, labels, index)[0][::2])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.cumsum(scipy.ndimage.extrema(scores, labels, index)[0]))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.argsort(scipy.ndimage.extrema(scores, labels, index)[0]))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.diff(scipy.ndimage.extrema(scores, labels, index)[0]))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.welch(scipy.ndimage.extrema(scores, labels, index)[0])[1])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.spectrogram(scipy.ndimage.extrema(scores, labels, index)[0])[2])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.abs(scipy.signal.hilbert(scipy.ndimage.extrema(scores, labels, index)[0])))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.detrend(scipy.ndimage.extrema(scores, labels, index)[0]))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.lfilter(b, a, scipy.ndimage.extrema(scores, labels, index)[0]))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.resample(scipy.ndimage.extrema(scores, labels, index)[0], 8))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.decimate(scipy.ndimage.extrema(scores, labels, index)[0], 2))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.medfilt(scipy.ndimage.extrema(scores, labels, index)[0], 3))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.wiener(scipy.ndimage.extrema(scores, labels, index)[0], 3))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.gaussian_filter1d(scipy.ndimage.extrema(scores, labels, index)[0], 1))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.uniform_filter1d(scipy.ndimage.extrema(scores, labels, index)[0], 3))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.grey_erosion(scipy.ndimage.extrema(scores, labels, index)[0], size=3))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.median_filter(scipy.ndimage.extrema(scores, labels, index)[0], size=3))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.gaussian_filter(scipy.ndimage.extrema(scores, labels, index)[0], 1))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.laplace(scipy.ndimage.extrema(scores, labels, index)[0]))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.sobel(scipy.ndimage.extrema(scores, labels, index)[0]))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.spline_filter(scipy.ndimage.extrema(scores, labels, index)[0]))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.correlate1d(scipy.ndimage.extrema(scores, labels, index)[0], kernel))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.correlate(scipy.ndimage.extrema(scores, labels, index)[0], kernel))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.shift(scipy.ndimage.extrema(scores, labels, index)[0], 1))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.zoom(scipy.ndimage.extrema(scores, labels, index)[0], 2))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.map_coordinates(scipy.ndimage.extrema(scores, labels, index)[0], coords))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.affine_transform(scipy.ndimage.extrema(scores, labels, index)[0], matrix))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.geometric_transform(scipy.ndimage.extrema(scores, labels, index)[0], fn))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.fourier_shift(scipy.ndimage.extrema(scores, labels, index)[0], 1))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.fourier_gaussian(scipy.ndimage.extrema(scores, labels, index)[0], 1))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.fourier_uniform(scipy.ndimage.extrema(scores, labels, index)[0], 1))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.fourier_ellipsoid(scipy.ndimage.extrema(scores, labels, index)[0], 1))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.distance_transform_edt(scipy.ndimage.extrema(scores, labels, index)[0]))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.morphological_laplace(scipy.ndimage.extrema(scores, labels, index)[0], 3))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.black_tophat(scipy.ndimage.extrema(scores, labels, index)[0], 3))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.white_tophat(scipy.ndimage.extrema(scores, labels, index)[0], 3))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.binary_opening(scipy.ndimage.extrema(scores, labels, index)[0]))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.binary_erosion(scipy.ndimage.extrema(scores, labels, index)[0]))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.binary_dilation(scipy.ndimage.extrema(scores, labels, index)[0]))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.binary_closing(scipy.ndimage.extrema(scores, labels, index)[0]))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.binary_fill_holes(scipy.ndimage.extrema(scores, labels, index)[0]))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.binary_propagation(scipy.ndimage.extrema(scores, labels, index)[0], mask=mask))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.label(scipy.ndimage.extrema(scores, labels, index)[0])[0])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.binary_hit_or_miss(scipy.ndimage.extrema(scores, labels, index)[0]))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.distance_transform_cdt(scipy.ndimage.extrema(scores, labels, index)[0]))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.distance_transform_bf(scipy.ndimage.extrema(scores, labels, index)[0]))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.watershed_ift(scipy.ndimage.extrema(scores, labels, index)[0], markers))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.sum_labels(scipy.ndimage.extrema(scores, labels, index)[0], labels, index))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.mean(scipy.ndimage.extrema(scores, labels, index)[0], labels, index))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.variance(scipy.ndimage.extrema(scores, labels, index)[0], labels, index))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.standard_deviation(scipy.ndimage.extrema(scores, labels, index)[0], labels, index))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.maximum(scipy.ndimage.extrema(scores, labels, index)[0], labels, index))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.minimum(scipy.ndimage.extrema(scores, labels, index)[0], labels, index))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.median(scipy.ndimage.extrema(scores, labels, index)[0], labels, index))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.histogram(scipy.ndimage.extrema(scores, labels, index)[0], 0, 1, 4, labels, index))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.csd(scipy.ndimage.extrema(scores, labels, index)[0], scores)[1])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.maximum_filter1d(scipy.ndimage.extrema(scores, labels, index)[0], 3))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.minimum_filter1d(scipy.ndimage.extrema(scores, labels, index)[0], 3))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.percentile_filter(scipy.ndimage.extrema(scores, labels, index)[0], 75, size=3))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.rank_filter(scipy.ndimage.extrema(scores, labels, index)[0], 1, size=3))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.generic_filter1d(scipy.ndimage.extrema(scores, labels, index)[0], fn, 3))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.grey_dilation(scipy.ndimage.extrema(scores, labels, index)[0], size=3))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.grey_opening(scipy.ndimage.extrema(scores, labels, index)[0], size=3))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.grey_closing(scipy.ndimage.extrema(scores, labels, index)[0], size=3))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.morphological_gradient(scipy.ndimage.extrema(scores, labels, index)[0], size=3))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.generic_filter(scipy.ndimage.extrema(scores, labels, index)[0], fn, size=3))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.uniform_filter(scipy.ndimage.extrema(scores, labels, index)[0], size=3))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.maximum_filter(scipy.ndimage.extrema(scores, labels, index)[0], size=3))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.minimum_filter(scipy.ndimage.extrema(scores, labels, index)[0], size=3))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.gaussian_laplace(scipy.ndimage.extrema(scores, labels, index)[0], 1))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.gaussian_gradient_magnitude(scipy.ndimage.extrema(scores, labels, index)[0], 1))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.prewitt(scipy.ndimage.extrema(scores, labels, index)[0]))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.spline_filter1d(scipy.ndimage.extrema(scores, labels, index)[0]))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.convolve1d(scipy.ndimage.extrema(scores, labels, index)[0], kernel))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.convolve(scipy.ndimage.extrema(scores, labels, index)[0], kernel))\n"
+                "    ext = scipy.ndimage.extrema(scores, labels, index)\n"
+                "    scalar = ext[0][-1]\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scalar)\n"
+                "    vals = scipy.ndimage.extrema(scores, labels, index)[0]\n"
+                "    bad = scipy.ndimage.extrema(vals, labels, index, mask=mask)[0]\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=bad)\n"
+            ),
+            "tests/test_validator.py": (
+                "def test_epoch(subtensor, uids, scores, labels, index):\n"
+                "    subtensor.set_weights(uids=uids, weights=scipy.ndimage.extrema(scores, labels, index)[0])\n"
+            ),
+        })
+        self.assertNotIn("INC120", rule_ids(report))
+        for rule in ("INC022", "INC024", "INC030", "INC032", "INC033", "INC050", "INC052", "INC049", "INC053", "INC054", "INC055", "INC056", "INC057", "INC058", "INC059", "INC060", "INC066", "INC071", "INC073", "INC079", "INC080", "INC082", "INC084", "INC086", "INC088", "INC089", "INC090", "INC091", "INC092", "INC093", "INC094", "INC095", "INC096", "INC097", "INC098", "INC099", "INC100", "INC101", "INC102", "INC103", "INC104", "INC105", "INC106", "INC107", "INC108", "INC109", "INC110", "INC111", "INC112", "INC113", "INC114", "INC115", "INC116", "INC117", "INC118", "INC119", "INC051", "INC061", "INC062", "INC063", "INC064", "INC065", "INC067", "INC068", "INC069", "INC070", "INC072", "INC074", "INC075", "INC076", "INC077", "INC078", "INC081", "INC083", "INC085", "INC087"):
+            self.assertIn(rule, rule_ids(report))
 
 class Scoring(unittest.TestCase):
     def finding(self, rule, severity):
