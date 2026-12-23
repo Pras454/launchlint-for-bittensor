@@ -984,6 +984,14 @@
           "suggestion": "Use distance_transform_bf only for logging/analysis, extract one value per miner from that miner's own history, or submit each miner's own measured score; never send UID-order brute-force distances as weights."
         },
         {
+          "rule_id": "INC111",
+          "severity": "medium",
+          "file": "neurons/validator.py",
+          "line": 21,
+          "message": "Weights/scores are watershed-ift transformed before set_weights (scipy.ndimage.watershed_ift(scores, markers)); each weight is the label of the marker whose basin floods that UID position, with magnitudes discarded, not that miner's measured score.",
+          "suggestion": "Use watershed_ift only for logging/analysis, extract one value per miner from that miner's own history, or submit each miner's own measured score; never send UID-order watershed marker labels as weights."
+        },
+        {
           "rule_id": "INC021",
           "severity": "medium",
           "file": "neurons/validator.py",
@@ -1068,7 +1076,7 @@
   "summary": {
     "critical": 2,
     "high": 7,
-    "medium": 115,
+    "medium": 116,
     "low": 5
   }
 }
