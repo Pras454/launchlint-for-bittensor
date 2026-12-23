@@ -728,6 +728,14 @@
           "suggestion": "Use the Gaussian gradient magnitude only for logging/analysis, extract one value per miner from that miner's own history, or submit each miner's own measured score; never send a UID-order Gaussian gradient-magnitude vector as weights."
         },
         {
+          "rule_id": "INC079",
+          "severity": "medium",
+          "file": "neurons/validator.py",
+          "line": 21,
+          "message": "Weights/scores are plain Laplace transformed before set_weights (scipy.ndimage.laplace(scores)); each weight is the discrete second derivative over neighbouring miners' scores in UID order, not that miner's measured score.",
+          "suggestion": "Use the plain Laplace only for logging/analysis, extract one value per miner from that miner's own history, or submit each miner's own measured score; never send a UID-order plain Laplace vector as weights."
+        },
+        {
           "rule_id": "INC021",
           "severity": "medium",
           "file": "neurons/validator.py",
@@ -812,7 +820,7 @@
   "summary": {
     "critical": 2,
     "high": 7,
-    "medium": 83,
+    "medium": 84,
     "low": 5
   }
 }
