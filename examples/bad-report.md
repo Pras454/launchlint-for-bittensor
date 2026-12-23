@@ -3,13 +3,13 @@
 - Target: `fixtures/bad-subnet`
 - Verdict: **FAIL** (gate: score >= 70 and no critical findings)
 - Readiness score: **22.9/100** (grade E)
-- Findings: 2 critical, 7 high, 98 medium, 5 low
+- Findings: 2 critical, 7 high, 99 medium, 5 low
 
 | Category | Score | Findings |
 | --- | ---: | ---: |
 | security | 0 | 10 |
 | structure | 66 | 3 |
-| incentive | 0 | 92 |
+| incentive | 0 | 93 |
 | config | 32 | 7 |
 
 ## security — 0/100
@@ -123,6 +123,7 @@
 - **[MEDIUM] INC091** `neurons/validator.py:21` — Weights/scores are affine transformed before set_weights (scipy.ndimage.affine_transform(scores, matrix)); each weight is a spline-interpolated value sampled at a matrix-scaled, offset position in UID order, not that miner's measured score. _Fix: Use affine_transform only for logging/analysis, extract one value per miner from that miner's own history, or submit each miner's own measured score; never send a UID-order affine-transform vector as weights._
 - **[MEDIUM] INC092** `neurons/validator.py:21` — Weights/scores are geometric transformed before set_weights (scipy.ndimage.geometric_transform(scores, mapping)); each weight is a spline-interpolated value sampled at a mapping-chosen position in UID order, not that miner's measured score. _Fix: Use geometric_transform only for logging/analysis, extract one value per miner from that miner's own history, or submit each miner's own measured score; never send a UID-order geometric-transform vector as weights._
 - **[MEDIUM] INC093** `neurons/validator.py:21` — Weights/scores are fourier shifted before set_weights (scipy.ndimage.fourier_shift(scores, 1)); each weight is a phase-rotated complex entry in UID order, not that miner's measured score. _Fix: Use fourier_shift only for logging/analysis, extract one value per miner from that miner's own history, or submit each miner's own measured score; never send a UID-order fourier-shift vector as weights._
+- **[MEDIUM] INC094** `neurons/validator.py:21` — Weights/scores are fourier-gaussian damped before set_weights (scipy.ndimage.fourier_gaussian(scores, 1)); each weight is a Gaussian-damped entry in UID order, not that miner's measured score. _Fix: Use fourier_gaussian only for logging/analysis, extract one value per miner from that miner's own history, or submit each miner's own measured score; never send a UID-order fourier-gaussian vector as weights._
 - **[MEDIUM] INC021** `neurons/validator.py:22` — set_weights is called per-UID inside a loop (uids=[uid]); each call is a full weight submission, not an additive per-miner update, and repeated calls hit the set-weights rate limit, so only one miner's weight survives. _Fix: Accumulate all uids/weights during the scoring loop, normalize once, and call set_weights(uids=all_uids, weights=all_weights) once outside the loop._
 - **[LOW] INC006** `neurons/validator.py` — No score/weight logging pattern found in validator code. _Fix: Log per-UID scores and weights for auditability._
 
