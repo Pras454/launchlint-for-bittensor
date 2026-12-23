@@ -39,7 +39,7 @@ class FixtureE2E(unittest.TestCase):
         self.assertLess(report.score, 40)
         expected = {"STR003", "STR004", "SEC001", "SEC002", "SEC003", "SEC004",
                     "SEC005", "SEC006", "SEC007", "SEC008", "SEC009", "SEC010", "INC002", "INC003", "INC004",
-                    "INC005", "INC006", "INC007", "INC008", "INC009", "INC010", "INC011", "INC012", "INC013", "INC014", "INC015", "INC016", "INC017", "INC018", "INC019", "INC020", "INC021", "INC022", "INC023", "INC024", "INC025", "INC026", "INC027", "INC028", "INC029", "INC030", "INC031", "INC032", "INC033", "INC034", "INC035", "INC036", "INC037", "INC038", "INC039", "INC040", "INC041", "INC042", "INC043", "INC044", "INC045", "INC046", "INC047", "INC048", "INC049", "INC050", "INC051", "INC052", "INC053", "INC054", "INC055", "INC056", "INC057", "INC058", "INC059", "INC060", "INC061", "INC062", "INC063", "INC064", "INC065", "INC066", "INC067", "INC068", "INC069", "INC070", "INC071", "INC072", "INC073", "INC074", "INC075", "INC076", "INC077", "INC078", "INC079", "INC080", "INC081", "INC082", "INC083", "INC084", "INC085", "INC086", "INC087", "INC088", "INC089", "INC090", "INC091", "INC092", "INC093", "INC094", "INC095", "INC096", "INC097", "INC098", "INC099", "INC100", "INC101", "INC102", "INC103", "INC104", "INC105", "CFG001", "CFG002", "CFG003", "CFG004",
+                    "INC005", "INC006", "INC007", "INC008", "INC009", "INC010", "INC011", "INC012", "INC013", "INC014", "INC015", "INC016", "INC017", "INC018", "INC019", "INC020", "INC021", "INC022", "INC023", "INC024", "INC025", "INC026", "INC027", "INC028", "INC029", "INC030", "INC031", "INC032", "INC033", "INC034", "INC035", "INC036", "INC037", "INC038", "INC039", "INC040", "INC041", "INC042", "INC043", "INC044", "INC045", "INC046", "INC047", "INC048", "INC049", "INC050", "INC051", "INC052", "INC053", "INC054", "INC055", "INC056", "INC057", "INC058", "INC059", "INC060", "INC061", "INC062", "INC063", "INC064", "INC065", "INC066", "INC067", "INC068", "INC069", "INC070", "INC071", "INC072", "INC073", "INC074", "INC075", "INC076", "INC077", "INC078", "INC079", "INC080", "INC081", "INC082", "INC083", "INC084", "INC085", "INC086", "INC087", "INC088", "INC089", "INC090", "INC091", "INC092", "INC093", "INC094", "INC095", "INC096", "INC097", "INC098", "INC099", "INC100", "INC101", "INC102", "INC103", "INC104", "INC105", "INC106", "CFG001", "CFG002", "CFG003", "CFG004",
                     "CFG005", "CFG006", "CFG007"}
         self.assertTrue(expected.issubset(rule_ids(report)), rule_ids(report))
 
@@ -20059,6 +20059,436 @@ class RuleSnippets(unittest.TestCase):
         })
         self.assertNotIn("INC105", rule_ids(report))
         for rule in ("INC022", "INC024", "INC030", "INC032", "INC033", "INC049", "INC050", "INC051", "INC052", "INC053", "INC054", "INC055", "INC056", "INC057", "INC058", "INC059", "INC060", "INC061", "INC062", "INC063", "INC064", "INC065", "INC066", "INC067", "INC068", "INC069", "INC070", "INC071", "INC072", "INC073", "INC074", "INC075", "INC076", "INC077", "INC078", "INC079", "INC080", "INC081", "INC082", "INC083", "INC084", "INC085", "INC086", "INC087", "INC088", "INC089", "INC090", "INC091", "INC092", "INC093", "INC094", "INC095", "INC096", "INC097", "INC098", "INC099", "INC100", "INC101", "INC102", "INC103", "INC104",):
+            self.assertIn(rule, rule_ids(report))
+
+    def test_binary_propagation_weights_flagged_inc106(self):
+        # binary-propagation scores sent as weights: exactly
+        # one medium INC106 at the first binary_propagation
+        # line, across scipy.ndimage/ndimage/keyword/full-
+        # signature/structure/output/origin/variable/
+        # abs/sqrt/power
+        # forms (default structure [1, 1, 1]; the bool mask
+        # discards magnitudes, so a zero miner enclosed
+        # by non-zero neighbours is filled in as 1; a
+        # single off-centre structure entry and a
+        # centre entry shifted by origin invade in
+        # one direction, origin=True is 1, complex
+        # spectrum support is filled, and an inverse
+        # transform of the filled mask is not a
+        # round trip), a
+        # binary-propagation scaling of a digitize/argsort/
+        # cross-spectral/spectrogram/Hilbert/FFT/
+        # convolution/interpolation/detrend/filter/
+        # resample/decimate/medfilt/wiener/gaussian1d/
+        # uniform1d/maximum1d/minimum1d/percentile/rank/
+        # generic1d/grey-erosion/grey-dilation/grey-
+        # opening/grey-closing/morphological-gradient/n-d
+        # median/n-d generic/n-d gaussian/n-d uniform/n-d
+        # maximum/n-d minimum/gaussian-laplace/gaussian-
+        # gradient-magnitude/plain-laplace/sobel/prewitt/
+        # spline_filter/spline_filter1d/correlate1d/
+        # convolve1d/correlate/convolve/shift/zoom/
+        # map-coordinates/affine/geometric/fourier-shift/
+        # fourier-gaussian/fourier-uniform/fourier-
+        # ellipsoid/distance-transform-edt/morphological-
+        # laplace/black-tophat/white-tophat/binary-
+        # opening/binary-erosion/binary-dilation/
+        # binary-closing/binary-fill-holes result (and of
+        # a Welch result through a neutral variable), and
+        # a binary-propagation scaling on the UID side after
+        # it. Inner rules must not also fire.
+        report = self.check_snippet({
+            "neurons/miner.py": "pass\n",
+            "neurons/validator.py": (
+                "def epoch(subtensor, netuid, uids, scores, weights, baseline, bins, kernel, b, a, grid, xp, out, fn, matrix, mapping, coords, struct, org, mask):\n"
+                "    vals = scipy.ndimage.binary_propagation(scores, mask=mask)\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=vals)\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.binary_propagation(weights, mask=mask))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=ndimage.binary_propagation(weights, struct, mask, mask=mask))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.binary_propagation(input=scores, structure=[1, 1, 1], mask=mask, output=None, border_value=0, origin=0))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.binary_propagation(scores, [1, 1, 1], mask, out, 0, 0, mask=mask))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.binary_propagation(scores, structure=[1, 1, 0], mask=mask))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.binary_propagation(scores, structure=[1, 1], mask=mask))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.binary_propagation(scores, structure=(1, 1, 1), mask=mask))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.binary_propagation(scores, structure=[2, 2, 0], mask=mask))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.binary_propagation(scores, structure=[1, 1, None], mask=mask))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.binary_propagation(scores, structure=[0.5, 0.5, 0], mask=mask))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.binary_propagation(scores, structure=[True, True, False], mask=mask))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.binary_propagation(scores, structure=[0, 1, 0], mask=mask))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.binary_propagation(scores, origin=1, mask=mask))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.binary_propagation(scores, origin=-1, mask=mask))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.binary_propagation(scores, origin=True, mask=mask))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.binary_propagation(scores, origin=[True], mask=mask))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.binary_propagation(scores, structure=[0, 1, 0], mask=mask))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.binary_propagation(scores, structure=struct, mask=mask, output=out, border_value=1, origin=org))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.binary_propagation(scores, structure=[0, 1, 1], mask=mask))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.binary_propagation(scores, structure=[1, 1], origin=-1, mask=mask))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.binary_propagation(scores, origin=False, mask=mask))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.binary_propagation(scores, mask=mask, output='bool'))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.binary_propagation(scores, mask=mask, output=5))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.binary_propagation(np.fft.fft(scores), mask=mask))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.binary_propagation(scores, mask=[1, 1, 1, 0, 1, 1, 1]))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.real(scipy.ndimage.binary_propagation(scores, mask=mask)))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.binary_propagation(scores, mask=mask).real)\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.binary_propagation(scores, mask=mask) ** 2)\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=normalize(scipy.ndimage.binary_propagation(np.digitize(scores, bins), mask=mask)))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.binary_propagation(np.digitize(scores, bins), mask=mask))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.binary_propagation(np.argsort(scores), mask=mask))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.binary_propagation(scipy.signal.csd(scores, baseline)[1], mask=mask))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.binary_propagation(scipy.signal.spectrogram(scores)[2], mask=mask))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.binary_propagation(np.abs(scipy.signal.hilbert(scores)), mask=mask))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.binary_propagation(np.abs(np.fft.rfft(scores)), mask=mask))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.binary_propagation(np.convolve(scores, kernel), mask=mask))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.binary_propagation(np.interp(grid, xp, scores), mask=mask))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.binary_propagation(scipy.signal.detrend(scores), mask=mask))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.binary_propagation(scipy.signal.lfilter(b, a, scores), mask=mask))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.binary_propagation(scipy.signal.resample(scores, 8), mask=mask))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.binary_propagation(scipy.signal.decimate(scores, 2), mask=mask))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.binary_propagation(scipy.signal.medfilt(scores, 3), mask=mask))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.binary_propagation(scipy.signal.wiener(scores, 3), mask=mask))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.binary_propagation(scipy.ndimage.gaussian_filter1d(scores, 1), mask=mask))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.binary_propagation(scipy.ndimage.uniform_filter1d(scores, 3), mask=mask))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.binary_propagation(scipy.ndimage.maximum_filter1d(scores, 3), mask=mask))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.binary_propagation(scipy.ndimage.minimum_filter1d(scores, 3), mask=mask))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.binary_propagation(scipy.ndimage.percentile_filter(scores, 75, size=3), mask=mask))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.binary_propagation(scipy.ndimage.rank_filter(scores, 1, size=3), mask=mask))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.binary_propagation(scipy.ndimage.generic_filter1d(scores, fn, 3), mask=mask))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.binary_propagation(scipy.ndimage.grey_erosion(scores, size=3), mask=mask))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.binary_propagation(scipy.ndimage.grey_dilation(scores, size=3), mask=mask))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.binary_propagation(scipy.ndimage.grey_opening(scores, size=3), mask=mask))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.binary_propagation(scipy.ndimage.grey_closing(scores, size=3), mask=mask))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.binary_propagation(scipy.ndimage.morphological_gradient(scores, size=3), mask=mask))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.binary_propagation(scipy.ndimage.median_filter(scores, size=3), mask=mask))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.binary_propagation(scipy.ndimage.generic_filter(scores, fn, size=3), mask=mask))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.binary_propagation(scipy.ndimage.gaussian_filter(scores, 1), mask=mask))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.binary_propagation(scipy.ndimage.uniform_filter(scores, size=3), mask=mask))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.binary_propagation(scipy.ndimage.maximum_filter(scores, size=3), mask=mask))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.binary_propagation(scipy.ndimage.minimum_filter(scores, size=3), mask=mask))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.binary_propagation(scipy.ndimage.gaussian_laplace(scores, 1), mask=mask))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.binary_propagation(scipy.ndimage.gaussian_gradient_magnitude(scores, 1), mask=mask))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.binary_propagation(scipy.ndimage.laplace(scores), mask=mask))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.binary_propagation(scipy.ndimage.sobel(scores), mask=mask))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.binary_propagation(scipy.ndimage.prewitt(scores), mask=mask))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.binary_propagation(scipy.ndimage.spline_filter(scores), mask=mask))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.binary_propagation(scipy.ndimage.spline_filter1d(scores), mask=mask))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.binary_propagation(scipy.ndimage.correlate1d(scores, kernel), mask=mask))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.binary_propagation(scipy.ndimage.convolve1d(scores, kernel), mask=mask))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.binary_propagation(scipy.ndimage.correlate(scores, kernel), mask=mask))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.binary_propagation(scipy.ndimage.convolve(scores, kernel), mask=mask))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.binary_propagation(scipy.ndimage.shift(scores, 1), mask=mask))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.binary_propagation(scipy.ndimage.zoom(scores, 2), mask=mask))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.binary_propagation(scipy.ndimage.map_coordinates(scores, coords), mask=mask))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.binary_propagation(scipy.ndimage.affine_transform(scores, matrix), mask=mask))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.binary_propagation(scipy.ndimage.geometric_transform(scores, mapping), mask=mask))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.binary_propagation(scipy.ndimage.fourier_shift(scores, 1), mask=mask))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.binary_propagation(scipy.ndimage.fourier_gaussian(scores, 1), mask=mask))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.binary_propagation(scipy.ndimage.fourier_uniform(scores, 1), mask=mask))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.binary_propagation(scipy.ndimage.fourier_ellipsoid(scores, 1), mask=mask))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.binary_propagation(scipy.ndimage.distance_transform_edt(scores), mask=mask))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.binary_propagation(scipy.ndimage.morphological_laplace(scores, 3), mask=mask))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.binary_propagation(scipy.ndimage.black_tophat(scores, 3), mask=mask))\n"
+"    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.binary_propagation(scipy.ndimage.white_tophat(scores, 3), mask=mask))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.binary_propagation(scipy.ndimage.binary_opening(scores), mask=mask))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.binary_propagation(scipy.ndimage.binary_erosion(scores), mask=mask))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.binary_propagation(scipy.ndimage.binary_dilation(scores), mask=mask))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.binary_propagation(scipy.ndimage.binary_closing(scores), mask=mask))\n"
+"    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.binary_propagation(scipy.ndimage.binary_fill_holes(scores), mask=mask))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.binary_propagation(np.abs(np.fft.fft(scores)), mask=mask))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.square(scipy.ndimage.binary_propagation(scores, mask=mask)))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.abs(scipy.ndimage.binary_propagation(scores, mask=mask)))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.sqrt(np.abs(scipy.ndimage.binary_propagation(scores, mask=mask))))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=abs(scipy.ndimage.binary_propagation(scores, mask=mask)) ** 2)\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.power(scipy.ndimage.binary_propagation(scores, mask=mask), 2))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=normalize(scipy.ndimage.binary_propagation(scores, mask=mask)))\n"
+                "    psd = scipy.signal.welch(scores)[1]\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.binary_propagation(psd, mask=mask))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=scipy.ndimage.binary_propagation(uids, mask=mask), weights=scipy.ndimage.binary_propagation(weights, mask=mask))\n"
+            ),
+        })
+        hits = [f for f in report.findings if f.rule_id == "INC106"]
+        self.assertEqual(len(hits), 1)
+        self.assertEqual(hits[0].severity, "medium")
+        self.assertEqual(hits[0].line, 2)
+        for rule in ("INC022", "INC023", "INC024", "INC025", "INC026", "INC027", "INC028", "INC029", "INC030", "INC031", "INC032", "INC033", "INC034", "INC035", "INC036", "INC037", "INC038", "INC039", "INC040", "INC041", "INC042", "INC043", "INC044", "INC045", "INC046", "INC047", "INC048", "INC049", "INC050", "INC051", "INC052", "INC053", "INC054", "INC055", "INC056", "INC057", "INC058", "INC059", "INC060", "INC061", "INC062", "INC063", "INC064", "INC065", "INC066", "INC067", "INC068", "INC069", "INC070", "INC071", "INC072", "INC073", "INC074", "INC075", "INC076", "INC077", "INC078", "INC079", "INC080", "INC081", "INC082", "INC083", "INC084", "INC085", "INC086", "INC087", "INC088", "INC089", "INC090", "INC091", "INC092", "INC093", "INC094", "INC095", "INC096", "INC097", "INC098", "INC099", "INC100", "INC101", "INC102", "INC103", "INC104", "INC105",):
+            self.assertNotIn(rule, rule_ids(report))
+
+    def test_binary_propagation_analysis_or_unproven_not_flagged_inc106(self):
+        # binary-propagation only for logging/analysis
+        # (including a dominant-entry argmax and a mean
+        # entry), one value per miner from that miner's own
+        # history, a scalar entry extraction, and the
+        # plain inverse round trip
+        # np.fft.ifft(np.fft.fft(scores)) are correct
+        # idioms (an inverse transform of a filled
+        # mask fires, in the positive test).
+        # scores.binary_propagation,
+        # foo.binary_propagation, np.binary_propagation,
+        # scipy.signal.binary_propagation, and a bare
+        # binary_propagation name (and correlate1d/
+        # convolve1d/correlate/convolve/zoom/shift/
+        # fourier_gaussian/fourier_uniform/fourier_ellipsoid/
+        # distance_transform_edt/morphological_laplace/
+        # black_tophat/white_tophat/binary_fill_holes/
+        # map_coordinates/affine_transform/geometric_transform/
+        # spline_filter1d/spline_filter/laplace/sobel/
+        # median_filter/generic_filter/gaussian_filter/
+        # maximum_filter/minimum_filter/gaussian_laplace/
+        # gaussian_gradient_magnitude/morphological_gradient/
+        # grey_erosion forms) do not prove this API; a
+        # missing/None/plain-list input (a list is
+        # supported at runtime but is not a measured
+        # scores source), a degenerate structure that
+        # cannot invade (centre-only or any single
+        # entry at the effective centre, all-zero,
+        # length-1; uniform all-True), a literal
+        # parameter that is not a real
+        # binary-propagation call (empty/scalar/str/2-D
+        # structure, out-of-range/non-integer/None
+        # origin), an iterations/mask/border_value/
+        # brute_force/size/footprint/mode/cval/sampling/
+        # return_indices/sigma/axis keyword (not in the
+        # real signature), an extra positional argument,
+        # or an unknown or duplicated keyword is not a
+        # provable call; binary-propagation scaling an
+        # unknown series through a neutral variable or
+        # the UID list itself is not this rule.
+        report = self.check_snippet({
+            "neurons/miner.py": "pass\n",
+            "neurons/validator.py": (
+                "def epoch(subtensor, netuid, uids, scores, weights, values, histories, logger, fn, kernel, matrix, mapping, coords, mask):\n"
+                "    logger.info('u %s', scipy.ndimage.binary_propagation(scores, mask=mask))\n"
+                "    logger.info('dom %s', np.argmax(scipy.ndimage.binary_propagation(scores, mask=mask)))\n"
+                "    logger.info('mean %s', np.mean(scipy.ndimage.binary_propagation(scores, mask=mask)))\n"
+                "    weights = [np.mean(scipy.ndimage.binary_propagation(h, mask=mask)) for h in histories]\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=weights)\n"
+                "    weights = [scipy.ndimage.binary_propagation(h, mask=mask)[-1] for h in histories]\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=weights)\n"
+                "    weights = scipy.ndimage.binary_propagation(scores, mask=mask)[-1]\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=weights)\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.fft.ifft(np.fft.fft(scores)))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.binary_propagation(scores, structure=[1, 0, 1], mask=mask))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.binary_propagation(scores))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.binary_propagation(scores, structure=[0]))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.binary_propagation(scores, structure=[0, 0, 0]))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.binary_propagation(scores, structure=[1, 0], mask=mask))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.binary_propagation(scores, structure=[1, 0], mask=mask))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.binary_propagation(scores, structure=[0, 1, 0], origin=1, mask=mask))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.binary_propagation(scores, structure=[1, None, 1], mask=mask))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.binary_propagation(scores, structure=[0, 0, 1], mask=mask))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.binary_propagation(scores, structure=[None, None, None]))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.binary_propagation(scores, structure=[]))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.binary_propagation(scores, structure=1))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.binary_propagation(scores, structure='abc'))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.binary_propagation(scores, structure=[[1, 1, 1]]))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.binary_propagation(scores, iterations=1))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.binary_propagation(scores, mask=[1, 1, 1]))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.binary_propagation(scores, mask=None, border_value=1))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.binary_propagation(scores, brute_force=False))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.binary_propagation(scores, origin=[None]))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.binary_propagation(scores, origin=None))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.binary_propagation(scores, origin=[]))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.binary_propagation(scores, structure=['1', 0, '1']))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.binary_propagation(scores, origin=[0.5]))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.binary_propagation(scores, origin=(1, 2)))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.binary_propagation(scores, structure=[1, 'x', 1]))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.binary_propagation(scores, origin=[True, True]))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.binary_propagation(scores, output=None, origin='1'))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.binary_propagation(scores, structure=None, origin=2))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.binary_propagation(scores, origin=2))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.binary_propagation(scores, origin=-2))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.binary_propagation(scores, structure=[1, 1], origin=1))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.binary_propagation(scores, origin=0.5))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.binary_propagation(scores, origin='bogus'))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.binary_propagation(scores, origin=[1, 2]))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.binary_propagation(scores, structure=[1, 1, 1, 1], origin=2))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.binary_propagation(scores, structure=[1], origin=1))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.binary_propagation(scores, structure='111'))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.binary_propagation(scores, origin=[None, None]))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.binary_propagation(scores, None, None, None, 0, 0, 1))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.binary_propagation(scores, size=3))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.binary_propagation(scores, footprint=[1, 1, 1]))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.binary_propagation(scores, mode='reflect'))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.binary_propagation(scores, cval=0.0))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.binary_propagation(scores, sampling=1))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.binary_propagation(scores, return_indices=True))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.binary_propagation(scores, sigma=1))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.binary_propagation(scores, axis=0))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.binary_propagation(scores, foo=1))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.binary_propagation(scores, [1, 1, 1], structure=[1, 1, 1]))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.binary_propagation(scores, input=scores))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.binary_propagation())\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.binary_propagation(structure=[1, 1, 1]))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.binary_propagation(None))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.binary_propagation([0, 0.2, 0.9, 0.4, 0, 0.8, 0], mask=[1, 1, 1, 0, 1, 1, 1]))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.binary_propagation(uids, mask=mask))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scores.binary_propagation())\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=foo.binary_propagation(scores))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.binary_propagation(scores))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.binary_propagation(scores))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=binary_propagation(scores))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.correlate1d(scores, kernel))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.convolve1d(scores, kernel))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.correlate(scores, kernel))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.convolve(scores, kernel))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.fourier_shift(scores, 1))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.morphological_laplace(scores, 3))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.binary_fill_holes(scores))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.binary_closing(scores))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.black_tophat(scores, 3))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.white_tophat(scores, 3))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.fourier_gaussian(scores, 1))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.fourier_uniform(scores, 1))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.fourier_ellipsoid(scores, 1))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.distance_transform_edt(scores))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.affine_transform(scores, matrix))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.geometric_transform(scores, mapping))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.zoom(scores, 2))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.shift(scores, 1))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.map_coordinates(scores, coords))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.spline_filter1d(scores))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.spline_filter(scores))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.laplace(scores))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.sobel(scores))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.prewitt(scores))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.uniform_filter1d(scores, 3))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.median_filter(scores, size=3))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.generic_filter(scores, fn, size=3))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.gaussian_filter(scores, 1))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.maximum_filter(scores, size=3))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.minimum_filter(scores, size=3))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.gaussian_laplace(scores, size=1))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.gaussian_gradient_magnitude(scores, size=1))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.uniform_filter(scores, size=3))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.morphological_gradient(scores, size=3))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.grey_erosion(scores, size=3))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.binary_propagation(scores, mask=1))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.binary_propagation(scores, mask=[]))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.binary_propagation(scores, mask=[1, None, 1]))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.binary_propagation(scores, mask='abc'))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.binary_propagation(scores, mask=mask, border_value=0.5))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.binary_propagation(scores, mask=mask, border_value='1'))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.binary_propagation(scores, mask=mask, border_value=None))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.fft.ifft(scipy.ndimage.binary_propagation(np.fft.fft(scores), mask=mask)))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.binary_propagation(scores, structure=[1, 1], border_value=1))\n"
+                "    vals = scipy.ndimage.binary_propagation(values, mask=mask)\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=vals)\n"
+            ),
+        })
+        self.assertNotIn("INC106", rule_ids(report))
+
+    def test_binary_propagation_reassigned_or_transformed_not_flagged_inc106(self):
+        # Reassigning plain weights, a sorted/sliced/
+        # cumulatively summed/argsorted/differenced
+        # binary-propagation vector, a Welch PSD/
+        # spectrogram/Hilbert envelope/cross-spectrum/
+        # detrended/filtered/resampled/decimated/median-
+        # filtered/Wiener-filtered/Gaussian1d-smoothed/
+        # uniform1d-filtered/maximum1d-filtered/minimum1d-
+        # filtered/percentile-filtered/rank-filtered/generic1d-
+        # filtered/grey-eroded/grey-dilated/grey-opened/grey-
+        # closed/morphological-gradient/n-d median-filtered/
+        # n-d generic-filtered/n-d Gaussian-filtered/n-d
+        # uniform-filtered/n-d maximum-filtered/n-d minimum-
+        # filtered/gaussian-laplace/gaussian-gradient-
+        # magnitude/plain-Laplace/Sobel/Prewitt/n-d spline-
+        # filter/1-D spline-filter/correlate1d/convolve1d/
+        # correlate/convolve/shift/zoom/map-coordinates/affine
+        # one (only the outer rule fires), a geometric one
+        # (only INC092 fires), a fourier-shift one (only
+        # INC093 fires), a fourier-gaussian one (only INC094
+        # fires), a fourier-uniform one (only INC095 fires),
+        # a fourier-ellipsoid one (only INC096 fires), a
+        # distance-transform-edt one (only INC097 fires), a
+        # morphological-laplace one (only INC098 fires), a
+        # black-tophat one (only INC099 fires), a
+        # white-tophat one (only INC100 fires), a
+        # binary-opening one (only INC101 fires), a
+        # binary-erosion one (only INC102 fires), a
+        # binary-dilation one (only INC103 fires), a
+        # binary-closing one (only INC104 fires), a
+        # binary-fill-holes one (only INC105 fires),
+        # binary-propagation scaling of a bare successive
+        # diff (INC032 only), and the pattern in a test file:
+        # none fire INC106.
+        report = self.check_snippet({
+            "neurons/miner.py": "pass\n",
+            "neurons/validator.py": (
+                "def epoch(subtensor, netuid, uids, scores, baseline, logger, b, a, fn, kernel, coords, matrix, mask):\n"
+                "    logger.info('u %s', scipy.ndimage.binary_propagation(scores, mask=mask))\n"
+                "    weights = scipy.ndimage.binary_propagation(scores, mask=mask)\n"
+                "    weights = [s / sum(scores) for s in scores]\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=weights)\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=sorted(scipy.ndimage.binary_propagation(scores, mask=mask)))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.binary_propagation(scores, mask=mask)[::2])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.cumsum(scipy.ndimage.binary_propagation(scores, mask=mask)))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.argsort(scipy.ndimage.binary_propagation(scores, mask=mask)))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.diff(scipy.ndimage.binary_propagation(scores, mask=mask)))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.welch(scipy.ndimage.binary_propagation(scores, mask=mask))[1])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.spectrogram(scipy.ndimage.binary_propagation(scores, mask=mask))[2])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.abs(scipy.signal.hilbert(scipy.ndimage.binary_propagation(scores, mask=mask))))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.csd(scipy.ndimage.binary_propagation(scores, mask=mask), baseline)[1])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.detrend(scipy.ndimage.binary_propagation(scores, mask=mask)))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.lfilter(b, a, scipy.ndimage.binary_propagation(scores, mask=mask)))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.resample(scipy.ndimage.binary_propagation(scores, mask=mask), 8))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.decimate(scipy.ndimage.binary_propagation(scores, mask=mask), 2))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.medfilt(scipy.ndimage.binary_propagation(scores, mask=mask), 3))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.wiener(scipy.ndimage.binary_propagation(scores, mask=mask), 3))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.gaussian_filter1d(scipy.ndimage.binary_propagation(scores, mask=mask), 1))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.uniform_filter1d(scipy.ndimage.binary_propagation(scores, mask=mask), 3))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.maximum_filter1d(scipy.ndimage.binary_propagation(scores, mask=mask), 3))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.minimum_filter1d(scipy.ndimage.binary_propagation(scores, mask=mask), 3))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.percentile_filter(scipy.ndimage.binary_propagation(scores, mask=mask), 75, size=3))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.rank_filter(scipy.ndimage.binary_propagation(scores, mask=mask), 1, size=3))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.generic_filter1d(scipy.ndimage.binary_propagation(scores, mask=mask), fn, 3))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.grey_erosion(scipy.ndimage.binary_propagation(scores, mask=mask), size=3))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.grey_dilation(scipy.ndimage.binary_propagation(scores, mask=mask), size=3))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.grey_opening(scipy.ndimage.binary_propagation(scores, mask=mask), size=3))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.grey_closing(scipy.ndimage.binary_propagation(scores, mask=mask), size=3))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.morphological_gradient(scipy.ndimage.binary_propagation(scores, mask=mask), size=3))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.median_filter(scipy.ndimage.binary_propagation(scores, mask=mask), size=3))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.generic_filter(scipy.ndimage.binary_propagation(scores, mask=mask), fn, size=3))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.gaussian_filter(scipy.ndimage.binary_propagation(scores, mask=mask), 1))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.uniform_filter(scipy.ndimage.binary_propagation(scores, mask=mask), size=3))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.maximum_filter(scipy.ndimage.binary_propagation(scores, mask=mask), size=3))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.minimum_filter(scipy.ndimage.binary_propagation(scores, mask=mask), size=3))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.gaussian_laplace(scipy.ndimage.binary_propagation(scores, mask=mask), 1))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.gaussian_gradient_magnitude(scipy.ndimage.binary_propagation(scores, mask=mask), 1))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.laplace(scipy.ndimage.binary_propagation(scores, mask=mask)))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.sobel(scipy.ndimage.binary_propagation(scores, mask=mask)))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.prewitt(scipy.ndimage.binary_propagation(scores, mask=mask)))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.spline_filter(scipy.ndimage.binary_propagation(scores, mask=mask)))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.spline_filter1d(scipy.ndimage.binary_propagation(scores, mask=mask)))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.correlate1d(scipy.ndimage.binary_propagation(scores, mask=mask), kernel))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.convolve1d(scipy.ndimage.binary_propagation(scores, mask=mask), kernel))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.correlate(scipy.ndimage.binary_propagation(scores, mask=mask), kernel))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.convolve(scipy.ndimage.binary_propagation(scores, mask=mask), kernel))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.shift(scipy.ndimage.binary_propagation(scores, mask=mask), 1))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.zoom(scipy.ndimage.binary_propagation(scores, mask=mask), 2))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.map_coordinates(scipy.ndimage.binary_propagation(scores, mask=mask), coords))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.affine_transform(scipy.ndimage.binary_propagation(scores, mask=mask), matrix))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.geometric_transform(scipy.ndimage.binary_propagation(scores, mask=mask), fn))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.fourier_shift(scipy.ndimage.binary_propagation(scores, mask=mask), 1))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.fourier_gaussian(scipy.ndimage.binary_propagation(scores, mask=mask), 1))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.fourier_uniform(scipy.ndimage.binary_propagation(scores, mask=mask), 1))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.fourier_ellipsoid(scipy.ndimage.binary_propagation(scores, mask=mask), 1))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.distance_transform_edt(scipy.ndimage.binary_propagation(scores, mask=mask)))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.morphological_laplace(scipy.ndimage.binary_propagation(scores, mask=mask), 3))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.black_tophat(scipy.ndimage.binary_propagation(scores, mask=mask), 3))\n"
+"    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.white_tophat(scipy.ndimage.binary_propagation(scores, mask=mask), 3))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.binary_opening(scipy.ndimage.binary_propagation(scores, mask=mask)))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.binary_erosion(scipy.ndimage.binary_propagation(scores, mask=mask)))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.binary_dilation(scipy.ndimage.binary_propagation(scores, mask=mask)))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.binary_closing(scipy.ndimage.binary_propagation(scores, mask=mask)))\n"
+"    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.binary_fill_holes(scipy.ndimage.binary_propagation(scores, mask=mask)))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.binary_propagation(np.diff(scores), mask=mask))\n"
+            ),
+            "tests/test_validator.py": (
+                "def test_epoch(subtensor, uids, scores, kernel):\n"
+                "    subtensor.set_weights(uids=uids, weights=scipy.ndimage.binary_propagation(scores, mask=mask))\n"
+            ),
+        })
+        self.assertNotIn("INC106", rule_ids(report))
+        for rule in ("INC022", "INC024", "INC030", "INC032", "INC033", "INC049", "INC050", "INC051", "INC052", "INC053", "INC054", "INC055", "INC056", "INC057", "INC058", "INC059", "INC060", "INC061", "INC062", "INC063", "INC064", "INC065", "INC066", "INC067", "INC068", "INC069", "INC070", "INC071", "INC072", "INC073", "INC074", "INC075", "INC076", "INC077", "INC078", "INC079", "INC080", "INC081", "INC082", "INC083", "INC084", "INC085", "INC086", "INC087", "INC088", "INC089", "INC090", "INC091", "INC092", "INC093", "INC094", "INC095", "INC096", "INC097", "INC098", "INC099", "INC100", "INC101", "INC102", "INC103", "INC104", "INC105",):
             self.assertIn(rule, rule_ids(report))
 
 class Scoring(unittest.TestCase):
