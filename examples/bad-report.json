@@ -904,6 +904,14 @@
           "suggestion": "Use white_tophat only for logging/analysis, extract one value per miner from that miner's own history, or submit each miner's own measured score; never send a UID-order white-tophat vector as weights."
         },
         {
+          "rule_id": "INC101",
+          "severity": "medium",
+          "file": "neurons/validator.py",
+          "line": 21,
+          "message": "Weights/scores are binary-opening transformed before set_weights (scipy.ndimage.binary_opening(scores)); each weight is a bool decided by the zero/non-zero pattern of neighbouring miners in UID order, with magnitudes discarded, not that miner's measured score.",
+          "suggestion": "Use binary_opening only for logging/analysis, extract one value per miner from that miner's own history, or submit each miner's own measured score; never send a UID-order binary-opening mask as weights."
+        },
+        {
           "rule_id": "INC021",
           "severity": "medium",
           "file": "neurons/validator.py",
@@ -988,7 +996,7 @@
   "summary": {
     "critical": 2,
     "high": 7,
-    "medium": 105,
+    "medium": 106,
     "low": 5
   }
 }
