@@ -3,13 +3,13 @@
 - Target: `fixtures/bad-subnet`
 - Verdict: **FAIL** (gate: score >= 70 and no critical findings)
 - Readiness score: **22.9/100** (grade E)
-- Findings: 2 critical, 7 high, 123 medium, 5 low
+- Findings: 2 critical, 7 high, 124 medium, 5 low
 
 | Category | Score | Findings |
 | --- | ---: | ---: |
 | security | 0 | 10 |
 | structure | 66 | 3 |
-| incentive | 0 | 117 |
+| incentive | 0 | 118 |
 | config | 32 | 7 |
 
 ## security — 0/100
@@ -148,6 +148,7 @@
 - **[MEDIUM] INC116** `neurons/validator.py:21` — Weights/scores are per-label-maximum transformed before set_weights (scipy.ndimage.maximum(scores, labels, index)); each weight is the maximum of all scores sharing one label, in index order, not that miner's measured score. _Fix: Use ndimage.maximum only for logging/analysis, extract one value per miner from that miner's own history, or submit each miner's own measured score; never send per-label score maximum values as weights._
 - **[MEDIUM] INC117** `neurons/validator.py:21` — Weights/scores are per-label-minimum transformed before set_weights (scipy.ndimage.minimum(scores, labels, index)); each weight is the minimum of all scores sharing one label, in index order, not that miner's measured score. _Fix: Use ndimage.minimum only for logging/analysis, extract one value per miner from that miner's own history, or submit each miner's own measured score; never send per-label score minimum values as weights._
 - **[MEDIUM] INC118** `neurons/validator.py:21` — Weights/scores are per-label-median transformed before set_weights (scipy.ndimage.median(scores, labels, index)); each weight is the median of all scores sharing one label, in index order, not that miner's measured score. _Fix: Use ndimage.median only for logging/analysis, extract one value per miner from that miner's own history, or submit each miner's own measured score; never send per-label score median values as weights._
+- **[MEDIUM] INC119** `neurons/validator.py:21` — Weights/scores are ndimage-histogram transformed before set_weights (scipy.ndimage.histogram(scores, 0, 1, 4) or scipy.ndimage.histogram(scores, 0, 1, 4, labels, index)); each weight is a bin/label count, in bin or index order, not that miner's measured score. _Fix: Use ndimage.histogram only for logging/analysis, extract one value per miner from that miner's own history, or submit each miner's own measured score; never send histogram bin counts as weights._
 - **[MEDIUM] INC021** `neurons/validator.py:22` — set_weights is called per-UID inside a loop (uids=[uid]); each call is a full weight submission, not an additive per-miner update, and repeated calls hit the set-weights rate limit, so only one miner's weight survives. _Fix: Accumulate all uids/weights during the scoring loop, normalize once, and call set_weights(uids=all_uids, weights=all_weights) once outside the loop._
 - **[LOW] INC006** `neurons/validator.py` — No score/weight logging pattern found in validator code. _Fix: Log per-UID scores and weights for auditability._
 
