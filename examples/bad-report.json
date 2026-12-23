@@ -1040,6 +1040,14 @@
           "suggestion": "Use ndimage.minimum only for logging/analysis, extract one value per miner from that miner's own history, or submit each miner's own measured score; never send per-label score minimum values as weights."
         },
         {
+          "rule_id": "INC118",
+          "severity": "medium",
+          "file": "neurons/validator.py",
+          "line": 21,
+          "message": "Weights/scores are per-label-median transformed before set_weights (scipy.ndimage.median(scores, labels, index)); each weight is the median of all scores sharing one label, in index order, not that miner's measured score.",
+          "suggestion": "Use ndimage.median only for logging/analysis, extract one value per miner from that miner's own history, or submit each miner's own measured score; never send per-label score median values as weights."
+        },
+        {
           "rule_id": "INC021",
           "severity": "medium",
           "file": "neurons/validator.py",
@@ -1124,7 +1132,7 @@
   "summary": {
     "critical": 2,
     "high": 7,
-    "medium": 122,
+    "medium": 123,
     "low": 5
   }
 }
