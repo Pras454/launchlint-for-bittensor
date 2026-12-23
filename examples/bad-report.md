@@ -3,13 +3,13 @@
 - Target: `fixtures/bad-subnet`
 - Verdict: **FAIL** (gate: score >= 70 and no critical findings)
 - Readiness score: **22.9/100** (grade E)
-- Findings: 2 critical, 7 high, 86 medium, 5 low
+- Findings: 2 critical, 7 high, 87 medium, 5 low
 
 | Category | Score | Findings |
 | --- | ---: | ---: |
 | security | 0 | 10 |
 | structure | 66 | 3 |
-| incentive | 0 | 80 |
+| incentive | 0 | 81 |
 | config | 32 | 7 |
 
 ## security — 0/100
@@ -111,6 +111,7 @@
 - **[MEDIUM] INC079** `neurons/validator.py:21` — Weights/scores are plain Laplace transformed before set_weights (scipy.ndimage.laplace(scores)); each weight is the discrete second derivative over neighbouring miners' scores in UID order, not that miner's measured score. _Fix: Use the plain Laplace only for logging/analysis, extract one value per miner from that miner's own history, or submit each miner's own measured score; never send a UID-order plain Laplace vector as weights._
 - **[MEDIUM] INC080** `neurons/validator.py:21` — Weights/scores are Sobel transformed before set_weights (scipy.ndimage.sobel(scores)); each weight is the Sobel edge response over neighbouring miners' scores in UID order, not that miner's measured score. _Fix: Use the Sobel only for logging/analysis, extract one value per miner from that miner's own history, or submit each miner's own measured score; never send a UID-order Sobel vector as weights._
 - **[MEDIUM] INC081** `neurons/validator.py:21` — Weights/scores are Prewitt transformed before set_weights (scipy.ndimage.prewitt(scores)); each weight is the Prewitt edge response over neighbouring miners' scores in UID order, not that miner's measured score. _Fix: Use the Prewitt only for logging/analysis, extract one value per miner from that miner's own history, or submit each miner's own measured score; never send a UID-order Prewitt vector as weights._
+- **[MEDIUM] INC082** `neurons/validator.py:21` — Weights/scores are spline-filter transformed before set_weights (scipy.ndimage.spline_filter(scores)); each weight is a spline coefficient computed over neighbouring miners' scores in UID order, not that miner's measured score. _Fix: Use the spline filter only for logging/analysis, extract one value per miner from that miner's own history, or submit each miner's own measured score; never send a UID-order spline-filter vector as weights._
 - **[MEDIUM] INC021** `neurons/validator.py:22` — set_weights is called per-UID inside a loop (uids=[uid]); each call is a full weight submission, not an additive per-miner update, and repeated calls hit the set-weights rate limit, so only one miner's weight survives. _Fix: Accumulate all uids/weights during the scoring loop, normalize once, and call set_weights(uids=all_uids, weights=all_weights) once outside the loop._
 - **[LOW] INC006** `neurons/validator.py` — No score/weight logging pattern found in validator code. _Fix: Log per-UID scores and weights for auditability._
 
