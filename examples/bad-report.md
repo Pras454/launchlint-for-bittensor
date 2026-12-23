@@ -3,13 +3,13 @@
 - Target: `fixtures/bad-subnet`
 - Verdict: **FAIL** (gate: score >= 70 and no critical findings)
 - Readiness score: **22.9/100** (grade E)
-- Findings: 2 critical, 7 high, 119 medium, 5 low
+- Findings: 2 critical, 7 high, 120 medium, 5 low
 
 | Category | Score | Findings |
 | --- | ---: | ---: |
 | security | 0 | 10 |
 | structure | 66 | 3 |
-| incentive | 0 | 113 |
+| incentive | 0 | 114 |
 | config | 32 | 7 |
 
 ## security — 0/100
@@ -144,6 +144,7 @@
 - **[MEDIUM] INC112** `neurons/validator.py:21` — Weights/scores are sum-labels transformed before set_weights (scipy.ndimage.sum_labels(scores, labels, index)); each weight is the sum of all scores sharing one label, in index order, not that miner's measured score. _Fix: Use sum_labels only for logging/analysis, extract one value per miner from that miner's own history, or submit each miner's own measured score; never send per-label score sums as weights._
 - **[MEDIUM] INC113** `neurons/validator.py:21` — Weights/scores are per-label-mean transformed before set_weights (scipy.ndimage.mean(scores, labels, index)); each weight is the variance of all scores sharing one label, in index order, not that miner's measured score. _Fix: Use ndimage.variance only for logging/analysis, extract one value per miner from that miner's own history, or submit each miner's own measured score; never send per-label score means as weights._
 - **[MEDIUM] INC114** `neurons/validator.py:21` — Weights/scores are per-label-variance transformed before set_weights (scipy.ndimage.variance(scores, labels, index)); each weight is the variance of all scores sharing one label, in index order, not that miner's measured score. _Fix: Use ndimage.variance only for logging/analysis, extract one value per miner from that miner's own history, or submit each miner's own measured score; never send per-label score variances as weights._
+- **[MEDIUM] INC115** `neurons/validator.py:21` — Weights/scores are per-label-standard-deviation transformed before set_weights (scipy.ndimage.standard_deviation(scores, labels, index)); each weight is the standard deviation of all scores sharing one label, in index order, not that miner's measured score. _Fix: Use ndimage.standard_deviation only for logging/analysis, extract one value per miner from that miner's own history, or submit each miner's own measured score; never send per-label score standard deviations as weights._
 - **[MEDIUM] INC021** `neurons/validator.py:22` — set_weights is called per-UID inside a loop (uids=[uid]); each call is a full weight submission, not an additive per-miner update, and repeated calls hit the set-weights rate limit, so only one miner's weight survives. _Fix: Accumulate all uids/weights during the scoring loop, normalize once, and call set_weights(uids=all_uids, weights=all_weights) once outside the loop._
 - **[LOW] INC006** `neurons/validator.py` — No score/weight logging pattern found in validator code. _Fix: Log per-UID scores and weights for auditability._
 
