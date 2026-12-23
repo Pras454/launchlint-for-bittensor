@@ -744,6 +744,14 @@
           "suggestion": "Use the Sobel only for logging/analysis, extract one value per miner from that miner's own history, or submit each miner's own measured score; never send a UID-order Sobel vector as weights."
         },
         {
+          "rule_id": "INC081",
+          "severity": "medium",
+          "file": "neurons/validator.py",
+          "line": 21,
+          "message": "Weights/scores are Prewitt transformed before set_weights (scipy.ndimage.prewitt(scores)); each weight is the Prewitt edge response over neighbouring miners' scores in UID order, not that miner's measured score.",
+          "suggestion": "Use the Prewitt only for logging/analysis, extract one value per miner from that miner's own history, or submit each miner's own measured score; never send a UID-order Prewitt vector as weights."
+        },
+        {
           "rule_id": "INC021",
           "severity": "medium",
           "file": "neurons/validator.py",
@@ -828,7 +836,7 @@
   "summary": {
     "critical": 2,
     "high": 7,
-    "medium": 85,
+    "medium": 86,
     "low": 5
   }
 }
