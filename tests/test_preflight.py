@@ -39,7 +39,7 @@ class FixtureE2E(unittest.TestCase):
         self.assertLess(report.score, 40)
         expected = {"STR003", "STR004", "SEC001", "SEC002", "SEC003", "SEC004",
                     "SEC005", "SEC006", "SEC007", "SEC008", "SEC009", "SEC010", "INC002", "INC003", "INC004",
-                    "INC005", "INC006", "INC007", "INC008", "INC009", "INC010", "INC011", "INC012", "INC013", "INC014", "INC015", "INC016", "INC017", "INC018", "INC019", "INC020", "INC021", "INC022", "INC023", "INC024", "INC025", "INC026", "INC027", "INC028", "INC029", "INC030", "INC031", "INC032", "INC033", "INC034", "INC035", "INC036", "INC037", "INC038", "INC039", "INC040", "INC041", "INC042", "INC043", "INC044", "INC045", "INC046", "INC047", "INC048", "INC049", "INC050", "INC051", "INC052", "INC053", "INC054", "INC055", "INC056", "INC057", "INC058", "INC059", "INC060", "INC061", "INC062", "INC063", "INC064", "INC065", "INC066", "INC067", "INC068", "INC069", "INC070", "INC071", "INC072", "INC073", "INC074", "INC075", "INC076", "INC077", "INC078", "INC079", "INC080", "INC081", "INC082", "INC083", "INC084", "INC085", "INC086", "INC087", "INC088", "INC089", "INC090", "INC091", "INC092", "INC093", "INC094", "INC095", "INC096", "INC097", "INC098", "INC099", "INC100", "INC101", "INC102", "INC103", "INC104", "INC105", "INC106", "INC107", "INC108", "INC109", "INC110", "CFG001", "CFG002", "CFG003", "CFG004",
+                    "INC005", "INC006", "INC007", "INC008", "INC009", "INC010", "INC011", "INC012", "INC013", "INC014", "INC015", "INC016", "INC017", "INC018", "INC019", "INC020", "INC021", "INC022", "INC023", "INC024", "INC025", "INC026", "INC027", "INC028", "INC029", "INC030", "INC031", "INC032", "INC033", "INC034", "INC035", "INC036", "INC037", "INC038", "INC039", "INC040", "INC041", "INC042", "INC043", "INC044", "INC045", "INC046", "INC047", "INC048", "INC049", "INC050", "INC051", "INC052", "INC053", "INC054", "INC055", "INC056", "INC057", "INC058", "INC059", "INC060", "INC061", "INC062", "INC063", "INC064", "INC065", "INC066", "INC067", "INC068", "INC069", "INC070", "INC071", "INC072", "INC073", "INC074", "INC075", "INC076", "INC077", "INC078", "INC079", "INC080", "INC081", "INC082", "INC083", "INC084", "INC085", "INC086", "INC087", "INC088", "INC089", "INC090", "INC091", "INC092", "INC093", "INC094", "INC095", "INC096", "INC097", "INC098", "INC099", "INC100", "INC101", "INC102", "INC103", "INC104", "INC105", "INC106", "INC107", "INC108", "INC109", "INC110", "INC111", "CFG001", "CFG002", "CFG003", "CFG004",
                     "CFG005", "CFG006", "CFG007"}
         self.assertTrue(expected.issubset(rule_ids(report)), rule_ids(report))
 
@@ -22188,6 +22188,294 @@ class RuleSnippets(unittest.TestCase):
         self.assertNotIn("INC110", rule_ids(report))
         for rule in ("INC022", "INC024", "INC030", "INC032", "INC033", "INC049", "INC050", "INC051", "INC052", "INC053", "INC054", "INC055", "INC056", "INC057", "INC058", "INC059", "INC060", "INC061", "INC062", "INC063", "INC064", "INC065", "INC066", "INC067", "INC068", "INC069", "INC070", "INC071", "INC072", "INC073", "INC074", "INC075", "INC076", "INC077", "INC078", "INC079", "INC080", "INC081", "INC082", "INC083", "INC084", "INC085", "INC086", "INC087", "INC088", "INC089", "INC090", "INC091", "INC092", "INC093", "INC094", "INC095", "INC096", "INC097", "INC098", "INC099", "INC100", "INC101", "INC102", "INC103", "INC104", "INC105", "INC106", "INC107", "INC108", "INC109"):
             self.assertIn(rule, rule_ids(report))
+
+
+
+
+    def test_watershed_ift_weights_flagged_inc111(self):
+        # watershed_ift scores sent as weights:
+        # exactly one medium INC111 at the first
+        # watershed-ift line, across scipy.ndimage/
+        # ndimage/keyword/full-signature/markers-
+        # list/structure/output/astype-uint8/
+        # abs/sqrt/power forms (input and markers
+        # both required, only uint8/uint16 input
+        # supported, signed-integer markers, a
+        # length-3 structure with asymmetry
+        # allowed), an inverse transform of the
+        # label vector, and a watershed-ift of a
+        # dtype-preserving ndimage-filter result.
+        # Inner rules must not also fire.
+        report = self.check_snippet({
+            "neurons/miner.py": "pass\n",
+            "neurons/validator.py": (
+                "def epoch(subtensor, netuid, uids, scores, weights, markers, struct, out, kernel, fn, coords, matrix, mapping):\n"
+                "    vals = scipy.ndimage.watershed_ift(scores, markers)\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=vals)\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.watershed_ift(weights, markers))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=ndimage.watershed_ift(weights, markers))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.watershed_ift(input=scores, markers=markers, structure=None, output=None))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.watershed_ift(scores, markers, None, None))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.watershed_ift(scores, [1, 0, 0, 2]))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.watershed_ift(scores, [-1, 0, 2]))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.watershed_ift(scores, (1, 0, 2)))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.watershed_ift(scores, markers, structure=[1, 1, 1]))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.watershed_ift(scores, markers, structure=[0, 1, 0]))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.watershed_ift(scores, markers, structure=[0, 0, 0]))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.watershed_ift(scores, markers, structure=[1, 1, 0]))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.watershed_ift(scores, markers, structure=struct))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.watershed_ift(scores, markers, output=out))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.watershed_ift(scores, markers, output=5))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.watershed_ift((scores * 255).astype(np.uint8), markers))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.watershed_ift(scores.astype(np.uint16), markers))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.real(scipy.ndimage.watershed_ift(scores, markers)))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.watershed_ift(scores, markers).real)\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.watershed_ift(scores, markers) ** 2)\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.square(scipy.ndimage.watershed_ift(scores, markers)))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.abs(scipy.ndimage.watershed_ift(scores, markers)))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.sqrt(np.abs(scipy.ndimage.watershed_ift(scores, markers))))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=abs(scipy.ndimage.watershed_ift(scores, markers)) ** 2)\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.power(scipy.ndimage.watershed_ift(scores, markers), 2))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=normalize(scipy.ndimage.watershed_ift(scores, markers)))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.fft.ifft(scipy.ndimage.watershed_ift(scores, markers)))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.watershed_ift(scipy.ndimage.gaussian_filter1d(scores, 1), markers))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.watershed_ift(scipy.ndimage.uniform_filter1d(scores, 3), markers))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.watershed_ift(scipy.ndimage.maximum_filter1d(scores, 3), markers))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.watershed_ift(scipy.ndimage.minimum_filter1d(scores, 3), markers))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.watershed_ift(scipy.ndimage.percentile_filter(scores, 75, size=3), markers))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.watershed_ift(scipy.ndimage.rank_filter(scores, 1, size=3), markers))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.watershed_ift(scipy.ndimage.generic_filter1d(scores, fn, 3), markers))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.watershed_ift(scipy.ndimage.grey_erosion(scores, size=3), markers))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.watershed_ift(scipy.ndimage.grey_dilation(scores, size=3), markers))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.watershed_ift(scipy.ndimage.grey_opening(scores, size=3), markers))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.watershed_ift(scipy.ndimage.grey_closing(scores, size=3), markers))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.watershed_ift(scipy.ndimage.morphological_gradient(scores, size=3), markers))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.watershed_ift(scipy.ndimage.median_filter(scores, size=3), markers))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.watershed_ift(scipy.ndimage.generic_filter(scores, fn, size=3), markers))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.watershed_ift(scipy.ndimage.gaussian_filter(scores, 1), markers))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.watershed_ift(scipy.ndimage.uniform_filter(scores, size=3), markers))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.watershed_ift(scipy.ndimage.maximum_filter(scores, size=3), markers))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.watershed_ift(scipy.ndimage.minimum_filter(scores, size=3), markers))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.watershed_ift(scipy.ndimage.gaussian_laplace(scores, 1), markers))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.watershed_ift(scipy.ndimage.gaussian_gradient_magnitude(scores, 1), markers))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.watershed_ift(scipy.ndimage.laplace(scores), markers))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.watershed_ift(scipy.ndimage.sobel(scores), markers))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.watershed_ift(scipy.ndimage.prewitt(scores), markers))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.watershed_ift(scipy.ndimage.correlate1d(scores, kernel), markers))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.watershed_ift(scipy.ndimage.convolve1d(scores, kernel), markers))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.watershed_ift(scipy.ndimage.correlate(scores, kernel), markers))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.watershed_ift(scipy.ndimage.convolve(scores, kernel), markers))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.watershed_ift(scipy.ndimage.shift(scores, 1), markers))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.watershed_ift(scipy.ndimage.zoom(scores, 2), markers))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.watershed_ift(scipy.ndimage.map_coordinates(scores, coords), markers))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.watershed_ift(scipy.ndimage.affine_transform(scores, matrix), markers))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.watershed_ift(scipy.ndimage.geometric_transform(scores, mapping), markers))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.watershed_ift(scipy.ndimage.morphological_laplace(scores, 3), markers))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.watershed_ift(scipy.ndimage.black_tophat(scores, 3), markers))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.watershed_ift(scipy.ndimage.white_tophat(scores, 3), markers))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.watershed_ift(scipy.signal.medfilt(scores, 3), markers))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=scipy.ndimage.watershed_ift(uids, markers), weights=scipy.ndimage.watershed_ift(weights, markers))\n"
+            ),
+        })
+        hits = [f for f in report.findings if f.rule_id == "INC111"]
+        self.assertEqual(len(hits), 1)
+        self.assertEqual(hits[0].severity, "medium")
+        self.assertEqual(hits[0].line, 2)
+        for rule in ("INC022", "INC023", "INC024", "INC025", "INC026", "INC027", "INC028", "INC029", "INC030", "INC031", "INC032", "INC033", "INC034", "INC035", "INC036", "INC037", "INC038", "INC039", "INC040", "INC041", "INC042", "INC043", "INC044", "INC045", "INC046", "INC047", "INC048", "INC049", "INC050", "INC051", "INC052", "INC053", "INC054", "INC055", "INC056", "INC057", "INC058", "INC059", "INC060", "INC061", "INC062", "INC063", "INC064", "INC065", "INC066", "INC067", "INC068", "INC069", "INC070", "INC071", "INC072", "INC073", "INC074", "INC075", "INC076", "INC077", "INC078", "INC079", "INC080", "INC081", "INC082", "INC083", "INC084", "INC085", "INC086", "INC087", "INC088", "INC089", "INC090", "INC091", "INC092", "INC093", "INC094", "INC095", "INC096", "INC097", "INC098", "INC099", "INC100", "INC101", "INC102", "INC103", "INC104", "INC105", "INC106", "INC107", "INC108", "INC109", "INC110"):
+            self.assertNotIn(rule, rule_ids(report))
+
+    def test_watershed_ift_analysis_or_unproven_not_flagged_inc111(self):
+        # Transforming only for logging/analysis
+        # (including a dominant-entry argmax and a
+        # mean entry), one value per miner from
+        # that miner's own history, a scalar entry
+        # extraction, and the plain inverse round
+        # trip np.fft.ifft(np.fft.fft(scores)) are
+        # correct idioms. Complex input is not
+        # supported, so watershed_ift(fft(scores),
+        # markers) and an inverse transform of it
+        # raise and stay clean, as do inner
+        # label/distance-transform-bf/binary/
+        # watershed results (never uint8/uint16)
+        # and an astype(float) input. Missing or
+        # literal scalar/None/float/bool/str/
+        # nested/dict markers, a wrong-length/
+        # scalar/str/nested-element structure, a
+        # mask/mode/metric/sampling/iterations/
+        # origin keyword (not in the real
+        # signature), an extra positional
+        # argument, or an unknown or duplicated
+        # keyword is not a provable call;
+        # scores.watershed_ift, foo.watershed_ift,
+        # np.watershed_ift,
+        # scipy.signal.watershed_ift, and a bare
+        # watershed_ift name (and the
+        # distance-transform-bf/label/hit-or-miss/
+        # cdt/grey-erosion/median forms) do not
+        # prove this API; transforming an unknown
+        # series through a neutral variable or the
+        # UID list itself is not this rule.
+        report = self.check_snippet({
+            "neurons/miner.py": "pass\n",
+            "neurons/validator.py": (
+                "def epoch(subtensor, netuid, uids, scores, weights, values, histories, markers, logger, mask):\n"
+                "    logger.info('u %s', scipy.ndimage.watershed_ift(scores, markers))\n"
+                "    logger.info('dom %s', np.argmax(scipy.ndimage.watershed_ift(scores, markers)))\n"
+                "    logger.info('mean %s', np.mean(scipy.ndimage.watershed_ift(scores, markers)))\n"
+                "    weights = [np.mean(scipy.ndimage.watershed_ift(h, markers)) for h in histories]\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=weights)\n"
+                "    weights = [scipy.ndimage.watershed_ift(h, markers)[-1] for h in histories]\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=weights)\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.fft.ifft(np.fft.fft(scores)))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.watershed_ift(scores))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.watershed_ift(scores, None))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.watershed_ift(scores, 1))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.watershed_ift(scores, [1.0, 0, 2]))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.watershed_ift(scores, [True, False, True]))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.watershed_ift(scores, ['a', 'b', 'c']))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.watershed_ift(scores, [[1, 0, 2]]))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.watershed_ift(scores, {0: 1}))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.watershed_ift(scores, markers, structure=[1, 1]))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.watershed_ift(scores, markers, structure=[1, 1, 1, 1, 1]))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.watershed_ift(scores, markers, structure=1))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.watershed_ift(scores, markers, structure='abc'))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.watershed_ift(scores, markers, structure=[[1], 1, [1]]))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.watershed_ift(scores, markers, mask=mask))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.watershed_ift(scores, markers, mode='reflect'))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.watershed_ift(scores, markers, metric='taxicab'))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.watershed_ift(scores, markers, sampling=2))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.watershed_ift(scores, markers, iterations=1))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.watershed_ift(scores, markers, origin=0))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.watershed_ift(scores, markers, foo=1))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.watershed_ift(scores, markers, None, None, None))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.watershed_ift(scores, markers, input=scores))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.watershed_ift())\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.watershed_ift(markers=markers))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.watershed_ift(None, markers))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.watershed_ift([0, 1, 1, 0], markers))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.watershed_ift(uids, markers))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.watershed_ift(np.fft.fft(scores), markers))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.fft.ifft(scipy.ndimage.watershed_ift(np.fft.fft(scores), markers)))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.watershed_ift(scipy.ndimage.label(scores)[0], markers))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.watershed_ift(scipy.ndimage.distance_transform_bf(scores), markers))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.watershed_ift(scipy.ndimage.binary_erosion(scores), markers))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.watershed_ift(scipy.ndimage.watershed_ift(scores, markers), markers))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.watershed_ift(scores.astype(float), markers))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.watershed_ift(scores, markers)[-1])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.watershed_ift(scores, markers)[0])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scores.watershed_ift(markers))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=foo.watershed_ift(scores, markers))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.watershed_ift(scores, markers))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.watershed_ift(scores, markers))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=watershed_ift(scores, markers))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.distance_transform_bf(scores))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.label(scores)[0])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.binary_hit_or_miss(scores))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.distance_transform_cdt(scores))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.grey_erosion(scores, size=3))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.median_filter(scores, size=3))\n"
+                "    vals = scipy.ndimage.watershed_ift(values, markers)\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=vals)\n"
+            ),
+        })
+        self.assertNotIn("INC111", rule_ids(report))
+
+    def test_watershed_ift_reassigned_or_transformed_not_flagged_inc111(self):
+        # Reassigning plain weights, a sorted/
+        # sliced/cumulatively summed/argsorted/
+        # differenced watershed-ift vector, and an
+        # outer transform of it (only the outer
+        # rule fires, including binary-propagation
+        # INC106, label INC107, binary-hit-or-miss
+        # INC108, distance-transform-cdt INC109,
+        # and distance-transform-bf INC110), and
+        # the pattern in a test file: none fire
+        # INC111.
+        report = self.check_snippet({
+            "neurons/miner.py": "pass\n",
+            "neurons/validator.py": (
+                "def epoch(subtensor, netuid, uids, scores, markers, logger, b, a, fn, kernel, coords, matrix, mask):\n"
+                "    logger.info('u %s', scipy.ndimage.watershed_ift(scores, markers))\n"
+                "    weights = scipy.ndimage.watershed_ift(scores, markers)\n"
+                "    weights = [s / sum(scores) for s in scores]\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=weights)\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=sorted(scipy.ndimage.watershed_ift(scores, markers)))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.watershed_ift(scores, markers)[::2])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.cumsum(scipy.ndimage.watershed_ift(scores, markers)))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.argsort(scipy.ndimage.watershed_ift(scores, markers)))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.diff(scipy.ndimage.watershed_ift(scores, markers)))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.welch(scipy.ndimage.watershed_ift(scores, markers))[1])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.spectrogram(scipy.ndimage.watershed_ift(scores, markers))[2])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.abs(scipy.signal.hilbert(scipy.ndimage.watershed_ift(scores, markers))))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.detrend(scipy.ndimage.watershed_ift(scores, markers)))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.lfilter(b, a, scipy.ndimage.watershed_ift(scores, markers)))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.resample(scipy.ndimage.watershed_ift(scores, markers), 8))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.decimate(scipy.ndimage.watershed_ift(scores, markers), 2))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.medfilt(scipy.ndimage.watershed_ift(scores, markers), 3))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.wiener(scipy.ndimage.watershed_ift(scores, markers), 3))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.gaussian_filter1d(scipy.ndimage.watershed_ift(scores, markers), 1))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.uniform_filter1d(scipy.ndimage.watershed_ift(scores, markers), 3))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.grey_erosion(scipy.ndimage.watershed_ift(scores, markers), size=3))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.median_filter(scipy.ndimage.watershed_ift(scores, markers), size=3))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.gaussian_filter(scipy.ndimage.watershed_ift(scores, markers), 1))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.laplace(scipy.ndimage.watershed_ift(scores, markers)))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.sobel(scipy.ndimage.watershed_ift(scores, markers)))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.spline_filter(scipy.ndimage.watershed_ift(scores, markers)))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.correlate1d(scipy.ndimage.watershed_ift(scores, markers), kernel))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.correlate(scipy.ndimage.watershed_ift(scores, markers), kernel))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.shift(scipy.ndimage.watershed_ift(scores, markers), 1))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.zoom(scipy.ndimage.watershed_ift(scores, markers), 2))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.map_coordinates(scipy.ndimage.watershed_ift(scores, markers), coords))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.affine_transform(scipy.ndimage.watershed_ift(scores, markers), matrix))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.geometric_transform(scipy.ndimage.watershed_ift(scores, markers), fn))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.fourier_shift(scipy.ndimage.watershed_ift(scores, markers), 1))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.fourier_gaussian(scipy.ndimage.watershed_ift(scores, markers), 1))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.fourier_uniform(scipy.ndimage.watershed_ift(scores, markers), 1))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.fourier_ellipsoid(scipy.ndimage.watershed_ift(scores, markers), 1))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.distance_transform_edt(scipy.ndimage.watershed_ift(scores, markers)))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.morphological_laplace(scipy.ndimage.watershed_ift(scores, markers), 3))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.black_tophat(scipy.ndimage.watershed_ift(scores, markers), 3))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.white_tophat(scipy.ndimage.watershed_ift(scores, markers), 3))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.binary_opening(scipy.ndimage.watershed_ift(scores, markers)))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.binary_erosion(scipy.ndimage.watershed_ift(scores, markers)))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.binary_dilation(scipy.ndimage.watershed_ift(scores, markers)))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.binary_closing(scipy.ndimage.watershed_ift(scores, markers)))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.binary_fill_holes(scipy.ndimage.watershed_ift(scores, markers)))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.binary_propagation(scipy.ndimage.watershed_ift(scores, markers), mask=mask))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.label(scipy.ndimage.watershed_ift(scores, markers))[0])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.binary_hit_or_miss(scipy.ndimage.watershed_ift(scores, markers)))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.distance_transform_cdt(scipy.ndimage.watershed_ift(scores, markers)))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.distance_transform_bf(scipy.ndimage.watershed_ift(scores, markers)))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.csd(scipy.ndimage.watershed_ift(scores, markers), scores)[1])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.maximum_filter1d(scipy.ndimage.watershed_ift(scores, markers), 3))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.minimum_filter1d(scipy.ndimage.watershed_ift(scores, markers), 3))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.percentile_filter(scipy.ndimage.watershed_ift(scores, markers), 75, size=3))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.rank_filter(scipy.ndimage.watershed_ift(scores, markers), 1, size=3))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.generic_filter1d(scipy.ndimage.watershed_ift(scores, markers), fn, 3))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.grey_dilation(scipy.ndimage.watershed_ift(scores, markers), size=3))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.grey_opening(scipy.ndimage.watershed_ift(scores, markers), size=3))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.grey_closing(scipy.ndimage.watershed_ift(scores, markers), size=3))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.morphological_gradient(scipy.ndimage.watershed_ift(scores, markers), size=3))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.generic_filter(scipy.ndimage.watershed_ift(scores, markers), fn, size=3))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.uniform_filter(scipy.ndimage.watershed_ift(scores, markers), size=3))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.maximum_filter(scipy.ndimage.watershed_ift(scores, markers), size=3))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.minimum_filter(scipy.ndimage.watershed_ift(scores, markers), size=3))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.gaussian_laplace(scipy.ndimage.watershed_ift(scores, markers), 1))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.gaussian_gradient_magnitude(scipy.ndimage.watershed_ift(scores, markers), 1))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.prewitt(scipy.ndimage.watershed_ift(scores, markers)))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.spline_filter1d(scipy.ndimage.watershed_ift(scores, markers)))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.convolve1d(scipy.ndimage.watershed_ift(scores, markers), kernel))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.convolve(scipy.ndimage.watershed_ift(scores, markers), kernel))\n"
+            ),
+            "tests/test_validator.py": (
+                "def test_epoch(subtensor, uids, scores, markers):\n"
+                "    subtensor.set_weights(uids=uids, weights=scipy.ndimage.watershed_ift(scores, markers))\n"
+            ),
+        })
+        self.assertNotIn("INC111", rule_ids(report))
+        for rule in ("INC022", "INC024", "INC030", "INC032", "INC033", "INC049", "INC050", "INC051", "INC052", "INC053", "INC054", "INC055", "INC056", "INC057", "INC058", "INC059", "INC060", "INC061", "INC062", "INC063", "INC064", "INC065", "INC066", "INC067", "INC068", "INC069", "INC070", "INC071", "INC072", "INC073", "INC074", "INC075", "INC076", "INC077", "INC078", "INC079", "INC080", "INC081", "INC082", "INC083", "INC084", "INC085", "INC086", "INC087", "INC088", "INC089", "INC090", "INC091", "INC092", "INC093", "INC094", "INC095", "INC096", "INC097", "INC098", "INC099", "INC100", "INC101", "INC102", "INC103", "INC104", "INC105", "INC106", "INC107", "INC108", "INC109", "INC110"):
+            self.assertIn(rule, rule_ids(report))
+
 
 
 class Scoring(unittest.TestCase):
