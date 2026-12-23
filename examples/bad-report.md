@@ -3,13 +3,13 @@
 - Target: `fixtures/bad-subnet`
 - Verdict: **FAIL** (gate: score >= 70 and no critical findings)
 - Readiness score: **22.9/100** (grade E)
-- Findings: 2 critical, 7 high, 83 medium, 5 low
+- Findings: 2 critical, 7 high, 84 medium, 5 low
 
 | Category | Score | Findings |
 | --- | ---: | ---: |
 | security | 0 | 10 |
 | structure | 66 | 3 |
-| incentive | 0 | 77 |
+| incentive | 0 | 78 |
 | config | 32 | 7 |
 
 ## security — 0/100
@@ -108,6 +108,7 @@
 - **[MEDIUM] INC076** `neurons/validator.py:21` — Weights/scores are n-d minimum-filtered before set_weights (scipy.ndimage.minimum_filter(scores, size=3)); each weight is the smallest of neighbouring miners' scores in UID order, not that miner's measured score. _Fix: Use the n-d minimum filter only for logging/analysis, extract one value per miner from that miner's own history, or submit each miner's own measured score; never send a UID-order n-d minimum-filtered vector as weights._
 - **[MEDIUM] INC077** `neurons/validator.py:21` — Weights/scores are Gaussian-Laplace transformed before set_weights (scipy.ndimage.gaussian_laplace(scores, sigma=1)); each weight is the Gaussian second derivative over neighbouring miners' scores in UID order, not that miner's measured score. _Fix: Use the Gaussian Laplace only for logging/analysis, extract one value per miner from that miner's own history, or submit each miner's own measured score; never send a UID-order Gaussian-Laplace vector as weights._
 - **[MEDIUM] INC078** `neurons/validator.py:21` — Weights/scores are Gaussian gradient-magnitude transformed before set_weights (scipy.ndimage.gaussian_gradient_magnitude(scores, sigma=1)); each weight is the magnitude of the Gaussian gradient over neighbouring miners' scores in UID order, not that miner's measured score. _Fix: Use the Gaussian gradient magnitude only for logging/analysis, extract one value per miner from that miner's own history, or submit each miner's own measured score; never send a UID-order Gaussian gradient-magnitude vector as weights._
+- **[MEDIUM] INC079** `neurons/validator.py:21` — Weights/scores are plain Laplace transformed before set_weights (scipy.ndimage.laplace(scores)); each weight is the discrete second derivative over neighbouring miners' scores in UID order, not that miner's measured score. _Fix: Use the plain Laplace only for logging/analysis, extract one value per miner from that miner's own history, or submit each miner's own measured score; never send a UID-order plain Laplace vector as weights._
 - **[MEDIUM] INC021** `neurons/validator.py:22` — set_weights is called per-UID inside a loop (uids=[uid]); each call is a full weight submission, not an additive per-miner update, and repeated calls hit the set-weights rate limit, so only one miner's weight survives. _Fix: Accumulate all uids/weights during the scoring loop, normalize once, and call set_weights(uids=all_uids, weights=all_weights) once outside the loop._
 - **[LOW] INC006** `neurons/validator.py` — No score/weight logging pattern found in validator code. _Fix: Log per-UID scores and weights for auditability._
 
