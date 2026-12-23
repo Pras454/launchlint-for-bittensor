@@ -3,13 +3,13 @@
 - Target: `fixtures/bad-subnet`
 - Verdict: **FAIL** (gate: score >= 70 and no critical findings)
 - Readiness score: **22.9/100** (grade E)
-- Findings: 2 critical, 7 high, 110 medium, 5 low
+- Findings: 2 critical, 7 high, 111 medium, 5 low
 
 | Category | Score | Findings |
 | --- | ---: | ---: |
 | security | 0 | 10 |
 | structure | 66 | 3 |
-| incentive | 0 | 104 |
+| incentive | 0 | 105 |
 | config | 32 | 7 |
 
 ## security — 0/100
@@ -135,6 +135,7 @@
 - **[MEDIUM] INC103** `neurons/validator.py:21` — Weights/scores are binary-dilation transformed before set_weights (scipy.ndimage.binary_dilation(scores)); each weight is a bool decided by the zero/non-zero pattern of neighbouring miners in UID order, with magnitudes discarded, not that miner's measured score. _Fix: Use binary_dilation only for logging/analysis, extract one value per miner from that miner's own history, or submit each miner's own measured score; never send a UID-order binary-dilation mask as weights._
 - **[MEDIUM] INC104** `neurons/validator.py:21` — Weights/scores are binary-closing transformed before set_weights (scipy.ndimage.binary_closing(scores)); each weight is a bool decided by the zero/non-zero pattern of neighbouring miners in UID order, with magnitudes discarded, not that miner's measured score. _Fix: Use binary_closing only for logging/analysis, extract one value per miner from that miner's own history, or submit each miner's own measured score; never send a UID-order binary-closing mask as weights._
 - **[MEDIUM] INC105** `neurons/validator.py:21` — Weights/scores are binary-fill-holes transformed before set_weights (scipy.ndimage.binary_fill_holes(scores)); each weight is a bool decided by the zero/non-zero pattern of neighbouring miners in UID order and whether a zero region connects to the boundary, with magnitudes discarded, not that miner's measured score. _Fix: Use binary_fill_holes only for logging/analysis, extract one value per miner from that miner's own history, or submit each miner's own measured score; never send a UID-order binary-fill-holes mask as weights._
+- **[MEDIUM] INC106** `neurons/validator.py:21` — Weights/scores are binary-propagation transformed before set_weights (scipy.ndimage.binary_propagation(scores, mask=mask)); each weight is a bool decided by the zero/non-zero pattern of neighbouring miners in UID order and the mask region they sit in, with magnitudes discarded, not that miner's measured score. _Fix: Use binary_propagation only for logging/analysis, extract one value per miner from that miner's own history, or submit each miner's own measured score; never send a UID-order binary-propagation mask as weights._
 - **[MEDIUM] INC021** `neurons/validator.py:22` — set_weights is called per-UID inside a loop (uids=[uid]); each call is a full weight submission, not an additive per-miner update, and repeated calls hit the set-weights rate limit, so only one miner's weight survives. _Fix: Accumulate all uids/weights during the scoring loop, normalize once, and call set_weights(uids=all_uids, weights=all_weights) once outside the loop._
 - **[LOW] INC006** `neurons/validator.py` — No score/weight logging pattern found in validator code. _Fix: Log per-UID scores and weights for auditability._
 
