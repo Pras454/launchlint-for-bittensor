@@ -14,7 +14,7 @@ cheap to catch statically and expensive to catch after registration.
 LaunchLint for Bittensor is a static readiness and safety checker for
 Bittensor subnet repositories: a zero-dependency Python CLI plus a
 GitHub Action. One command scores a repo 0–100 across structure,
-security, incentive, and config (104 rules), lists every finding with
+security, incentive, and config (105 rules), lists every finding with
 `file:line`, severity, and a concrete fix, and fails CI when the score
 is under the gate or any critical finding exists. Markdown reports for
 PRs, stable JSON for tooling, secret values always redacted.
