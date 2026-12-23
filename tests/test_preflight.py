@@ -39,7 +39,7 @@ class FixtureE2E(unittest.TestCase):
         self.assertLess(report.score, 40)
         expected = {"STR003", "STR004", "SEC001", "SEC002", "SEC003", "SEC004",
                     "SEC005", "SEC006", "SEC007", "SEC008", "SEC009", "SEC010", "INC002", "INC003", "INC004",
-                    "INC005", "INC006", "INC007", "INC008", "INC009", "INC010", "INC011", "INC012", "INC013", "INC014", "INC015", "INC016", "INC017", "INC018", "INC019", "INC020", "INC021", "INC022", "INC023", "INC024", "INC025", "INC026", "INC027", "INC028", "INC029", "INC030", "INC031", "INC032", "INC033", "INC034", "INC035", "INC036", "INC037", "INC038", "INC039", "INC040", "INC041", "INC042", "INC043", "INC044", "INC045", "INC046", "INC047", "INC048", "INC049", "INC050", "INC051", "INC052", "INC053", "INC054", "INC055", "INC056", "INC057", "INC058", "INC059", "INC060", "INC061", "INC062", "INC063", "INC064", "INC065", "INC066", "INC067", "INC068", "INC069", "INC070", "INC071", "INC072", "INC073", "INC074", "INC075", "INC076", "INC077", "INC078", "INC079", "INC080", "INC081", "INC082", "INC083", "INC084", "INC085", "INC086", "INC087", "INC088", "INC089", "INC090", "INC091", "INC092", "INC093", "INC094", "INC095", "INC096", "INC097", "INC098", "INC099", "INC100", "INC101", "INC102", "INC103", "INC104", "INC105", "INC106", "INC107", "INC108", "INC109", "INC110", "INC111", "INC112", "INC113", "INC114", "INC115", "INC116", "INC117", "INC118", "CFG001", "CFG002", "CFG003", "CFG004",
+                    "INC005", "INC006", "INC007", "INC008", "INC009", "INC010", "INC011", "INC012", "INC013", "INC014", "INC015", "INC016", "INC017", "INC018", "INC019", "INC020", "INC021", "INC022", "INC023", "INC024", "INC025", "INC026", "INC027", "INC028", "INC029", "INC030", "INC031", "INC032", "INC033", "INC034", "INC035", "INC036", "INC037", "INC038", "INC039", "INC040", "INC041", "INC042", "INC043", "INC044", "INC045", "INC046", "INC047", "INC048", "INC049", "INC050", "INC051", "INC052", "INC053", "INC054", "INC055", "INC056", "INC057", "INC058", "INC059", "INC060", "INC061", "INC062", "INC063", "INC064", "INC065", "INC066", "INC067", "INC068", "INC069", "INC070", "INC071", "INC072", "INC073", "INC074", "INC075", "INC076", "INC077", "INC078", "INC079", "INC080", "INC081", "INC082", "INC083", "INC084", "INC085", "INC086", "INC087", "INC088", "INC089", "INC090", "INC091", "INC092", "INC093", "INC094", "INC095", "INC096", "INC097", "INC098", "INC099", "INC100", "INC101", "INC102", "INC103", "INC104", "INC105", "INC106", "INC107", "INC108", "INC109", "INC110", "INC111", "INC112", "INC113", "INC114", "INC115", "INC116", "INC117", "INC118", "INC119", "CFG001", "CFG002", "CFG003", "CFG004",
                     "CFG005", "CFG006", "CFG007"}
         self.assertTrue(expected.issubset(rule_ids(report)), rule_ids(report))
 
@@ -24627,6 +24627,343 @@ class RuleSnippets(unittest.TestCase):
         })
         self.assertNotIn("INC118", rule_ids(report))
         for rule in ("INC022", "INC024", "INC030", "INC032", "INC033", "INC049", "INC050", "INC051", "INC052", "INC053", "INC054", "INC055", "INC056", "INC057", "INC058", "INC059", "INC060", "INC061", "INC062", "INC063", "INC064", "INC065", "INC066", "INC067", "INC068", "INC069", "INC070", "INC071", "INC072", "INC073", "INC074", "INC075", "INC076", "INC077", "INC078", "INC079", "INC080", "INC081", "INC082", "INC083", "INC084", "INC085", "INC086", "INC087", "INC088", "INC089", "INC090", "INC091", "INC092", "INC093", "INC094", "INC095", "INC096", "INC097", "INC098", "INC099", "INC100", "INC101", "INC102", "INC103", "INC104", "INC105", "INC106", "INC107", "INC108", "INC109", "INC110", "INC111", "INC112", "INC113", "INC114", "INC115", "INC116", "INC117"):
+            self.assertIn(rule, rule_ids(report))
+
+
+    def test_ndimage_histogram_weights_flagged_inc119(self):
+        # ndimage.histogram scores sent as weights:
+        # exactly one medium INC119 at the first
+        # histogram line, across scipy.ndimage/
+        # ndimage/keyword/variable-range/labels-
+        # list/index-list/one-entry-index/scalar-
+        # labels/scalar-index/counts-form/per-label
+        # subscript/astype/abs/power forms
+        # (input/min/max/bins required; an index
+        # requires labels), an inverse transform
+        # of the counts vector, a mean/sum of the
+        # per-label object array, and a histogram
+        # of a real or complex inner transform
+        # result. Inner rules must not also fire.
+        report = self.check_snippet({
+            "neurons/miner.py": "pass\n",
+            "neurons/validator.py": (
+                "def epoch(subtensor, netuid, uids, scores, weights, labels, index, markers, kernel, fn, coords, matrix, mapping, lo, hi, bins):\n"
+                "    vals = scipy.ndimage.histogram(scores, 0, 1, 4, labels, index)\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=vals)\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.histogram(scores, 0, 1, 4))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=ndimage.histogram(weights, 0, 1, 4, labels, index))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.histogram(input=scores, min=0, max=1, bins=4, labels=labels, index=index))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.histogram(scores, lo, hi, bins, labels, index))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.histogram(scores, 0, 1, 4, labels))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.histogram(scores, 0, 1, 4, labels, 1))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.histogram(scores, 0, 1, 4, labels, '1'))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.histogram(scores, 0, 1, 4, labels, index)[0])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.histogram(scores, 0, 1, 4, labels, index)[-1])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.histogram(scores, 0, 1, 4, [1, 1, 2, 2], [2, 1, 3]))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.histogram(scores, 0, 1, 4, labels, [2]))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.histogram(scores, 0, 1, 4, (1, 1, 2), (1, 2)))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.histogram(scores, 0, 1, 4, 1, index))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.histogram(scores, 0, 1, 4, [1.9, 1.1, 2, 2], [1, 2]))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.histogram(scores, 0, 1, 4, [True, True, False], [True, False]))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.histogram(scores, 0, 1, 4, labels, ['1', '2']))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.histogram(scores, 0, 1, 4, labels, [b'1', b'2']))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.histogram(scores.astype(float), 0, 1, 4, labels, index))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.histogram(scores.astype(complex), 0, 1, 4, labels, index))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.histogram(scores.astype(str), 0, 1, 4))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.real(scipy.ndimage.histogram(scores, 0, 1, 4, labels, index)))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.histogram(scores, 0, 1, 4, labels, index) ** 2)\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.square(scipy.ndimage.histogram(scores, 0, 1, 4, labels, index)))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.abs(scipy.ndimage.histogram(scores, 0, 1, 4, labels, index)))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.sqrt(np.abs(scipy.ndimage.histogram(scores, 0, 1, 4))))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.power(scipy.ndimage.histogram(scores, 0, 1, 4), 2))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=normalize(scipy.ndimage.histogram(scores, 0, 1, 4, labels, index)))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.fft.ifft(scipy.ndimage.histogram(scores, 0, 1, 4)))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.fft.ifft(scipy.ndimage.histogram(np.fft.fft(scores), 0, 1, 4)))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.minimum(scipy.ndimage.histogram(scores, 0, 1, 4), 1))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.mean(scipy.ndimage.histogram(scores, 0, 1, 4, labels, index)))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.sum(scipy.ndimage.histogram(scores, 0, 1, 4, labels, index)))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.histogram(scipy.ndimage.gaussian_filter1d(scores, 1), 0, 1, 4, labels, index))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.histogram(scipy.ndimage.uniform_filter1d(scores, 3), 0, 1, 4, labels, index))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.histogram(scipy.ndimage.maximum_filter1d(scores, 3), 0, 1, 4, labels, index))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.histogram(scipy.ndimage.minimum_filter1d(scores, 3), 0, 1, 4, labels, index))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.histogram(scipy.ndimage.percentile_filter(scores, 75, size=3), 0, 1, 4, labels, index))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.histogram(scipy.ndimage.rank_filter(scores, 1, size=3), 0, 1, 4, labels, index))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.histogram(scipy.ndimage.generic_filter1d(scores, fn, 3), 0, 1, 4, labels, index))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.histogram(scipy.ndimage.grey_erosion(scores, size=3), 0, 1, 4, labels, index))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.histogram(scipy.ndimage.grey_dilation(scores, size=3), 0, 1, 4, labels, index))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.histogram(scipy.ndimage.grey_opening(scores, size=3), 0, 1, 4, labels, index))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.histogram(scipy.ndimage.grey_closing(scores, size=3), 0, 1, 4, labels, index))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.histogram(scipy.ndimage.morphological_gradient(scores, size=3), 0, 1, 4, labels, index))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.histogram(scipy.ndimage.median_filter(scores, size=3), 0, 1, 4, labels, index))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.histogram(scipy.ndimage.generic_filter(scores, fn, size=3), 0, 1, 4, labels, index))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.histogram(scipy.ndimage.gaussian_filter(scores, 1), 0, 1, 4, labels, index))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.histogram(scipy.ndimage.uniform_filter(scores, size=3), 0, 1, 4, labels, index))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.histogram(scipy.ndimage.maximum_filter(scores, size=3), 0, 1, 4, labels, index))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.histogram(scipy.ndimage.minimum_filter(scores, size=3), 0, 1, 4, labels, index))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.histogram(scipy.ndimage.gaussian_laplace(scores, 1), 0, 1, 4, labels, index))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.histogram(scipy.ndimage.gaussian_gradient_magnitude(scores, 1), 0, 1, 4, labels, index))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.histogram(scipy.ndimage.laplace(scores), 0, 1, 4, labels, index))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.histogram(scipy.ndimage.sobel(scores), 0, 1, 4, labels, index))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.histogram(scipy.ndimage.prewitt(scores), 0, 1, 4, labels, index))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.histogram(scipy.ndimage.correlate1d(scores, kernel), 0, 1, 4, labels, index))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.histogram(scipy.ndimage.convolve1d(scores, kernel), 0, 1, 4, labels, index))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.histogram(scipy.ndimage.correlate(scores, kernel), 0, 1, 4, labels, index))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.histogram(scipy.ndimage.convolve(scores, kernel), 0, 1, 4, labels, index))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.histogram(scipy.ndimage.shift(scores, 1), 0, 1, 4, labels, index))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.histogram(scipy.ndimage.zoom(scores, 2), 0, 1, 4, labels, index))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.histogram(scipy.ndimage.map_coordinates(scores, coords), 0, 1, 4, labels, index))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.histogram(scipy.ndimage.affine_transform(scores, matrix), 0, 1, 4, labels, index))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.histogram(scipy.ndimage.geometric_transform(scores, mapping), 0, 1, 4, labels, index))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.histogram(scipy.ndimage.morphological_laplace(scores, 3), 0, 1, 4, labels, index))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.histogram(scipy.ndimage.black_tophat(scores, 3), 0, 1, 4, labels, index))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.histogram(scipy.ndimage.white_tophat(scores, 3), 0, 1, 4, labels, index))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.histogram(scipy.signal.medfilt(scores, 3), 0, 1, 4, labels, index))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.histogram(scipy.ndimage.label(scores)[0], 0, 1, 4, labels, index))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.histogram(scipy.ndimage.watershed_ift(scores, markers), 0, 1, 4, labels, index))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.histogram(scipy.ndimage.distance_transform_bf(scores), 0, 1, 4, labels, index))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.histogram(scipy.ndimage.binary_erosion(scores), 0, 1, 4, labels, index))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.histogram(scipy.ndimage.histogram(scores, 0, 1, 4), 0, 1, 4, labels, index))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.histogram(scipy.ndimage.sum_labels(scores, labels, index), 0, 1, 4, labels, index))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.histogram(scipy.ndimage.mean(scores, labels, index), 0, 1, 4, labels, index))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.histogram(scipy.ndimage.variance(scores, labels, index), 0, 1, 4, labels, index))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.histogram(scipy.ndimage.standard_deviation(scores, labels, index), 0, 1, 4, labels, index))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.histogram(scipy.ndimage.maximum(scores, labels, index), 0, 1, 4, labels, index))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.histogram(scipy.ndimage.minimum(scores, labels, index), 0, 1, 4, labels, index))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.histogram(scipy.ndimage.median(scores, labels, index), 0, 1, 4, labels, index))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.histogram(np.abs(np.fft.fft(scores)), 0, 1, 4, labels, index))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.histogram(scipy.fft.dct(scores), 0, 1, 4, labels, index))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.histogram(scipy.signal.detrend(scores), 0, 1, 4, labels, index))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.histogram(np.fft.fft(scores), 0, 1, 4, labels, index))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.histogram(scipy.signal.hilbert(scores), 0, 1, 4, labels, index))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.histogram(scipy.ndimage.fourier_shift(scores, 1), 0, 1, 4, labels, index))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=scipy.ndimage.histogram(uids, 0, 1, 4, labels, index), weights=scipy.ndimage.histogram(scores, 0, 1, 4, labels, index))\n"
+            ),
+        })
+        hits = [f for f in report.findings if f.rule_id == "INC119"]
+        self.assertEqual(len(hits), 1)
+        self.assertEqual(hits[0].severity, "medium")
+        self.assertEqual(hits[0].line, 2)
+        for rule in ("INC022", "INC023", "INC024", "INC025", "INC026", "INC027", "INC028", "INC029", "INC030", "INC031", "INC032", "INC033", "INC034", "INC035", "INC036", "INC037", "INC038", "INC039", "INC040", "INC041", "INC042", "INC043", "INC044", "INC045", "INC046", "INC047", "INC048", "INC049", "INC050", "INC051", "INC052", "INC053", "INC054", "INC055", "INC056", "INC057", "INC058", "INC059", "INC060", "INC061", "INC062", "INC063", "INC064", "INC065", "INC066", "INC067", "INC068", "INC069", "INC070", "INC071", "INC072", "INC073", "INC074", "INC075", "INC076", "INC077", "INC078", "INC079", "INC080", "INC081", "INC082", "INC083", "INC084", "INC085", "INC086", "INC087", "INC088", "INC089", "INC090", "INC091", "INC092", "INC093", "INC094", "INC095", "INC096", "INC097", "INC098", "INC099", "INC100", "INC101", "INC102", "INC103", "INC104", "INC105", "INC106", "INC107", "INC108", "INC109", "INC110", "INC111", "INC112", "INC113", "INC114", "INC115", "INC116", "INC117", "INC118"):
+            self.assertNotIn(rule, rule_ids(report))
+
+    def test_ndimage_histogram_analysis_or_unproven_not_flagged_inc119(self):
+        # Transforming only for logging/analysis
+        # (including a dominant-bin argmax and a
+        # mean entry of the counts form), one
+        # value per miner from that miner's own
+        # history, a scalar entry extraction from
+        # the counts form, and the plain inverse
+        # round trip are correct idioms. A
+        # median/sqrt/np.minimum/ifft of the
+        # per-label object array raises, and a
+        # literal parameter that is not a real
+        # histogram vector call (missing
+        # min/max/bins, bins 0/negative/float/str/
+        # list, min > max, str/None min, an index
+        # without labels, empty/str/None/non-
+        # integral-float/nested/dict index,
+        # empty/str/dict/nested labels) is not
+        # provable. Complex input is supported
+        # (histogram(fft(scores), 0, 1, 4) fires,
+        # in the positive test), so it is not a
+        # negative form here. A mask/mode/output/
+        # weights/structure/metric/axis keyword
+        # (not in the real signature), an extra
+        # positional argument, or an unknown or
+        # duplicated keyword is not a provable
+        # call; scores.histogram, foo.histogram,
+        # scipy.signal.histogram, a bare histogram
+        # name, and np.histogram (INC039) do not
+        # prove this API; transforming an unknown
+        # series through a neutral variable or the
+        # UID list itself is not this rule.
+        report = self.check_snippet({
+            "neurons/miner.py": "pass\n",
+            "neurons/validator.py": (
+                "def epoch(subtensor, netuid, uids, scores, weights, values, histories, labels, index, markers, logger, mask):\n"
+                "    logger.info('u %s', scipy.ndimage.histogram(scores, 0, 1, 4, labels, index))\n"
+                "    logger.info('dom %s', np.argmax(scipy.ndimage.histogram(scores, 0, 1, 4)))\n"
+                "    logger.info('mean %s', np.mean(scipy.ndimage.histogram(scores, 0, 1, 4)))\n"
+                "    weights = [np.mean(scipy.ndimage.histogram(h, 0, 1, 4)) for h in histories]\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=weights)\n"
+                "    weights = [scipy.ndimage.histogram(h, 0, 1, 4)[-1] for h in histories]\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=weights)\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.fft.ifft(np.fft.fft(scores)))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.histogram(scores, 0, 1, 4)[0])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.histogram(scores, 0, 1, 4)[-1])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.mean(scipy.ndimage.histogram(scores, 0, 1, 4)))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.median(scipy.ndimage.histogram(scores, 0, 1, 4, labels, index)))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.sqrt(scipy.ndimage.histogram(scores, 0, 1, 4, labels, index)))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.minimum(scipy.ndimage.histogram(scores, 0, 1, 4, labels, index), 1))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.fft.ifft(scipy.ndimage.histogram(scores, 0, 1, 4, labels, index)))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.histogram(scores))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.histogram(scores, 0, 1))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.histogram(scores, 0, 1, 0))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.histogram(scores, 0, 1, -1))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.histogram(scores, 0, 1, 2.5))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.histogram(scores, 0, 1, '4'))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.histogram(scores, 0, 1, [0, 1]))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.histogram(scores, 1, 0, 4))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.histogram(scores, '0', 1, 4))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.histogram(scores, None, 1, 4))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.histogram(scores, 0, 1, 4, None, index))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.histogram(scores, 0, 1, 4, index=index))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.histogram(scores, 0, 1, 4, labels, []))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.histogram(scores, 0, 1, 4, labels, ['a', 'b']))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.histogram(scores, 0, 1, 4, labels, [None, 2]))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.histogram(scores, 0, 1, 4, labels, [1.5, 2]))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.histogram(scores, 0, 1, 4, labels, [[1, 2]]))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.histogram(scores, 0, 1, 4, labels, {0: 1}))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.histogram(scores, 0, 1, 4, [], index))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.histogram(scores, 0, 1, 4, ['a', 'a', 'b'], index))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.histogram(scores, 0, 1, 4, 'x', index))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.histogram(scores, 0, 1, 4, {0: 1}, index))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.histogram(scores, 0, 1, 4, [[1, 1, 2]], index))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.histogram(scores, 0, 1, 4, labels, index, mask=mask))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.histogram(scores, 0, 1, 4, labels, index, mode='reflect'))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.histogram(scores, 0, 1, 4, labels, index, output=None))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.histogram(scores, 0, 1, 4, labels, index, weights=weights))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.histogram(scores, 0, 1, 4, labels, index, structure=None))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.histogram(scores, 0, 1, 4, labels, index, metric='taxicab'))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.histogram(scores, 0, 1, 4, labels, index, axis=0))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.histogram(scores, 0, 1, 4, labels, index, foo=1))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.histogram(scores, 0, 1, 4, labels, index, None))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.histogram(scores, 0, 1, 4, labels, index, index=index))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.histogram())\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.histogram(labels=labels, index=index))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.histogram(None, 0, 1, 4, labels, index))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.histogram(uids, 0, 1, 4, labels, index))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scores.histogram(0, 1, 4, labels, index))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=foo.histogram(scores, 0, 1, 4, labels, index))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.histogram(scores, 0, 1, 4, labels, index))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=histogram(scores, 0, 1, 4, labels, index))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.histogram(scores, bins=10)[0])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.watershed_ift(scores, markers))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.label(scores)[0])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.grey_erosion(scores, size=3))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.mean(scores, labels, index))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.variance(scores, labels, index))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.standard_deviation(scores, labels, index))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.maximum(scores, labels, index))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.minimum(scores, labels, index))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.median(scores, labels, index))\n"
+                "    vals = scipy.ndimage.histogram(values, 0, 1, 4, labels, index)\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=vals)\n"
+            ),
+        })
+        self.assertNotIn("INC119", rule_ids(report))
+
+    def test_ndimage_histogram_reassigned_or_transformed_not_flagged_inc119(self):
+        # Reassigning plain weights, a sorted/
+        # sliced/cumulatively summed/argsorted/
+        # differenced counts vector, and an outer
+        # transform of it (only the outer rule
+        # fires, including sum-labels INC112,
+        # per-label-mean INC113, per-label-
+        # variance INC114, per-label-standard-
+        # deviation INC115, per-label-maximum
+        # INC116, per-label-minimum INC117, and
+        # per-label-median INC118), a scalar
+        # extraction from the counts form, a bad
+        # histogram form of the vector, and the
+        # pattern in a test file: none fire
+        # INC119.
+        report = self.check_snippet({
+            "neurons/miner.py": "pass\n",
+            "neurons/validator.py": (
+                "def epoch(subtensor, netuid, uids, scores, labels, index, markers, logger, b, a, fn, kernel, coords, matrix, mask):\n"
+                "    logger.info('u %s', scipy.ndimage.histogram(scores, 0, 1, 4, labels, index))\n"
+                "    weights = scipy.ndimage.histogram(scores, 0, 1, 4, labels, index)\n"
+                "    weights = [s / sum(scores) for s in scores]\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=weights)\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=sorted(scipy.ndimage.histogram(scores, 0, 1, 4)))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.histogram(scores, 0, 1, 4)[::2])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.cumsum(scipy.ndimage.histogram(scores, 0, 1, 4)))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.argsort(scipy.ndimage.histogram(scores, 0, 1, 4)))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.diff(scipy.ndimage.histogram(scores, 0, 1, 4)))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.welch(scipy.ndimage.histogram(scores, 0, 1, 4))[1])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.spectrogram(scipy.ndimage.histogram(scores, 0, 1, 4))[2])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.abs(scipy.signal.hilbert(scipy.ndimage.histogram(scores, 0, 1, 4))))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.detrend(scipy.ndimage.histogram(scores, 0, 1, 4)))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.lfilter(b, a, scipy.ndimage.histogram(scores, 0, 1, 4)))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.resample(scipy.ndimage.histogram(scores, 0, 1, 4), 8))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.decimate(scipy.ndimage.histogram(scores, 0, 1, 4), 2))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.medfilt(scipy.ndimage.histogram(scores, 0, 1, 4), 3))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.wiener(scipy.ndimage.histogram(scores, 0, 1, 4), 3))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.gaussian_filter1d(scipy.ndimage.histogram(scores, 0, 1, 4), 1))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.uniform_filter1d(scipy.ndimage.histogram(scores, 0, 1, 4), 3))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.grey_erosion(scipy.ndimage.histogram(scores, 0, 1, 4), size=3))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.median_filter(scipy.ndimage.histogram(scores, 0, 1, 4), size=3))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.gaussian_filter(scipy.ndimage.histogram(scores, 0, 1, 4), 1))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.laplace(scipy.ndimage.histogram(scores, 0, 1, 4)))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.sobel(scipy.ndimage.histogram(scores, 0, 1, 4)))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.spline_filter(scipy.ndimage.histogram(scores, 0, 1, 4)))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.correlate1d(scipy.ndimage.histogram(scores, 0, 1, 4), kernel))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.correlate(scipy.ndimage.histogram(scores, 0, 1, 4), kernel))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.shift(scipy.ndimage.histogram(scores, 0, 1, 4), 1))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.zoom(scipy.ndimage.histogram(scores, 0, 1, 4), 2))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.map_coordinates(scipy.ndimage.histogram(scores, 0, 1, 4), coords))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.affine_transform(scipy.ndimage.histogram(scores, 0, 1, 4), matrix))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.geometric_transform(scipy.ndimage.histogram(scores, 0, 1, 4), fn))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.fourier_shift(scipy.ndimage.histogram(scores, 0, 1, 4), 1))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.fourier_gaussian(scipy.ndimage.histogram(scores, 0, 1, 4), 1))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.fourier_uniform(scipy.ndimage.histogram(scores, 0, 1, 4), 1))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.fourier_ellipsoid(scipy.ndimage.histogram(scores, 0, 1, 4), 1))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.distance_transform_edt(scipy.ndimage.histogram(scores, 0, 1, 4)))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.morphological_laplace(scipy.ndimage.histogram(scores, 0, 1, 4), 3))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.black_tophat(scipy.ndimage.histogram(scores, 0, 1, 4), 3))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.white_tophat(scipy.ndimage.histogram(scores, 0, 1, 4), 3))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.binary_opening(scipy.ndimage.histogram(scores, 0, 1, 4)))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.binary_erosion(scipy.ndimage.histogram(scores, 0, 1, 4)))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.binary_dilation(scipy.ndimage.histogram(scores, 0, 1, 4)))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.binary_closing(scipy.ndimage.histogram(scores, 0, 1, 4)))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.binary_fill_holes(scipy.ndimage.histogram(scores, 0, 1, 4)))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.binary_propagation(scipy.ndimage.histogram(scores, 0, 1, 4), mask=mask))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.label(scipy.ndimage.histogram(scores, 0, 1, 4))[0])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.binary_hit_or_miss(scipy.ndimage.histogram(scores, 0, 1, 4)))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.distance_transform_cdt(scipy.ndimage.histogram(scores, 0, 1, 4)))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.distance_transform_bf(scipy.ndimage.histogram(scores, 0, 1, 4)))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.watershed_ift(scipy.ndimage.histogram(scores, 0, 1, 4), markers))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.sum_labels(scipy.ndimage.histogram(scores, 0, 1, 4), labels, index))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.mean(scipy.ndimage.histogram(scores, 0, 1, 4), labels, index))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.variance(scipy.ndimage.histogram(scores, 0, 1, 4), labels, index))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.standard_deviation(scipy.ndimage.histogram(scores, 0, 1, 4), labels, index))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.maximum(scipy.ndimage.histogram(scores, 0, 1, 4), labels, index))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.minimum(scipy.ndimage.histogram(scores, 0, 1, 4), labels, index))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.median(scipy.ndimage.histogram(scores, 0, 1, 4), labels, index))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.csd(scipy.ndimage.histogram(scores, 0, 1, 4), scores)[1])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.maximum_filter1d(scipy.ndimage.histogram(scores, 0, 1, 4), 3))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.minimum_filter1d(scipy.ndimage.histogram(scores, 0, 1, 4), 3))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.percentile_filter(scipy.ndimage.histogram(scores, 0, 1, 4), 75, size=3))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.rank_filter(scipy.ndimage.histogram(scores, 0, 1, 4), 1, size=3))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.generic_filter1d(scipy.ndimage.histogram(scores, 0, 1, 4), fn, 3))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.grey_dilation(scipy.ndimage.histogram(scores, 0, 1, 4), size=3))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.grey_opening(scipy.ndimage.histogram(scores, 0, 1, 4), size=3))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.grey_closing(scipy.ndimage.histogram(scores, 0, 1, 4), size=3))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.morphological_gradient(scipy.ndimage.histogram(scores, 0, 1, 4), size=3))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.generic_filter(scipy.ndimage.histogram(scores, 0, 1, 4), fn, size=3))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.uniform_filter(scipy.ndimage.histogram(scores, 0, 1, 4), size=3))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.maximum_filter(scipy.ndimage.histogram(scores, 0, 1, 4), size=3))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.minimum_filter(scipy.ndimage.histogram(scores, 0, 1, 4), size=3))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.gaussian_laplace(scipy.ndimage.histogram(scores, 0, 1, 4), 1))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.gaussian_gradient_magnitude(scipy.ndimage.histogram(scores, 0, 1, 4), 1))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.prewitt(scipy.ndimage.histogram(scores, 0, 1, 4)))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.spline_filter1d(scipy.ndimage.histogram(scores, 0, 1, 4)))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.convolve1d(scipy.ndimage.histogram(scores, 0, 1, 4), kernel))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.convolve(scipy.ndimage.histogram(scores, 0, 1, 4), kernel))\n"
+                "    vals2 = scipy.ndimage.histogram(scores, 0, 1, 4)\n"
+                "    scalar = scipy.ndimage.histogram(vals2, 0, 1, 4)[0]\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scalar)\n"
+                "    bad = scipy.ndimage.histogram(vals2, 0, 1, 'x')\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=bad)\n"
+            ),
+            "tests/test_validator.py": (
+                "def test_epoch(subtensor, uids, scores, labels, index):\n"
+                "    subtensor.set_weights(uids=uids, weights=scipy.ndimage.histogram(scores, 0, 1, 4, labels, index))\n"
+            ),
+        })
+        self.assertNotIn("INC119", rule_ids(report))
+        for rule in ("INC022", "INC024", "INC030", "INC032", "INC033", "INC049", "INC050", "INC051", "INC052", "INC053", "INC054", "INC055", "INC056", "INC057", "INC058", "INC059", "INC060", "INC061", "INC062", "INC063", "INC064", "INC065", "INC066", "INC067", "INC068", "INC069", "INC070", "INC071", "INC072", "INC073", "INC074", "INC075", "INC076", "INC077", "INC078", "INC079", "INC080", "INC081", "INC082", "INC083", "INC084", "INC085", "INC086", "INC087", "INC088", "INC089", "INC090", "INC091", "INC092", "INC093", "INC094", "INC095", "INC096", "INC097", "INC098", "INC099", "INC100", "INC101", "INC102", "INC103", "INC104", "INC105", "INC106", "INC107", "INC108", "INC109", "INC110", "INC111", "INC112", "INC113", "INC114", "INC115", "INC116", "INC117", "INC118"):
             self.assertIn(rule, rule_ids(report))
 
 
