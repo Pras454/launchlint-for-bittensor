@@ -3,13 +3,13 @@
 - Target: `fixtures/bad-subnet`
 - Verdict: **FAIL** (gate: score >= 70 and no critical findings)
 - Readiness score: **22.9/100** (grade E)
-- Findings: 2 critical, 7 high, 116 medium, 5 low
+- Findings: 2 critical, 7 high, 117 medium, 5 low
 
 | Category | Score | Findings |
 | --- | ---: | ---: |
 | security | 0 | 10 |
 | structure | 66 | 3 |
-| incentive | 0 | 110 |
+| incentive | 0 | 111 |
 | config | 32 | 7 |
 
 ## security — 0/100
@@ -141,6 +141,7 @@
 - **[MEDIUM] INC109** `neurons/validator.py:21` — Weights/scores are distance-transform-cdt transformed before set_weights (scipy.ndimage.distance_transform_cdt(scores)); each weight is the integer distance in UID order to the nearest zero entry, with magnitudes discarded, not that miner's measured score. _Fix: Use distance_transform_cdt only for logging/analysis, extract one value per miner from that miner's own history, or submit each miner's own measured score; never send UID-order chamfer distances as weights._
 - **[MEDIUM] INC110** `neurons/validator.py:21` — Weights/scores are distance-transform-bf transformed before set_weights (scipy.ndimage.distance_transform_bf(scores)); each weight is the distance in UID order to the nearest zero entry, with magnitudes discarded, not that miner's measured score. _Fix: Use distance_transform_bf only for logging/analysis, extract one value per miner from that miner's own history, or submit each miner's own measured score; never send UID-order brute-force distances as weights._
 - **[MEDIUM] INC111** `neurons/validator.py:21` — Weights/scores are watershed-ift transformed before set_weights (scipy.ndimage.watershed_ift(scores, markers)); each weight is the label of the marker whose basin floods that UID position, with magnitudes discarded, not that miner's measured score. _Fix: Use watershed_ift only for logging/analysis, extract one value per miner from that miner's own history, or submit each miner's own measured score; never send UID-order watershed marker labels as weights._
+- **[MEDIUM] INC112** `neurons/validator.py:21` — Weights/scores are sum-labels transformed before set_weights (scipy.ndimage.sum_labels(scores, labels, index)); each weight is the sum of all scores sharing one label, in index order, not that miner's measured score. _Fix: Use sum_labels only for logging/analysis, extract one value per miner from that miner's own history, or submit each miner's own measured score; never send per-label score sums as weights._
 - **[MEDIUM] INC021** `neurons/validator.py:22` — set_weights is called per-UID inside a loop (uids=[uid]); each call is a full weight submission, not an additive per-miner update, and repeated calls hit the set-weights rate limit, so only one miner's weight survives. _Fix: Accumulate all uids/weights during the scoring loop, normalize once, and call set_weights(uids=all_uids, weights=all_weights) once outside the loop._
 - **[LOW] INC006** `neurons/validator.py` — No score/weight logging pattern found in validator code. _Fix: Log per-UID scores and weights for auditability._
 
