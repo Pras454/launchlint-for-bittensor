@@ -896,6 +896,14 @@
           "suggestion": "Use black_tophat only for logging/analysis, extract one value per miner from that miner's own history, or submit each miner's own measured score; never send a UID-order black-tophat vector as weights."
         },
         {
+          "rule_id": "INC100",
+          "severity": "medium",
+          "file": "neurons/validator.py",
+          "line": 21,
+          "message": "Weights/scores are white-tophat transformed before set_weights (scipy.ndimage.white_tophat(scores, size=3)); each weight is the input minus the grey opening over neighbouring miners in UID order, not that miner's measured score.",
+          "suggestion": "Use white_tophat only for logging/analysis, extract one value per miner from that miner's own history, or submit each miner's own measured score; never send a UID-order white-tophat vector as weights."
+        },
+        {
           "rule_id": "INC021",
           "severity": "medium",
           "file": "neurons/validator.py",
@@ -980,7 +988,7 @@
   "summary": {
     "critical": 2,
     "high": 7,
-    "medium": 104,
+    "medium": 105,
     "low": 5
   }
 }
