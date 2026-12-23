@@ -992,6 +992,14 @@
           "suggestion": "Use watershed_ift only for logging/analysis, extract one value per miner from that miner's own history, or submit each miner's own measured score; never send UID-order watershed marker labels as weights."
         },
         {
+          "rule_id": "INC112",
+          "severity": "medium",
+          "file": "neurons/validator.py",
+          "line": 21,
+          "message": "Weights/scores are sum-labels transformed before set_weights (scipy.ndimage.sum_labels(scores, labels, index)); each weight is the sum of all scores sharing one label, in index order, not that miner's measured score.",
+          "suggestion": "Use sum_labels only for logging/analysis, extract one value per miner from that miner's own history, or submit each miner's own measured score; never send per-label score sums as weights."
+        },
+        {
           "rule_id": "INC021",
           "severity": "medium",
           "file": "neurons/validator.py",
@@ -1076,7 +1084,7 @@
   "summary": {
     "critical": 2,
     "high": 7,
-    "medium": 116,
+    "medium": 117,
     "low": 5
   }
 }
