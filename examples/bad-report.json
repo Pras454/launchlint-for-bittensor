@@ -824,6 +824,14 @@
           "suggestion": "Use map_coordinates only for logging/analysis, extract one value per miner from that miner's own history, or submit each miner's own measured score; never send a UID-order map-coordinates vector as weights."
         },
         {
+          "rule_id": "INC091",
+          "severity": "medium",
+          "file": "neurons/validator.py",
+          "line": 21,
+          "message": "Weights/scores are affine transformed before set_weights (scipy.ndimage.affine_transform(scores, matrix)); each weight is a spline-interpolated value sampled at a matrix-scaled, offset position in UID order, not that miner's measured score.",
+          "suggestion": "Use affine_transform only for logging/analysis, extract one value per miner from that miner's own history, or submit each miner's own measured score; never send a UID-order affine-transform vector as weights."
+        },
+        {
           "rule_id": "INC021",
           "severity": "medium",
           "file": "neurons/validator.py",
@@ -908,7 +916,7 @@
   "summary": {
     "critical": 2,
     "high": 7,
-    "medium": 95,
+    "medium": 96,
     "low": 5
   }
 }
