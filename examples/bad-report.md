@@ -3,13 +3,13 @@
 - Target: `fixtures/bad-subnet`
 - Verdict: **FAIL** (gate: score >= 70 and no critical findings)
 - Readiness score: **22.9/100** (grade E)
-- Findings: 2 critical, 7 high, 102 medium, 5 low
+- Findings: 2 critical, 7 high, 103 medium, 5 low
 
 | Category | Score | Findings |
 | --- | ---: | ---: |
 | security | 0 | 10 |
 | structure | 66 | 3 |
-| incentive | 0 | 96 |
+| incentive | 0 | 97 |
 | config | 32 | 7 |
 
 ## security — 0/100
@@ -127,6 +127,7 @@
 - **[MEDIUM] INC095** `neurons/validator.py:21` — Weights/scores are fourier-uniform scaled before set_weights (scipy.ndimage.fourier_uniform(scores, 1)); each weight is a sinc-scaled entry in UID order, not that miner's measured score. _Fix: Use fourier_uniform only for logging/analysis, extract one value per miner from that miner's own history, or submit each miner's own measured score; never send a UID-order fourier-uniform vector as weights._
 - **[MEDIUM] INC096** `neurons/validator.py:21` — Weights/scores are fourier-ellipsoid scaled before set_weights (scipy.ndimage.fourier_ellipsoid(scores, 1)); each weight is an ellipsoid-scaled entry in UID order, not that miner's measured score. _Fix: Use fourier_ellipsoid only for logging/analysis, extract one value per miner from that miner's own history, or submit each miner's own measured score; never send a UID-order fourier-ellipsoid vector as weights._
 - **[MEDIUM] INC097** `neurons/validator.py:21` — Weights/scores are distance-transform-edt transformed before set_weights (scipy.ndimage.distance_transform_edt(scores)); each weight is the distance from that UID position to the nearest zero entry, not that miner's measured score. _Fix: Use distance_transform_edt only for logging/analysis, extract one value per miner from that miner's own history, or submit each miner's own measured score; never send a UID-order distance-transform-edt vector as weights._
+- **[MEDIUM] INC098** `neurons/validator.py:21` — Weights/scores are morphological-laplace transformed before set_weights (scipy.ndimage.morphological_laplace(scores, size=3)); each weight is the dilation plus erosion minus twice the centre entry over neighbouring miners in UID order, not that miner's measured score. _Fix: Use morphological_laplace only for logging/analysis, extract one value per miner from that miner's own history, or submit each miner's own measured score; never send a UID-order morphological-laplace vector as weights._
 - **[MEDIUM] INC021** `neurons/validator.py:22` — set_weights is called per-UID inside a loop (uids=[uid]); each call is a full weight submission, not an additive per-miner update, and repeated calls hit the set-weights rate limit, so only one miner's weight survives. _Fix: Accumulate all uids/weights during the scoring loop, normalize once, and call set_weights(uids=all_uids, weights=all_weights) once outside the loop._
 - **[LOW] INC006** `neurons/validator.py` — No score/weight logging pattern found in validator code. _Fix: Log per-UID scores and weights for auditability._
 
