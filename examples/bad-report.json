@@ -736,6 +736,14 @@
           "suggestion": "Use the plain Laplace only for logging/analysis, extract one value per miner from that miner's own history, or submit each miner's own measured score; never send a UID-order plain Laplace vector as weights."
         },
         {
+          "rule_id": "INC080",
+          "severity": "medium",
+          "file": "neurons/validator.py",
+          "line": 21,
+          "message": "Weights/scores are Sobel transformed before set_weights (scipy.ndimage.sobel(scores)); each weight is the Sobel edge response over neighbouring miners' scores in UID order, not that miner's measured score.",
+          "suggestion": "Use the Sobel only for logging/analysis, extract one value per miner from that miner's own history, or submit each miner's own measured score; never send a UID-order Sobel vector as weights."
+        },
+        {
           "rule_id": "INC021",
           "severity": "medium",
           "file": "neurons/validator.py",
@@ -820,7 +828,7 @@
   "summary": {
     "critical": 2,
     "high": 7,
-    "medium": 84,
+    "medium": 85,
     "low": 5
   }
 }
