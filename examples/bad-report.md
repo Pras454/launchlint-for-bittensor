@@ -3,13 +3,13 @@
 - Target: `fixtures/bad-subnet`
 - Verdict: **FAIL** (gate: score >= 70 and no critical findings)
 - Readiness score: **22.9/100** (grade E)
-- Findings: 2 critical, 7 high, 95 medium, 5 low
+- Findings: 2 critical, 7 high, 96 medium, 5 low
 
 | Category | Score | Findings |
 | --- | ---: | ---: |
 | security | 0 | 10 |
 | structure | 66 | 3 |
-| incentive | 0 | 89 |
+| incentive | 0 | 90 |
 | config | 32 | 7 |
 
 ## security — 0/100
@@ -120,6 +120,7 @@
 - **[MEDIUM] INC088** `neurons/validator.py:21` — Weights/scores are n-d shift transformed before set_weights (scipy.ndimage.shift(scores, 1)); each weight is a neighbouring miner's score shifted in UID order (spline-interpolated for a fractional shift), not that miner's measured score. _Fix: Use the n-d shift only for logging/analysis, extract one value per miner from that miner's own history, or submit each miner's own measured score; never send a UID-order n-d shift vector as weights._
 - **[MEDIUM] INC089** `neurons/validator.py:21` — Weights/scores are n-d zoom transformed before set_weights (scipy.ndimage.zoom(scores, 2)); the vector is spline-resampled in UID order and its length changes, so no weight is that miner's measured score. _Fix: Use the n-d zoom only for logging/analysis, extract one value per miner from that miner's own history, or submit each miner's own measured score; never send a UID-order n-d zoom vector as weights._
 - **[MEDIUM] INC090** `neurons/validator.py:21` — Weights/scores are map-coordinates sampled before set_weights (scipy.ndimage.map_coordinates(scores, coords)); each weight is a spline-interpolated value sampled at an arbitrary position in UID order, at a length set by the coordinates, not that miner's measured score. _Fix: Use map_coordinates only for logging/analysis, extract one value per miner from that miner's own history, or submit each miner's own measured score; never send a UID-order map-coordinates vector as weights._
+- **[MEDIUM] INC091** `neurons/validator.py:21` — Weights/scores are affine transformed before set_weights (scipy.ndimage.affine_transform(scores, matrix)); each weight is a spline-interpolated value sampled at a matrix-scaled, offset position in UID order, not that miner's measured score. _Fix: Use affine_transform only for logging/analysis, extract one value per miner from that miner's own history, or submit each miner's own measured score; never send a UID-order affine-transform vector as weights._
 - **[MEDIUM] INC021** `neurons/validator.py:22` — set_weights is called per-UID inside a loop (uids=[uid]); each call is a full weight submission, not an additive per-miner update, and repeated calls hit the set-weights rate limit, so only one miner's weight survives. _Fix: Accumulate all uids/weights during the scoring loop, normalize once, and call set_weights(uids=all_uids, weights=all_weights) once outside the loop._
 - **[LOW] INC006** `neurons/validator.py` — No score/weight logging pattern found in validator code. _Fix: Log per-UID scores and weights for auditability._
 
