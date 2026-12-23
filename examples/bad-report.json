@@ -968,6 +968,14 @@
           "suggestion": "Use binary_hit_or_miss only for logging/analysis, extract one value per miner from that miner's own history, or submit each miner's own measured score; never send UID-neighbourhood pattern matches as weights."
         },
         {
+          "rule_id": "INC109",
+          "severity": "medium",
+          "file": "neurons/validator.py",
+          "line": 21,
+          "message": "Weights/scores are distance-transform-cdt transformed before set_weights (scipy.ndimage.distance_transform_cdt(scores)); each weight is the integer distance in UID order to the nearest zero entry, with magnitudes discarded, not that miner's measured score.",
+          "suggestion": "Use distance_transform_cdt only for logging/analysis, extract one value per miner from that miner's own history, or submit each miner's own measured score; never send UID-order chamfer distances as weights."
+        },
+        {
           "rule_id": "INC021",
           "severity": "medium",
           "file": "neurons/validator.py",
@@ -1052,7 +1060,7 @@
   "summary": {
     "critical": 2,
     "high": 7,
-    "medium": 113,
+    "medium": 114,
     "low": 5
   }
 }
