@@ -4,8 +4,8 @@
 One command scores a subnet repo before testnet/mainnet launch and fails
 CI when the basics are missing: no miner/validator entrypoint, no
 protocol, a committed mnemonic or wallet file, a validator that never
-calls `set_weights`, hardcoded netuid/port, and 121 other launch
-blockers (129 rules in total) — each finding with `file:line`, severity,
+calls `set_weights`, hardcoded netuid/port, and 122 other launch
+blockers (130 rules in total) — each finding with `file:line`, severity,
 and a concrete fix.
 
 > Honest label: this is a **static checker with a fixture-based demo**.
@@ -35,7 +35,7 @@ preflight check /path/to/your-subnet --fail-under 70
 Exit codes: `0` PASS, `1` FAIL (score under `--fail-under`, default 70,
 or any critical finding), `2` usage error.
 
-## What it checks (129 rules, 4 categories)
+## What it checks (130 rules, 4 categories)
 
 | Category | Weight | Examples |
 | --- | ---: | --- |
@@ -71,7 +71,7 @@ job when the gate fails.
 ## Tests
 
 ```bash
-python3 -m unittest discover -s tests   # 330 tests, stdlib only
+python3 -m unittest discover -s tests   # 333 tests, stdlib only
 ```
 
 Covers both fixtures end-to-end (good PASS ≥ 90, bad FAIL < 40 with the
