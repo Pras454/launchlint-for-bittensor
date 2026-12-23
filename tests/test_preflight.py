@@ -39,7 +39,7 @@ class FixtureE2E(unittest.TestCase):
         self.assertLess(report.score, 40)
         expected = {"STR003", "STR004", "SEC001", "SEC002", "SEC003", "SEC004",
                     "SEC005", "SEC006", "SEC007", "SEC008", "SEC009", "SEC010", "INC002", "INC003", "INC004",
-                    "INC005", "INC006", "INC007", "INC008", "INC009", "INC010", "INC011", "INC012", "INC013", "INC014", "INC015", "INC016", "INC017", "INC018", "INC019", "INC020", "INC021", "INC022", "INC023", "INC024", "INC025", "INC026", "INC027", "INC028", "INC029", "INC030", "INC031", "INC032", "INC033", "INC034", "INC035", "INC036", "INC037", "INC038", "INC039", "INC040", "INC041", "INC042", "INC043", "INC044", "INC045", "INC046", "INC047", "INC048", "INC049", "INC050", "INC051", "INC052", "INC053", "INC054", "INC055", "INC056", "INC057", "INC058", "INC059", "INC060", "INC061", "INC062", "INC063", "INC064", "INC065", "INC066", "INC067", "INC068", "INC069", "INC070", "INC071", "INC072", "INC073", "INC074", "INC075", "INC076", "INC077", "INC078", "INC079", "INC080", "INC081", "INC082", "INC083", "INC084", "INC085", "INC086", "INC087", "INC088", "INC089", "INC090", "CFG001", "CFG002", "CFG003", "CFG004",
+                    "INC005", "INC006", "INC007", "INC008", "INC009", "INC010", "INC011", "INC012", "INC013", "INC014", "INC015", "INC016", "INC017", "INC018", "INC019", "INC020", "INC021", "INC022", "INC023", "INC024", "INC025", "INC026", "INC027", "INC028", "INC029", "INC030", "INC031", "INC032", "INC033", "INC034", "INC035", "INC036", "INC037", "INC038", "INC039", "INC040", "INC041", "INC042", "INC043", "INC044", "INC045", "INC046", "INC047", "INC048", "INC049", "INC050", "INC051", "INC052", "INC053", "INC054", "INC055", "INC056", "INC057", "INC058", "INC059", "INC060", "INC061", "INC062", "INC063", "INC064", "INC065", "INC066", "INC067", "INC068", "INC069", "INC070", "INC071", "INC072", "INC073", "INC074", "INC075", "INC076", "INC077", "INC078", "INC079", "INC080", "INC081", "INC082", "INC083", "INC084", "INC085", "INC086", "INC087", "INC088", "INC089", "INC090", "INC091", "CFG001", "CFG002", "CFG003", "CFG004",
                     "CFG005", "CFG006", "CFG007"}
         self.assertTrue(expected.issubset(rule_ids(report)), rule_ids(report))
 
@@ -13922,7 +13922,7 @@ class RuleSnippets(unittest.TestCase):
         # foo.zoom, np.zoom,
         # scipy.signal.zoom, and a bare
         # zoom name (and correlate1d/convolve1d/
-        # correlate/convolve/shift/affine_transform/
+        # correlate/convolve/shift/geometric_transform/
         # spline_filter1d/spline_filter/laplace/sobel/
         # median_filter/generic_filter/gaussian_filter/
         # maximum_filter/minimum_filter/
@@ -13965,7 +13965,7 @@ class RuleSnippets(unittest.TestCase):
                 "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.convolve1d(scores, kernel))\n"
                 "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.correlate(scores, kernel))\n"
                 "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.convolve(scores, kernel))\n"
-                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.affine_transform(scores, matrix))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.geometric_transform(scores, fn))\n"
                 "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.shift(scores, 1))\n"
                 "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.spline_filter1d(scores))\n"
                 "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.spline_filter(scores))\n"
@@ -14238,7 +14238,7 @@ class RuleSnippets(unittest.TestCase):
         # scipy.signal.map_coordinates, and a bare
         # map_coordinates name (and correlate1d/
         # convolve1d/correlate/convolve/zoom/shift/
-        # affine_transform/
+        # geometric_transform/
         # spline_filter1d/spline_filter/laplace/sobel/
         # median_filter/generic_filter/gaussian_filter/
         # maximum_filter/minimum_filter/
@@ -14282,7 +14282,7 @@ class RuleSnippets(unittest.TestCase):
                 "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.convolve1d(scores, kernel))\n"
                 "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.correlate(scores, kernel))\n"
                 "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.convolve(scores, kernel))\n"
-                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.affine_transform(scores, matrix))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.geometric_transform(scores, fn))\n"
                 "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.zoom(scores, 2))\n"
                 "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.shift(scores, 1))\n"
                 "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.spline_filter1d(scores))\n"
@@ -14448,6 +14448,365 @@ class RuleSnippets(unittest.TestCase):
         })
         self.assertNotIn("INC090", rule_ids(report))
         for rule in ("INC022", "INC024", "INC030", "INC032", "INC033", "INC049", "INC050", "INC051", "INC052", "INC053", "INC054", "INC055", "INC056", "INC057", "INC058", "INC059", "INC060", "INC061", "INC062", "INC063", "INC064", "INC065", "INC066", "INC067", "INC068", "INC069", "INC070", "INC071", "INC072", "INC073", "INC074", "INC075", "INC076", "INC077", "INC078", "INC079", "INC080", "INC081", "INC082", "INC083", "INC084", "INC085", "INC086", "INC087", "INC088", "INC089",):
+            self.assertIn(rule, rule_ids(report))
+
+    def test_affine_transform_weights_flagged_inc091(self):
+        # affine-transform scores sent as weights: exactly
+        # one medium INC091 at the first affine_transform line,
+        # across scipy.ndimage/ndimage/keyword/full-
+        # signature/literal-matrix/offset/output-shape/variable/abs/sqrt/
+        # power forms, a affine-transforming of a digitize/
+        # argsort/
+        # cross-spectral/spectrogram/Hilbert/FFT/
+        # convolution/interpolation/detrend/filter/
+        # resample/decimate/medfilt/wiener/gaussian1d/
+        # uniform1d/maximum1d/minimum1d/percentile/rank/
+        # generic1d/grey-erosion/grey-dilation/grey-
+        # opening/grey-closing/morphological-gradient/
+        # n-d median/n-d generic/n-d gaussian/n-d
+        # uniform/n-d maximum/n-d minimum/gaussian-
+        # laplace/gaussian-gradient-magnitude/plain-
+        # laplace/sobel/prewitt/spline_filter/
+        # spline_filter1d/correlate1d/convolve1d/
+        # correlate/convolve/shift/zoom/map-coordinates result (and of a
+        # Welch result through a neutral variable), and
+        # a affine-transforming on the UID side after it. Inner
+        # rules must not also fire.
+        report = self.check_snippet({
+            "neurons/miner.py": "pass\n",
+            "neurons/validator.py": (
+                "def epoch(subtensor, netuid, uids, scores, weights, baseline, bins, kernel, b, a, grid, xp, out, md, fn, ax, cv, org, matrix, ordr, pf):\n"
+                "    vals = scipy.ndimage.affine_transform(scores, matrix)\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=vals)\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.affine_transform(weights, matrix))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=ndimage.affine_transform(weights, matrix))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.affine_transform(input=scores, coordinates=coords, output=None, order=3, mode='mirror', cval=0.0, prefilter=True))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.affine_transform(scores, matrix, 0.0, None, None, 3, 'constant', 0.0, True))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.affine_transform(scores, [[2]]))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.affine_transform(scores, [[0.5]]))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.affine_transform(scores, ((-1,),)))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.affine_transform(scores, [coords]))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.affine_transform(scores, matrix, mode='grid-mirror'))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.affine_transform(scores, matrix, mode='grid-wrap', order=0))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.affine_transform(scores, matrix, output=out, order=5, prefilter=False))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.affine_transform(scores, matrix, offset=off, output_shape=shape, output=out, order=ordr, mode=md, cval=cv, prefilter=pf))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.abs(scipy.ndimage.affine_transform(scores, matrix)))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.sqrt(np.abs(scipy.ndimage.affine_transform(scores, matrix))))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.affine_transform(scores, matrix) ** 2)\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=normalize(scipy.ndimage.affine_transform(np.digitize(scores, bins), matrix)))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.affine_transform(np.digitize(scores, bins), matrix))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.affine_transform(np.argsort(scores), matrix))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.affine_transform(scipy.signal.csd(scores, baseline)[1], matrix))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.affine_transform(scipy.signal.spectrogram(scores)[2], matrix))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.affine_transform(np.abs(scipy.signal.hilbert(scores)), matrix))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.affine_transform(np.abs(np.fft.rfft(scores)), matrix))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.affine_transform(np.convolve(scores, kernel), matrix))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.affine_transform(np.interp(grid, xp, scores), matrix))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.affine_transform(scipy.signal.detrend(scores), matrix))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.affine_transform(scipy.signal.lfilter(b, a, scores), matrix))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.affine_transform(scipy.signal.resample(scores, 8), matrix))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.affine_transform(scipy.signal.decimate(scores, 2), matrix))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.affine_transform(scipy.signal.medfilt(scores, 3), matrix))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.affine_transform(scipy.signal.wiener(scores, 3), matrix))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.affine_transform(scipy.ndimage.gaussian_filter1d(scores, 1), matrix))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.affine_transform(scipy.ndimage.uniform_filter1d(scores, 3), matrix))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.affine_transform(scipy.ndimage.maximum_filter1d(scores, 3), matrix))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.affine_transform(scipy.ndimage.minimum_filter1d(scores, 3), matrix))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.affine_transform(scipy.ndimage.percentile_filter(scores, 75, size=3), matrix))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.affine_transform(scipy.ndimage.rank_filter(scores, 1, size=3), matrix))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.affine_transform(scipy.ndimage.generic_filter1d(scores, fn, 3), matrix))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.affine_transform(scipy.ndimage.grey_erosion(scores, size=3), matrix))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.affine_transform(scipy.ndimage.grey_dilation(scores, size=3), matrix))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.affine_transform(scipy.ndimage.grey_opening(scores, size=3), matrix))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.affine_transform(scipy.ndimage.grey_closing(scores, size=3), matrix))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.affine_transform(scipy.ndimage.morphological_gradient(scores, size=3), matrix))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.affine_transform(scipy.ndimage.median_filter(scores, size=3), matrix))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.affine_transform(scipy.ndimage.generic_filter(scores, fn, size=3), matrix))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.affine_transform(scipy.ndimage.gaussian_filter(scores, 1), matrix))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.affine_transform(scipy.ndimage.uniform_filter(scores, size=3), matrix))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.affine_transform(scipy.ndimage.maximum_filter(scores, size=3), matrix))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.affine_transform(scipy.ndimage.minimum_filter(scores, size=3), matrix))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.affine_transform(scipy.ndimage.gaussian_laplace(scores, 1), matrix))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.affine_transform(scipy.ndimage.gaussian_gradient_magnitude(scores, 1), matrix))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.affine_transform(scipy.ndimage.laplace(scores), matrix))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.affine_transform(scipy.ndimage.sobel(scores), matrix))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.affine_transform(scipy.ndimage.prewitt(scores), matrix))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.affine_transform(scipy.ndimage.spline_filter(scores), matrix))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.affine_transform(scipy.ndimage.spline_filter1d(scores), matrix))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.affine_transform(scipy.ndimage.correlate1d(scores, kernel), matrix))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.affine_transform(scipy.ndimage.convolve1d(scores, kernel), matrix))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.affine_transform(scipy.ndimage.correlate(scores, kernel), matrix))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.affine_transform(scipy.ndimage.convolve(scores, kernel), matrix))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.affine_transform(scipy.ndimage.shift(scores, 1), matrix))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.affine_transform(scipy.ndimage.zoom(scores, 2), matrix))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.affine_transform(scipy.ndimage.map_coordinates(scores, coords), matrix))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.affine_transform(scores, [[0]]))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.affine_transform(scores, [[False]]))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.affine_transform(scores, [[1, 1]]))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.affine_transform(scores, [[1]], prefilter=False))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.affine_transform(scores, matrix, offset=None))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.affine_transform(scores, [[1]], offset=1))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.affine_transform(scores, [[1]], output_shape=(3,), mode='nearest'))\n"
+                "    psd = scipy.signal.welch(scores)[1]\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.affine_transform(psd, matrix))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=scipy.ndimage.affine_transform(uids, matrix), weights=scipy.ndimage.affine_transform(weights, matrix))\n"
+            ),
+        })
+        hits = [f for f in report.findings if f.rule_id == "INC091"]
+        self.assertEqual(len(hits), 1)
+        self.assertEqual(hits[0].severity, "medium")
+        self.assertEqual(hits[0].line, 2)
+        for rule in ("INC022", "INC023", "INC024", "INC025", "INC026", "INC027", "INC028", "INC029", "INC030", "INC031", "INC032", "INC033", "INC034", "INC035", "INC036", "INC037", "INC038", "INC039", "INC040", "INC041", "INC042", "INC043", "INC044", "INC045", "INC046", "INC047", "INC048", "INC049", "INC050", "INC051", "INC052", "INC053", "INC054", "INC055", "INC056", "INC057", "INC058", "INC059", "INC060", "INC061", "INC062", "INC063", "INC064", "INC065", "INC066", "INC067", "INC068", "INC069", "INC070", "INC071", "INC072", "INC073", "INC074", "INC075", "INC076", "INC077", "INC078", "INC079", "INC080", "INC081", "INC082", "INC083", "INC084", "INC085", "INC086", "INC087", "INC088", "INC089", "INC090",):
+            self.assertNotIn(rule, rule_ids(report))
+
+    def test_affine_transform_analysis_or_unproven_not_flagged_inc091(self):
+        # affine-transform only for logging/analysis
+        # (including a dominant-entry argmax and a mean
+        # entry), one value per miner from that miner's
+        # own history, and a scalar entry extraction are
+        # correct idioms. scores.affine_transform,
+        # foo.affine_transform, np.affine_transform,
+        # scipy.signal.affine_transform, and a bare
+        # affine_transform name (and correlate1d/
+        # convolve1d/correlate/convolve/zoom/shift/
+        # geometric_transform/map_coordinates/
+        # spline_filter1d/spline_filter/laplace/sobel/
+        # median_filter/generic_filter/gaussian_filter/
+        # maximum_filter/minimum_filter/
+        # gaussian_laplace/gaussian_gradient_magnitude
+        # forms) do not prove this API; a missing/None
+        # input, a missing/None/non-matrix matrix
+        # argument (a number, a flat list of
+        # another length, an empty list/row, more
+        # than one row, a non-numeric entry), the
+        # provable [[1]] identity (including a
+        # cancelling offset), a non-number or
+        # wrong-length offset, a non-sequence or
+        # wrong-length/non-positive output_shape,
+        # a coordinates/grid_mode/
+        # zoom/shift keyword, an out-of-range or
+        # non-int order, a weights/origin/sigma/
+        # truncate/radius/axes/size/footprint/
+        # structure keyword (not in the real
+        # signature), an axis keyword (also not in
+        # the signature), an unknown or sequence
+        # mode, a non-number cval, an extra
+        # positional argument, or an unknown or
+        # duplicated keyword is not a provable call;
+        # affine-transforming an unknown series through a
+        # neutral variable or the UID list itself is
+        # not this rule.
+        report = self.check_snippet({
+            "neurons/miner.py": "pass\n",
+            "neurons/validator.py": (
+                "def epoch(subtensor, netuid, uids, scores, weights, values, histories, logger, fn, kernel, matrix, matrix):\n"
+                "    logger.info('u %s', scipy.ndimage.affine_transform(scores, matrix))\n"
+                "    logger.info('dom %s', np.argmax(scipy.ndimage.affine_transform(scores, matrix)))\n"
+                "    logger.info('mean %s', np.mean(scipy.ndimage.affine_transform(scores, matrix)))\n"
+                "    weights = [np.mean(scipy.ndimage.affine_transform(h, matrix)) for h in histories]\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=weights)\n"
+                "    weights = [scipy.ndimage.affine_transform(h, matrix)[-1] for h in histories]\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=weights)\n"
+                "    weights = scipy.ndimage.affine_transform(scores, matrix)[-1]\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=weights)\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scores.affine_transform(coords))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=foo.affine_transform(scores, matrix))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.affine_transform(scores, matrix))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.affine_transform(scores, matrix))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=affine_transform(scores, matrix))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.correlate1d(scores, kernel))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.convolve1d(scores, kernel))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.correlate(scores, kernel))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.convolve(scores, kernel))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.geometric_transform(scores, fn))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.zoom(scores, 2))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.shift(scores, 1))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.spline_filter1d(scores))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.spline_filter(scores))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.laplace(scores))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.sobel(scores))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.prewitt(scores))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.uniform_filter1d(scores, 3))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.median_filter(scores, size=3))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.generic_filter(scores, fn, size=3))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.gaussian_filter(scores, 1))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.maximum_filter(scores, size=3))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.minimum_filter(scores, size=3))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.gaussian_laplace(scores, sigma=1))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.gaussian_gradient_magnitude(scores, sigma=1))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.uniform_filter(scores, size=3))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.affine_transform())\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.affine_transform(scores))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.affine_transform(None, matrix))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.affine_transform(scores, None))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.affine_transform(scores, 'x'))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.affine_transform(scores, 1))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.affine_transform(scores, [1, 2]))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.affine_transform(scores, []))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.affine_transform(scores, [[]]))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.affine_transform(scores, [[1], [0]]))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.affine_transform(scores, [[None]]))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.affine_transform(scores, [['a']]))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.affine_transform(scores, [[1, 2, 3]]))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.affine_transform(scores, matrix, order=6))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.affine_transform(scores, matrix, order=-1))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.affine_transform(scores, matrix, order=3.0))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.affine_transform(scores, matrix, order='3'))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.affine_transform(scores, matrix, order=None))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.affine_transform(scores, matrix, weights=kernel))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.affine_transform(scores, matrix, origin=0))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.affine_transform(scores, matrix, sigma=1))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.affine_transform(scores, matrix, truncate=2.0))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.affine_transform(scores, matrix, radius=1))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.affine_transform(scores, matrix, axes=0))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.affine_transform(scores, matrix, size=3))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.affine_transform(scores, matrix, footprint=[1, 1, 1]))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.affine_transform(scores, matrix, structure=[1, 1, 1]))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.affine_transform(scores, matrix, axis=0))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.affine_transform(scores, matrix, axis=-1))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.affine_transform(scores, matrix, axis='0'))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.affine_transform(scores, matrix, axis=None))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.affine_transform(scores, matrix, mode='bogus'))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.affine_transform(scores, matrix, mode=None))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.affine_transform(scores, matrix, mode=('reflect',)))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.affine_transform(scores, matrix, mode=('reflect', 'reflect')))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.affine_transform(scores, matrix, mode=()))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.affine_transform(scores, matrix, mode='constant', cval='x'))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.affine_transform(scores, matrix, mode='constant', cval=(1,)))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.affine_transform(scores, matrix, mode='constant', cval=None))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.affine_transform(scores, matrix, 0.0, None, None, 3, 'constant', 0.0, True, True))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.affine_transform(scores, matrix, foo=1))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.affine_transform(scores, matrix, 0.0, None, None, 3, 'constant', 0.0, True, mode='wrap'))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.affine_transform(scores, matrix, shift=1))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.affine_transform(scores, matrix, zoom=2))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.affine_transform(scores, matrix, coordinates=[[0]]))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.affine_transform(scores, [[1]]))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.affine_transform(scores, [[1.0]]))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.affine_transform(scores, [[True]]))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.affine_transform(scores, [1]))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.affine_transform(scores, [[1, 0]]))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.affine_transform(scores, [[1, 1]], offset=-1))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.affine_transform(scores, [[1]], offset=0))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.affine_transform(scores, [[1]], offset=[0]))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.affine_transform(scores, [[1]], offset=False))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.affine_transform(scores, [[1]], output_shape=None, prefilter=True, order=0, mode='wrap'))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.affine_transform(scores, matrix, offset='x'))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.affine_transform(scores, matrix, offset=(1, 2)))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.affine_transform(scores, matrix, offset=['x']))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.affine_transform(scores, matrix, output_shape=3))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.affine_transform(scores, matrix, output_shape=(3, 3)))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.affine_transform(scores, matrix, output_shape=(3.0,)))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.affine_transform(scores, matrix, output_shape=(-1,)))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.affine_transform(scores, matrix, output_shape=(0,)))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.affine_transform(scores, matrix, output_shape=(True,)))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.affine_transform(scores, [['a']])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.affine_transform(scores, [[None]])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.affine_transform(scores, {}))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.affine_transform(scores, {}))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.affine_transform(scores, matrix, grid_mode='x'))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.affine_transform(scores, matrix, grid_mode=None))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.affine_transform(scores, matrix, grid_mode=1.0))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.affine_transform(scores, matrix, grid_mode=(1,)))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.affine_transform(uids, matrix))\n"
+                "    vals = scipy.ndimage.affine_transform(values, matrix)\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=vals)\n"
+            ),
+        })
+        self.assertNotIn("INC091", rule_ids(report))
+
+    def test_affine_transform_reassigned_or_transformed_not_flagged_inc091(self):
+        # Reassigning plain weights, a sorted/sliced/
+        # cumulatively summed/argsorted/differenced
+        # affine-transform vector, a Welch PSD/
+        # spectrogram/Hilbert envelope/cross-spectrum/
+        # detrended/filtered/resampled/decimated/
+        # median-filtered/Wiener-filtered/Gaussian1d-
+        # smoothed/uniform1d-filtered/maximum1d-filtered/
+        # minimum1d-filtered/percentile-filtered/rank-
+        # filtered/generic1d-filtered/grey-eroded/
+        # grey-dilated/grey-opened/grey-closed/
+        # morphological-gradient/n-d median-filtered/
+        # n-d generic-filtered/n-d Gaussian-filtered/
+        # n-d uniform-filtered/n-d maximum-filtered/n-d
+        # minimum-filtered/gaussian-laplace/gaussian-
+        # gradient-magnitude/plain-Laplace/Sobel/
+        # Prewitt/n-d spline-filter/1-D spline-filter/
+        # correlate1d/convolve1d/shift/zoom/map-coordinates one
+        # (only the outer
+        # rule fires), an n-d correlate one (only
+        # INC086 fires), an n-d convolve one (only
+        # INC087 fires), an n-d shift one (only
+        # INC088 fires), an n-d zoom one (only
+        # INC089 fires), a map-coordinates one
+        # (only INC090 fires), affine-transforming
+        # of a bare
+        # successive diff (INC032 only), and the
+        # pattern in a test file:
+        # none fire INC091.
+        report = self.check_snippet({
+            "neurons/miner.py": "pass\n",
+            "neurons/validator.py": (
+                "def epoch(subtensor, netuid, uids, scores, baseline, logger, b, a, fn, kernel, coords, matrix):\n"
+                "    logger.info('u %s', scipy.ndimage.affine_transform(scores, matrix))\n"
+                "    weights = scipy.ndimage.affine_transform(scores, matrix)\n"
+                "    weights = [s / sum(scores) for s in scores]\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=weights)\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=sorted(scipy.ndimage.affine_transform(scores, matrix)))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.affine_transform(scores, matrix)[::2])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.cumsum(scipy.ndimage.affine_transform(scores, matrix)))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.argsort(scipy.ndimage.affine_transform(scores, matrix)))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.diff(scipy.ndimage.affine_transform(scores, matrix)))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.welch(scipy.ndimage.affine_transform(scores, matrix))[1])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.spectrogram(scipy.ndimage.affine_transform(scores, matrix))[2])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.abs(scipy.signal.hilbert(scipy.ndimage.affine_transform(scores, matrix))))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.csd(scipy.ndimage.affine_transform(scores, matrix), baseline)[1])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.detrend(scipy.ndimage.affine_transform(scores, matrix)))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.lfilter(b, a, scipy.ndimage.affine_transform(scores, matrix)))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.resample(scipy.ndimage.affine_transform(scores, matrix), 8))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.decimate(scipy.ndimage.affine_transform(scores, matrix), 2))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.medfilt(scipy.ndimage.affine_transform(scores, matrix), 3))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.wiener(scipy.ndimage.affine_transform(scores, matrix), 3))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.gaussian_filter1d(scipy.ndimage.affine_transform(scores, matrix), 1))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.uniform_filter1d(scipy.ndimage.affine_transform(scores, matrix), 3))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.maximum_filter1d(scipy.ndimage.affine_transform(scores, matrix), 3))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.minimum_filter1d(scipy.ndimage.affine_transform(scores, matrix), 3))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.percentile_filter(scipy.ndimage.affine_transform(scores, matrix), 75, size=3))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.rank_filter(scipy.ndimage.affine_transform(scores, matrix), 1, size=3))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.generic_filter1d(scipy.ndimage.affine_transform(scores, matrix), fn, 3))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.grey_erosion(scipy.ndimage.affine_transform(scores, matrix), size=3))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.grey_dilation(scipy.ndimage.affine_transform(scores, matrix), size=3))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.grey_opening(scipy.ndimage.affine_transform(scores, matrix), size=3))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.grey_closing(scipy.ndimage.affine_transform(scores, matrix), size=3))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.morphological_gradient(scipy.ndimage.affine_transform(scores, matrix), size=3))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.median_filter(scipy.ndimage.affine_transform(scores, matrix), size=3))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.generic_filter(scipy.ndimage.affine_transform(scores, matrix), fn, size=3))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.gaussian_filter(scipy.ndimage.affine_transform(scores, matrix), 1))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.uniform_filter(scipy.ndimage.affine_transform(scores, matrix), size=3))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.maximum_filter(scipy.ndimage.affine_transform(scores, matrix), size=3))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.minimum_filter(scipy.ndimage.affine_transform(scores, matrix), size=3))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.gaussian_laplace(scipy.ndimage.affine_transform(scores, matrix), 1))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.gaussian_gradient_magnitude(scipy.ndimage.affine_transform(scores, matrix), 1))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.laplace(scipy.ndimage.affine_transform(scores, matrix)))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.sobel(scipy.ndimage.affine_transform(scores, matrix)))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.prewitt(scipy.ndimage.affine_transform(scores, matrix)))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.spline_filter(scipy.ndimage.affine_transform(scores, matrix)))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.spline_filter1d(scipy.ndimage.affine_transform(scores, matrix)))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.correlate1d(scipy.ndimage.affine_transform(scores, matrix), kernel))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.convolve1d(scipy.ndimage.affine_transform(scores, matrix), kernel))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.correlate(scipy.ndimage.affine_transform(scores, matrix), kernel))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.convolve(scipy.ndimage.affine_transform(scores, matrix), kernel))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.shift(scipy.ndimage.affine_transform(scores, matrix), 1))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.zoom(scipy.ndimage.affine_transform(scores, matrix), 2))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.map_coordinates(scipy.ndimage.affine_transform(scores, matrix), coords))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.affine_transform(np.diff(scores), matrix))\n"
+            ),
+            "tests/test_validator.py": (
+                "def test_epoch(subtensor, uids, scores, kernel):\n"
+                "    subtensor.set_weights(uids=uids, weights=scipy.ndimage.affine_transform(scores, matrix))\n"
+            ),
+        })
+        self.assertNotIn("INC091", rule_ids(report))
+        for rule in ("INC022", "INC024", "INC030", "INC032", "INC033", "INC049", "INC050", "INC051", "INC052", "INC053", "INC054", "INC055", "INC056", "INC057", "INC058", "INC059", "INC060", "INC061", "INC062", "INC063", "INC064", "INC065", "INC066", "INC067", "INC068", "INC069", "INC070", "INC071", "INC072", "INC073", "INC074", "INC075", "INC076", "INC077", "INC078", "INC079", "INC080", "INC081", "INC082", "INC083", "INC084", "INC085", "INC086", "INC087", "INC088", "INC089", "INC090",):
             self.assertIn(rule, rule_ids(report))
 
 class Scoring(unittest.TestCase):
