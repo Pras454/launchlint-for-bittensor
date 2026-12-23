@@ -880,6 +880,14 @@
           "suggestion": "Use distance_transform_edt only for logging/analysis, extract one value per miner from that miner's own history, or submit each miner's own measured score; never send a UID-order distance-transform-edt vector as weights."
         },
         {
+          "rule_id": "INC098",
+          "severity": "medium",
+          "file": "neurons/validator.py",
+          "line": 21,
+          "message": "Weights/scores are morphological-laplace transformed before set_weights (scipy.ndimage.morphological_laplace(scores, size=3)); each weight is the dilation plus erosion minus twice the centre entry over neighbouring miners in UID order, not that miner's measured score.",
+          "suggestion": "Use morphological_laplace only for logging/analysis, extract one value per miner from that miner's own history, or submit each miner's own measured score; never send a UID-order morphological-laplace vector as weights."
+        },
+        {
           "rule_id": "INC021",
           "severity": "medium",
           "file": "neurons/validator.py",
@@ -964,7 +972,7 @@
   "summary": {
     "critical": 2,
     "high": 7,
-    "medium": 102,
+    "medium": 103,
     "low": 5
   }
 }
