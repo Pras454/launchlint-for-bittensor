@@ -3,13 +3,13 @@
 - Target: `fixtures/bad-subnet`
 - Verdict: **FAIL** (gate: score >= 70 and no critical findings)
 - Readiness score: **22.9/100** (grade E)
-- Findings: 2 critical, 7 high, 113 medium, 5 low
+- Findings: 2 critical, 7 high, 114 medium, 5 low
 
 | Category | Score | Findings |
 | --- | ---: | ---: |
 | security | 0 | 10 |
 | structure | 66 | 3 |
-| incentive | 0 | 107 |
+| incentive | 0 | 108 |
 | config | 32 | 7 |
 
 ## security — 0/100
@@ -138,6 +138,7 @@
 - **[MEDIUM] INC106** `neurons/validator.py:21` — Weights/scores are binary-propagation transformed before set_weights (scipy.ndimage.binary_propagation(scores, mask=mask)); each weight is a bool decided by the zero/non-zero pattern of neighbouring miners in UID order and the mask region they sit in, with magnitudes discarded, not that miner's measured score. _Fix: Use binary_propagation only for logging/analysis, extract one value per miner from that miner's own history, or submit each miner's own measured score; never send a UID-order binary-propagation mask as weights._
 - **[MEDIUM] INC107** `neurons/validator.py:21` — Weights/scores are label transformed before set_weights (scipy.ndimage.label(scores)[0]); each weight is the id of the run of non-zero entries it sits in, in UID order, with magnitudes discarded, not that miner's measured score. _Fix: Use label only for logging/analysis, extract one value per miner from that miner's own history, or submit each miner's own measured score; never send UID-order connected-component label ids as weights._
 - **[MEDIUM] INC108** `neurons/validator.py:21` — Weights/scores are binary-hit-or-miss transformed before set_weights (scipy.ndimage.binary_hit_or_miss(scores)); each weight is whether the non-zero pattern around that miner matches structure1 while missing structure2, with magnitudes discarded, not that miner's measured score. _Fix: Use binary_hit_or_miss only for logging/analysis, extract one value per miner from that miner's own history, or submit each miner's own measured score; never send UID-neighbourhood pattern matches as weights._
+- **[MEDIUM] INC109** `neurons/validator.py:21` — Weights/scores are distance-transform-cdt transformed before set_weights (scipy.ndimage.distance_transform_cdt(scores)); each weight is the integer distance in UID order to the nearest zero entry, with magnitudes discarded, not that miner's measured score. _Fix: Use distance_transform_cdt only for logging/analysis, extract one value per miner from that miner's own history, or submit each miner's own measured score; never send UID-order chamfer distances as weights._
 - **[MEDIUM] INC021** `neurons/validator.py:22` — set_weights is called per-UID inside a loop (uids=[uid]); each call is a full weight submission, not an additive per-miner update, and repeated calls hit the set-weights rate limit, so only one miner's weight survives. _Fix: Accumulate all uids/weights during the scoring loop, normalize once, and call set_weights(uids=all_uids, weights=all_weights) once outside the loop._
 - **[LOW] INC006** `neurons/validator.py` — No score/weight logging pattern found in validator code. _Fix: Log per-UID scores and weights for auditability._
 
