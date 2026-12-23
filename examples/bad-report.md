@@ -3,13 +3,13 @@
 - Target: `fixtures/bad-subnet`
 - Verdict: **FAIL** (gate: score >= 70 and no critical findings)
 - Readiness score: **22.9/100** (grade E)
-- Findings: 2 critical, 7 high, 92 medium, 5 low
+- Findings: 2 critical, 7 high, 93 medium, 5 low
 
 | Category | Score | Findings |
 | --- | ---: | ---: |
 | security | 0 | 10 |
 | structure | 66 | 3 |
-| incentive | 0 | 86 |
+| incentive | 0 | 87 |
 | config | 32 | 7 |
 
 ## security — 0/100
@@ -117,6 +117,7 @@
 - **[MEDIUM] INC085** `neurons/validator.py:21` — Weights/scores are 1-D convolve transformed before set_weights (scipy.ndimage.convolve1d(scores, kernel)); each weight is a kernel-weighted mix of neighbouring miners' scores in UID order, not that miner's measured score. _Fix: Use the 1-D convolve only for logging/analysis, extract one value per miner from that miner's own history, or submit each miner's own measured score; never send a UID-order 1-D convolve vector as weights._
 - **[MEDIUM] INC086** `neurons/validator.py:21` — Weights/scores are n-d correlate transformed before set_weights (scipy.ndimage.correlate(scores, kernel)); each weight is a kernel-weighted mix of neighbouring miners' scores in UID order, not that miner's measured score. _Fix: Use the n-d correlate only for logging/analysis, extract one value per miner from that miner's own history, or submit each miner's own measured score; never send a UID-order n-d correlate vector as weights._
 - **[MEDIUM] INC087** `neurons/validator.py:21` — Weights/scores are n-d convolve transformed before set_weights (scipy.ndimage.convolve(scores, kernel)); each weight is a kernel-weighted mix of neighbouring miners' scores in UID order, not that miner's measured score. _Fix: Use the n-d convolve only for logging/analysis, extract one value per miner from that miner's own history, or submit each miner's own measured score; never send a UID-order n-d convolve vector as weights._
+- **[MEDIUM] INC088** `neurons/validator.py:21` — Weights/scores are n-d shift transformed before set_weights (scipy.ndimage.shift(scores, 1)); each weight is a neighbouring miner's score shifted in UID order (spline-interpolated for a fractional shift), not that miner's measured score. _Fix: Use the n-d shift only for logging/analysis, extract one value per miner from that miner's own history, or submit each miner's own measured score; never send a UID-order n-d shift vector as weights._
 - **[MEDIUM] INC021** `neurons/validator.py:22` — set_weights is called per-UID inside a loop (uids=[uid]); each call is a full weight submission, not an additive per-miner update, and repeated calls hit the set-weights rate limit, so only one miner's weight survives. _Fix: Accumulate all uids/weights during the scoring loop, normalize once, and call set_weights(uids=all_uids, weights=all_weights) once outside the loop._
 - **[LOW] INC006** `neurons/validator.py` — No score/weight logging pattern found in validator code. _Fix: Log per-UID scores and weights for auditability._
 
