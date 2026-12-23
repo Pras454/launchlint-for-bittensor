@@ -840,6 +840,14 @@
           "suggestion": "Use geometric_transform only for logging/analysis, extract one value per miner from that miner's own history, or submit each miner's own measured score; never send a UID-order geometric-transform vector as weights."
         },
         {
+          "rule_id": "INC093",
+          "severity": "medium",
+          "file": "neurons/validator.py",
+          "line": 21,
+          "message": "Weights/scores are fourier shifted before set_weights (scipy.ndimage.fourier_shift(scores, 1)); each weight is a phase-rotated complex entry in UID order, not that miner's measured score.",
+          "suggestion": "Use fourier_shift only for logging/analysis, extract one value per miner from that miner's own history, or submit each miner's own measured score; never send a UID-order fourier-shift vector as weights."
+        },
+        {
           "rule_id": "INC021",
           "severity": "medium",
           "file": "neurons/validator.py",
@@ -924,7 +932,7 @@
   "summary": {
     "critical": 2,
     "high": 7,
-    "medium": 97,
+    "medium": 98,
     "low": 5
   }
 }
