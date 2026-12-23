@@ -920,6 +920,14 @@
           "suggestion": "Use binary_erosion only for logging/analysis, extract one value per miner from that miner's own history, or submit each miner's own measured score; never send a UID-order binary-erosion mask as weights."
         },
         {
+          "rule_id": "INC103",
+          "severity": "medium",
+          "file": "neurons/validator.py",
+          "line": 21,
+          "message": "Weights/scores are binary-dilation transformed before set_weights (scipy.ndimage.binary_dilation(scores)); each weight is a bool decided by the zero/non-zero pattern of neighbouring miners in UID order, with magnitudes discarded, not that miner's measured score.",
+          "suggestion": "Use binary_dilation only for logging/analysis, extract one value per miner from that miner's own history, or submit each miner's own measured score; never send a UID-order binary-dilation mask as weights."
+        },
+        {
           "rule_id": "INC021",
           "severity": "medium",
           "file": "neurons/validator.py",
@@ -1004,7 +1012,7 @@
   "summary": {
     "critical": 2,
     "high": 7,
-    "medium": 107,
+    "medium": 108,
     "low": 5
   }
 }
