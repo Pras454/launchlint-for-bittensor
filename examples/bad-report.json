@@ -768,6 +768,14 @@
           "suggestion": "Use the 1-D spline filter only for logging/analysis, extract one value per miner from that miner's own history, or submit each miner's own measured score; never send a UID-order 1-D spline-filter vector as weights."
         },
         {
+          "rule_id": "INC084",
+          "severity": "medium",
+          "file": "neurons/validator.py",
+          "line": 21,
+          "message": "Weights/scores are 1-D correlate transformed before set_weights (scipy.ndimage.correlate1d(scores, kernel)); each weight is a kernel-weighted mix of neighbouring miners' scores in UID order, not that miner's measured score.",
+          "suggestion": "Use the 1-D correlate only for logging/analysis, extract one value per miner from that miner's own history, or submit each miner's own measured score; never send a UID-order 1-D correlate vector as weights."
+        },
+        {
           "rule_id": "INC021",
           "severity": "medium",
           "file": "neurons/validator.py",
@@ -852,7 +860,7 @@
   "summary": {
     "critical": 2,
     "high": 7,
-    "medium": 88,
+    "medium": 89,
     "low": 5
   }
 }
