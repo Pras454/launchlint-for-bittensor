@@ -1004,8 +1004,16 @@
           "severity": "medium",
           "file": "neurons/validator.py",
           "line": 21,
-          "message": "Weights/scores are per-label-mean transformed before set_weights (scipy.ndimage.mean(scores, labels, index)); each weight is the mean of all scores sharing one label, in index order, not that miner's measured score.",
-          "suggestion": "Use ndimage.mean only for logging/analysis, extract one value per miner from that miner's own history, or submit each miner's own measured score; never send per-label score means as weights."
+          "message": "Weights/scores are per-label-mean transformed before set_weights (scipy.ndimage.mean(scores, labels, index)); each weight is the variance of all scores sharing one label, in index order, not that miner's measured score.",
+          "suggestion": "Use ndimage.variance only for logging/analysis, extract one value per miner from that miner's own history, or submit each miner's own measured score; never send per-label score means as weights."
+        },
+        {
+          "rule_id": "INC114",
+          "severity": "medium",
+          "file": "neurons/validator.py",
+          "line": 21,
+          "message": "Weights/scores are per-label-variance transformed before set_weights (scipy.ndimage.variance(scores, labels, index)); each weight is the variance of all scores sharing one label, in index order, not that miner's measured score.",
+          "suggestion": "Use ndimage.variance only for logging/analysis, extract one value per miner from that miner's own history, or submit each miner's own measured score; never send per-label score variances as weights."
         },
         {
           "rule_id": "INC021",
@@ -1092,7 +1100,7 @@
   "summary": {
     "critical": 2,
     "high": 7,
-    "medium": 118,
+    "medium": 119,
     "low": 5
   }
 }
