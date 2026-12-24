@@ -1248,6 +1248,14 @@
           "suggestion": "Use signal.cwt only for logging/analysis, extract one value per miner from that miner's own history, or submit each miner's own measured score; never send cwt row values as weights."
         },
         {
+          "rule_id": "INC144",
+          "severity": "medium",
+          "file": "neurons/validator.py",
+          "line": 21,
+          "message": "Weights/scores are lombscargle transformed before set_weights (scipy.signal.lombscargle(uids, scores, freqs)); each weight is the Lomb-Scargle spectral power at one angular frequency, a blend of every miner's score in UID order, not that miner's measured score.",
+          "suggestion": "Use signal.lombscargle only for logging/analysis, extract one value per miner from that miner's own history, or submit each miner's own measured score; never send lombscargle periodogram values as weights."
+        },
+        {
           "rule_id": "INC021",
           "severity": "medium",
           "file": "neurons/validator.py",
@@ -1332,7 +1340,7 @@
   "summary": {
     "critical": 2,
     "high": 7,
-    "medium": 148,
+    "medium": 149,
     "low": 5
   }
 }
