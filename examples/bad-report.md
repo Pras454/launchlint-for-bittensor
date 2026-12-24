@@ -3,13 +3,13 @@
 - Target: `fixtures/bad-subnet`
 - Verdict: **FAIL** (gate: score >= 70 and no critical findings)
 - Readiness score: **22.9/100** (grade E)
-- Findings: 2 critical, 7 high, 128 medium, 5 low
+- Findings: 2 critical, 7 high, 129 medium, 5 low
 
 | Category | Score | Findings |
 | --- | ---: | ---: |
 | security | 0 | 10 |
 | structure | 66 | 3 |
-| incentive | 0 | 122 |
+| incentive | 0 | 123 |
 | config | 32 | 7 |
 
 ## security — 0/100
@@ -153,6 +153,7 @@
 - **[MEDIUM] INC121** `neurons/validator.py:21` — Weights/scores are per-label-labeled-comprehension transformed before set_weights (scipy.ndimage.labeled_comprehension(scores, labels, index, np.mean, float, 0)); each weight is func applied to all scores sharing one label, in index order, not that miner's measured score. _Fix: Use ndimage.labeled_comprehension only for logging/analysis, extract one value per miner from that miner's own history, or submit each miner's own measured score; never send per-label labeled-comprehension values as weights._
 - **[MEDIUM] INC122** `neurons/validator.py:21` — Weights/scores are generic-gradient-magnitude transformed before set_weights (scipy.ndimage.generic_gradient_magnitude(scores, scipy.ndimage.sobel)); each weight is the magnitude of the derivative over neighbouring miners' scores, not that miner's measured score. _Fix: Use ndimage.generic_gradient_magnitude only for logging/analysis, extract one value per miner from that miner's own history, or submit each miner's own measured score; never send generic gradient-magnitude values as weights._
 - **[MEDIUM] INC123** `neurons/validator.py:21` — Weights/scores are generic-laplace transformed before set_weights (scipy.ndimage.generic_laplace(scores, scipy.ndimage.sobel)); each weight is the second derivative over neighbouring miners' scores, not that miner's measured score. _Fix: Use ndimage.generic_laplace only for logging/analysis, extract one value per miner from that miner's own history, or submit each miner's own measured score; never send generic-laplace values as weights._
+- **[MEDIUM] INC124** `neurons/validator.py:21` — Weights/scores are fft-convolution transformed before set_weights (scipy.signal.fftconvolve(scores, kernel, mode='same')); each weight is a kernel blend of neighbouring miners' scores, not that miner's measured score. _Fix: Use signal.fftconvolve only for logging/analysis, extract one value per miner from that miner's own history, or submit each miner's own measured score; never send fft-convolution values as weights._
 - **[MEDIUM] INC021** `neurons/validator.py:22` — set_weights is called per-UID inside a loop (uids=[uid]); each call is a full weight submission, not an additive per-miner update, and repeated calls hit the set-weights rate limit, so only one miner's weight survives. _Fix: Accumulate all uids/weights during the scoring loop, normalize once, and call set_weights(uids=all_uids, weights=all_weights) once outside the loop._
 - **[LOW] INC006** `neurons/validator.py` — No score/weight logging pattern found in validator code. _Fix: Log per-UID scores and weights for auditability._
 
