@@ -1080,6 +1080,14 @@
           "suggestion": "Use ndimage.generic_gradient_magnitude only for logging/analysis, extract one value per miner from that miner's own history, or submit each miner's own measured score; never send generic gradient-magnitude values as weights."
         },
         {
+          "rule_id": "INC123",
+          "severity": "medium",
+          "file": "neurons/validator.py",
+          "line": 21,
+          "message": "Weights/scores are generic-laplace transformed before set_weights (scipy.ndimage.generic_laplace(scores, scipy.ndimage.sobel)); each weight is the second derivative over neighbouring miners' scores, not that miner's measured score.",
+          "suggestion": "Use ndimage.generic_laplace only for logging/analysis, extract one value per miner from that miner's own history, or submit each miner's own measured score; never send generic-laplace values as weights."
+        },
+        {
           "rule_id": "INC021",
           "severity": "medium",
           "file": "neurons/validator.py",
@@ -1164,7 +1172,7 @@
   "summary": {
     "critical": 2,
     "high": 7,
-    "medium": 127,
+    "medium": 128,
     "low": 5
   }
 }
