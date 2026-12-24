@@ -1168,6 +1168,14 @@
           "suggestion": "Use signal.upfirdn only for logging/analysis, extract one value per miner from that miner's own history, or submit each miner's own measured score; never send upfirdn values as weights."
         },
         {
+          "rule_id": "INC134",
+          "severity": "medium",
+          "file": "neurons/validator.py",
+          "line": 21,
+          "message": "Weights/scores are convolve2d transformed before set_weights (scipy.signal.convolve2d(scores, kernel)); each weight is a two-dimensional convolution blend of neighbouring miners' scores in UID order, not that miner's measured score.",
+          "suggestion": "Use signal.convolve2d only for logging/analysis, extract one value per miner from that miner's own history, or submit each miner's own measured score; never send convolve2d values as weights."
+        },
+        {
           "rule_id": "INC021",
           "severity": "medium",
           "file": "neurons/validator.py",
@@ -1252,7 +1260,7 @@
   "summary": {
     "critical": 2,
     "high": 7,
-    "medium": 138,
+    "medium": 139,
     "low": 5
   }
 }
