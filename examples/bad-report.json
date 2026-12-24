@@ -1144,6 +1144,14 @@
           "suggestion": "Use signal.qspline1d only for logging/analysis, extract one value per miner from that miner's own history, or submit each miner's own measured score; never send qspline1d coefficient values as weights."
         },
         {
+          "rule_id": "INC131",
+          "severity": "medium",
+          "file": "neurons/validator.py",
+          "line": 21,
+          "message": "Weights/scores are cspline1d_eval transformed before set_weights (scipy.signal.cspline1d_eval(scores, np.arange(len(scores)))); each weight is a cubic-spline evaluation blend of neighbouring miners' scores in UID order, not that miner's measured score.",
+          "suggestion": "Use signal.cspline1d_eval only for logging/analysis, extract one value per miner from that miner's own history, or submit each miner's own measured score; never send cspline1d_eval values as weights."
+        },
+        {
           "rule_id": "INC021",
           "severity": "medium",
           "file": "neurons/validator.py",
@@ -1228,7 +1236,7 @@
   "summary": {
     "critical": 2,
     "high": 7,
-    "medium": 135,
+    "medium": 136,
     "low": 5
   }
 }
