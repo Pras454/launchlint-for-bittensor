@@ -1296,6 +1296,14 @@
           "suggestion": "Use signal.freqz only for logging/analysis, extract one value per miner from that miner's own history, or submit each miner's own measured score; never send freqz h values as weights."
         },
         {
+          "rule_id": "INC150",
+          "severity": "medium",
+          "file": "neurons/validator.py",
+          "line": 21,
+          "message": "Weights/scores are sosfreqz transformed before set_weights (scipy.signal.sosfreqz(scores)[1]); each weight is a second-order-section frequency-response complex blend of all the section coefficients, not that miner's measured score.",
+          "suggestion": "Use signal.sosfreqz only for logging/analysis, extract one value per miner from that miner's own history, or submit each miner's own measured score; never send sosfreqz h values as weights."
+        },
+        {
           "rule_id": "INC021",
           "severity": "medium",
           "file": "neurons/validator.py",
@@ -1380,7 +1388,7 @@
   "summary": {
     "critical": 2,
     "high": 7,
-    "medium": 154,
+    "medium": 155,
     "low": 5
   }
 }
