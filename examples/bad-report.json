@@ -1288,6 +1288,14 @@
           "suggestion": "Use signal.istft only for logging/analysis, extract one value per miner from that miner's own history, or submit each miner's own measured score; never send istft x values as weights."
         },
         {
+          "rule_id": "INC149",
+          "severity": "medium",
+          "file": "neurons/validator.py",
+          "line": 21,
+          "message": "Weights/scores are freqz transformed before set_weights (scipy.signal.freqz(scores)[1]); each weight is a digital-filter frequency-response complex blend of all the miners' scores in UID order weighted by complex exponentials, not that miner's measured score.",
+          "suggestion": "Use signal.freqz only for logging/analysis, extract one value per miner from that miner's own history, or submit each miner's own measured score; never send freqz h values as weights."
+        },
+        {
           "rule_id": "INC021",
           "severity": "medium",
           "file": "neurons/validator.py",
@@ -1372,7 +1380,7 @@
   "summary": {
     "critical": 2,
     "high": 7,
-    "medium": 153,
+    "medium": 154,
     "low": 5
   }
 }
