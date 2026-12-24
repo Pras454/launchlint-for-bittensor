@@ -1256,6 +1256,14 @@
           "suggestion": "Use signal.lombscargle only for logging/analysis, extract one value per miner from that miner's own history, or submit each miner's own measured score; never send lombscargle periodogram values as weights."
         },
         {
+          "rule_id": "INC145",
+          "severity": "medium",
+          "file": "neurons/validator.py",
+          "line": 21,
+          "message": "Weights/scores are symiirorder1 transformed before set_weights (scipy.signal.symiirorder1(scores, 1.0, 0.5)); each weight is a symmetric first-order IIR blend of the neighbouring miners' scores in UID order, not that miner's measured score.",
+          "suggestion": "Use signal.symiirorder1 only for logging/analysis, extract one value per miner from that miner's own history, or submit each miner's own measured score; never send symiirorder1 smoothed values as weights."
+        },
+        {
           "rule_id": "INC021",
           "severity": "medium",
           "file": "neurons/validator.py",
@@ -1340,7 +1348,7 @@
   "summary": {
     "critical": 2,
     "high": 7,
-    "medium": 149,
+    "medium": 150,
     "low": 5
   }
 }
