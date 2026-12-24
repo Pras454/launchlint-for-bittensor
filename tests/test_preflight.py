@@ -29910,6 +29910,161 @@ class RuleSnippets(unittest.TestCase):
 
 
 
+    def test_signal_sepfir2d_weights_flagged_inc137(self):
+        # signal.sepfir2d scores sent as weights:
+        # exactly one medium INC137 at the first
+        # sepfir2d line, across scipy.signal/signal/
+        # literal-tap/gain/one-sided/astype/abs/
+        # sqrt/power forms (exactly three
+        # positional arguments, no keywords), an
+        # inverse transform of the vector, and a
+        # sepfir2d of an inner transform result
+        # (complex input is supported). Inner
+        # rules must not also fire.
+        report = self.check_snippet({
+            "neurons/miner.py": "pass\n",
+            "neurons/validator.py": (
+                "def epoch(subtensor, netuid, uids, scores, weights, kernel, sos, coords, hrow, hcol):\n"
+                "    vals = scipy.signal.sepfir2d(scores, hrow, hcol)\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=vals)\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.sepfir2d(weights, hrow, hcol))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=signal.sepfir2d(weights, [0.25, 0.5, 0.25], [0.25, 0.5, 0.25]))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.sepfir2d(scores, (0.25, 0.5, 0.25), hcol))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.sepfir2d(scores, [2], [1]))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.sepfir2d(scores, [0.25, 0.5, 0.25], [1]))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.sepfir2d(scores, [1], [0.25, 0.5, 0.25]))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.sepfir2d(np.array(scores), hrow, hcol))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.sepfir2d(scores[::1], hrow, hcol))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.real(scipy.signal.sepfir2d(scores, hrow, hcol)))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.sepfir2d(scores, hrow, hcol) ** 2)\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.square(scipy.signal.sepfir2d(scores, hrow, hcol)))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.abs(scipy.signal.sepfir2d(scores, hrow, hcol)))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.sqrt(np.abs(scipy.signal.sepfir2d(scores, hrow, hcol))))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.power(scipy.signal.sepfir2d(scores, hrow, hcol), 2))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=normalize(scipy.signal.sepfir2d(scores, hrow, hcol)))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.fft.ifft(scipy.signal.sepfir2d(scores, hrow, hcol)))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.minimum(scipy.signal.sepfir2d(scores, hrow, hcol), 1))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.sepfir2d(scores.astype(float), hrow, hcol))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.sepfir2d(scores.astype(complex), hrow, hcol))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.sepfir2d(np.fft.fft(scores), hrow, hcol))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.sepfir2d(scipy.signal.hilbert(scores), hrow, hcol))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.sepfir2d(scipy.signal.qspline1d_eval(scores, coords), hrow, hcol))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.sepfir2d(scipy.signal.cspline1d_eval(scores, coords), hrow, hcol))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.sepfir2d(scipy.signal.qspline1d(scores), hrow, hcol))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.sepfir2d(scipy.signal.cspline1d(scores), hrow, hcol))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.sepfir2d(scipy.signal.sosfilt(sos, scores), hrow, hcol))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.sepfir2d(scipy.signal.sosfiltfilt(sos, scores), hrow, hcol))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.sepfir2d(scipy.signal.fftconvolve(scores, kernel), hrow, hcol))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.sepfir2d(scipy.signal.upfirdn(kernel, scores), hrow, hcol))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.sepfir2d(scipy.signal.sepfir2d(scores, hrow, hcol), hrow, hcol))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.sepfir2d(scipy.signal.medfilt2d(scores), hrow, hcol))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.sepfir2d(scipy.signal.correlate2d(scores, kernel), hrow, hcol))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.sepfir2d(scipy.signal.convolve2d(scores, kernel), hrow, hcol))\n"
+            ),
+        })
+        hits = [f for f in report.findings if f.rule_id == "INC137"]
+        self.assertEqual(len(hits), 1)
+        self.assertEqual(hits[0].severity, "medium")
+        self.assertEqual(hits[0].line, 2)
+        for rule in ("INC022", "INC024", "INC030", "INC032", "INC033",
+                     "INC040", "INC049", "INC054", "INC057", "INC064",
+                     "INC070", "INC072", "INC078", "INC087", "INC097",
+                     "INC111", "INC112", "INC121", "INC122", "INC123",
+                     "INC124", "INC125", "INC126", "INC127", "INC128",
+                     "INC129", "INC130", "INC131", "INC132", "INC133",
+                     "INC134", "INC135", "INC136"):
+            self.assertNotIn(rule, rule_ids(report))
+
+    def test_signal_sepfir2d_bad_forms_not_flagged_inc137(self):
+        # sepfir2d only for logging, a missing
+        # argument, any keyword at all, a fourth
+        # positional, delta taps in both
+        # directions (the identity), an all-zero
+        # tap list, an even-length/empty/
+        # two-dimensional/scalar/dict tap list, a
+        # str/None tap element, a scalar/dict/
+        # one-dimensional-literal input, an
+        # astype(object/str) cast, a wrong
+        # receiver, and the plain medfilt2d form
+        # are not INC137 (the plain medfilt2d
+        # form is INC136).
+        report = self.check_snippet({
+            "neurons/miner.py": "pass\n",
+            "neurons/validator.py": (
+                "def epoch(subtensor, netuid, uids, scores, weights, kernel, sos, values, hrow, hcol):\n"
+                "    print(scipy.signal.sepfir2d(scores, hrow, hcol))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=weights)\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.sepfir2d())\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.sepfir2d(scores))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.sepfir2d(scores, hrow))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.sepfir2d(scores, hrow, hcol, hrow))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.sepfir2d(input=scores, hrow=hrow, hcol=hcol))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.sepfir2d(scores, hrow, hcol=hcol))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.sepfir2d(scores, hrow, hcol, kernel_size=3))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.sepfir2d(scores, hrow, hcol, mode='same'))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.sepfir2d(scores, [1], [1]))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.sepfir2d(scores, [True], [True]))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.sepfir2d(scores, [0, 1, 0], [0, 1, 0]))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.sepfir2d(scores, [1], [0, 1, 0]))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.sepfir2d(scores, [0, 0, 0], hcol))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.sepfir2d(scores, hrow, [0]))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.sepfir2d(scores, [1, 0], hcol))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.sepfir2d(scores, [], hcol))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.sepfir2d(scores, [[0.25, 0.5, 0.25]], hcol))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.sepfir2d(scores, 0.5, hcol))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.sepfir2d(scores, {}, hcol))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.sepfir2d(scores, ['a', 'b', 'c'], hcol))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.sepfir2d(scores, [None], hcol))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.sepfir2d(0.5, hrow, hcol))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.sepfir2d({}, hrow, hcol))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.sepfir2d([0.1, 0.35], hrow, hcol))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.sepfir2d(scores.astype(object), hrow, hcol))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.sepfir2d(scores.astype(str), hrow, hcol))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.sepfir2d(uids, hrow, hcol))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=foo.sepfir2d(scores, hrow, hcol))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.sepfir2d(scores, hrow, hcol))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.sepfir2d(scores, hrow, hcol))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=sepfir2d(scores, hrow, hcol))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.sepfir2d(scores, hrow, hcol)[0])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.medfilt2d(scores))\n"
+                "    vals = scipy.signal.sepfir2d(values, hrow, hcol)\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=vals)\n"
+            ),
+        })
+        self.assertNotIn("INC137", rule_ids(report))
+        self.assertIn("INC136", rule_ids(report))
+
+    def test_signal_sepfir2d_reassigned_or_transformed_not_flagged_inc137(self):
+        # Reassigning plain weights, a bad-form
+        # (delta/delta identity) reassignment
+        # clearing taint, a sorted outer transform
+        # (the outer rule only), an outer
+        # medfilt2d (INC136 only), and a sepfir2d
+        # in a test file are not INC137.
+        report = self.check_snippet({
+            "neurons/miner.py": "pass\n",
+            "neurons/validator.py": (
+                "def epoch(subtensor, netuid, uids, scores, weights, hrow, hcol):\n"
+                "    vals = scipy.signal.sepfir2d(scores, hrow, hcol)\n"
+                "    vals = weights\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=vals)\n"
+                "    vals = scipy.signal.sepfir2d(scores, hrow, hcol)\n"
+                "    vals = scipy.signal.sepfir2d(scores, [1], [1])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=vals)\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=sorted(scipy.signal.sepfir2d(scores, hrow, hcol)))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.medfilt2d(scipy.signal.sepfir2d(scores, hrow, hcol)))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.medfilt2d(scores))\n"
+            ),
+            "tests/test_validator.py": (
+                "def test_epoch(subtensor, uids, scores, hrow, hcol):\n"
+                "    subtensor.set_weights(uids=uids, weights=scipy.signal.sepfir2d(scores, hrow, hcol))\n"
+            ),
+        })
+        self.assertNotIn("INC137", rule_ids(report))
+        self.assertIn("INC136", rule_ids(report))
+        self.assertIn("INC022", rule_ids(report))
+
+
 class Scoring(unittest.TestCase):
     def finding(self, rule, severity):
         return Finding("security", rule, severity, "a.py", 1, "m", "s")
