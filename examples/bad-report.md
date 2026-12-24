@@ -3,13 +3,13 @@
 - Target: `fixtures/bad-subnet`
 - Verdict: **FAIL** (gate: score >= 70 and no critical findings)
 - Readiness score: **22.9/100** (grade E)
-- Findings: 2 critical, 7 high, 132 medium, 5 low
+- Findings: 2 critical, 7 high, 133 medium, 5 low
 
 | Category | Score | Findings |
 | --- | ---: | ---: |
 | security | 0 | 10 |
 | structure | 66 | 3 |
-| incentive | 0 | 126 |
+| incentive | 0 | 127 |
 | config | 32 | 7 |
 
 ## security — 0/100
@@ -157,6 +157,7 @@
 - **[MEDIUM] INC125** `neurons/validator.py:21` — Weights/scores are overlap-add convolution transformed before set_weights (scipy.signal.oaconvolve(scores, kernel, mode='same')); each weight is a kernel blend of neighbouring miners' scores, not that miner's measured score. _Fix: Use signal.oaconvolve only for logging/analysis, extract one value per miner from that miner's own history, or submit each miner's own measured score; never send overlap-add convolution values as weights._
 - **[MEDIUM] INC126** `neurons/validator.py:21` — Weights/scores are order-filter transformed before set_weights (scipy.signal.order_filter(scores, [1, 1, 1], 1)); each weight is a rank-selected neighbouring miner's score, not that miner's measured score. _Fix: Use signal.order_filter only for logging/analysis, extract one value per miner from that miner's own history, or submit each miner's own measured score; never send order-filter values as weights._
 - **[MEDIUM] INC127** `neurons/validator.py:21` — Weights/scores are sos-filter transformed before set_weights (scipy.signal.sosfilt(sos, scores)); each weight is a second-order-section filtered blend of neighbouring miners' scores, not that miner's measured score. _Fix: Use signal.sosfilt only for logging/analysis, extract one value per miner from that miner's own history, or submit each miner's own measured score; never send sos-filter values as weights._
+- **[MEDIUM] INC128** `neurons/validator.py:21` — Weights/scores are sosfiltfilt transformed before set_weights (scipy.signal.sosfiltfilt(sos, scores)); each weight is a forward-backward second-order-section filtered blend of neighbouring miners' scores, not that miner's measured score. _Fix: Use signal.sosfiltfilt only for logging/analysis, extract one value per miner from that miner's own history, or submit each miner's own measured score; never send sosfiltfilt values as weights._
 - **[MEDIUM] INC021** `neurons/validator.py:22` — set_weights is called per-UID inside a loop (uids=[uid]); each call is a full weight submission, not an additive per-miner update, and repeated calls hit the set-weights rate limit, so only one miner's weight survives. _Fix: Accumulate all uids/weights during the scoring loop, normalize once, and call set_weights(uids=all_uids, weights=all_weights) once outside the loop._
 - **[LOW] INC006** `neurons/validator.py` — No score/weight logging pattern found in validator code. _Fix: Log per-UID scores and weights for auditability._
 
