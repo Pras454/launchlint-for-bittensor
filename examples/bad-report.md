@@ -3,13 +3,13 @@
 - Target: `fixtures/bad-subnet`
 - Verdict: **FAIL** (gate: score >= 70 and no critical findings)
 - Readiness score: **22.9/100** (grade E)
-- Findings: 2 critical, 7 high, 157 medium, 5 low
+- Findings: 2 critical, 7 high, 158 medium, 5 low
 
 | Category | Score | Findings |
 | --- | ---: | ---: |
 | security | 0 | 10 |
 | structure | 66 | 3 |
-| incentive | 0 | 151 |
+| incentive | 0 | 152 |
 | config | 32 | 7 |
 
 ## security — 0/100
@@ -182,6 +182,7 @@
 - **[MEDIUM] INC150** `neurons/validator.py:21` — Weights/scores are sosfreqz transformed before set_weights (scipy.signal.sosfreqz(scores)[1]); each weight is a second-order-section frequency-response complex blend of all the section coefficients, not that miner's measured score. _Fix: Use signal.sosfreqz only for logging/analysis, extract one value per miner from that miner's own history, or submit each miner's own measured score; never send sosfreqz h values as weights._
 - **[MEDIUM] INC151** `neurons/validator.py:21` — Weights/scores are freqz_zpk transformed before set_weights (scipy.signal.freqz_zpk(scores, [0.5], 1)[1]); each weight is a zero-pole-gain frequency-response complex blend of all the zeros, not that miner's measured score. _Fix: Use signal.freqz_zpk only for logging/analysis, extract one value per miner from that miner's own history, or submit each miner's own measured score; never send freqz_zpk h values as weights._
 - **[MEDIUM] INC152** `neurons/validator.py:21` — Weights/scores are group_delay transformed before set_weights (scipy.signal.group_delay((scores, [1]))[1]); each weight is a group-delay blend of all the b and a coefficients, not that miner's measured score. _Fix: Use signal.group_delay only for logging/analysis, extract one value per miner from that miner's own history, or submit each miner's own measured score; never send group_delay gd values as weights._
+- **[MEDIUM] INC153** `neurons/validator.py:21` — Weights/scores are freqs_zpk transformed before set_weights (scipy.signal.freqs_zpk(scores, [0.5], 1)[1]); each weight is an analog zero-pole-gain frequency-response blend of all the zeros, not that miner's measured score. _Fix: Use signal.freqs_zpk only for logging/analysis, extract one value per miner from that miner's own history, or submit each miner's own measured score; never send freqs_zpk h values as weights._
 - **[MEDIUM] INC021** `neurons/validator.py:22` — set_weights is called per-UID inside a loop (uids=[uid]); each call is a full weight submission, not an additive per-miner update, and repeated calls hit the set-weights rate limit, so only one miner's weight survives. _Fix: Accumulate all uids/weights during the scoring loop, normalize once, and call set_weights(uids=all_uids, weights=all_weights) once outside the loop._
 - **[LOW] INC006** `neurons/validator.py` — No score/weight logging pattern found in validator code. _Fix: Log per-UID scores and weights for auditability._
 
