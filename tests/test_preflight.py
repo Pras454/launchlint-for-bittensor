@@ -30532,6 +30532,171 @@ class RuleSnippets(unittest.TestCase):
         self.assertIn("INC139", rule_ids(report))
         self.assertIn("INC022", rule_ids(report))
 
+    def test_signal_deconvolve_weights_flagged_inc141(self):
+        # signal.deconvolve scores sent as
+        # weights: exactly one medium INC141 at
+        # the first deconvolve line, across
+        # scipy.signal/signal/signal=/divisor=
+        # keyword/scalar-divisor/astype/abs/real/
+        # sqrt/power/index/unpack forms
+        # (deconvolve(signal, divisor) returns
+        # the (quotient, remainder) tuple;
+        # complex input is supported), an
+        # inverse transform of the vector, and a
+        # deconvolve of an inner transform
+        # result. Inner rules must not also fire.
+        report = self.check_snippet({
+            "neurons/miner.py": "pass\n",
+            "neurons/validator.py": (
+                "def epoch(subtensor, netuid, uids, scores, weights, kernel, sos, coords, hrow, hcol, divisor):\n"
+                "    vals = scipy.signal.deconvolve(scores, kernel)[0]\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=vals)\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.deconvolve(weights, kernel)[1])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=signal.deconvolve(weights, [2, 1])[-2])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.deconvolve(scores, kernel)[-1])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.deconvolve(signal=scores, divisor=kernel)[0])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.deconvolve(divisor=kernel, signal=scores)[0])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.deconvolve(scores, divisor=[2, 1])[0])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.deconvolve(scores, 2)[0])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.deconvolve(scores, divisor)[0])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.deconvolve(np.array(scores), kernel)[0])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.deconvolve(scores[::1], kernel)[0])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.real(scipy.signal.deconvolve(scores, kernel)[0]))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.deconvolve(scores, kernel)[0] ** 2)\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.square(scipy.signal.deconvolve(scores, kernel)[0]))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.abs(scipy.signal.deconvolve(scores, kernel)[0]))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.sqrt(np.abs(scipy.signal.deconvolve(scores, kernel)[0])))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.power(scipy.signal.deconvolve(scores, kernel)[0], 2))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=normalize(scipy.signal.deconvolve(scores, kernel)[0]))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.fft.ifft(scipy.signal.deconvolve(scores, kernel)[0]))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.minimum(scipy.signal.deconvolve(scores, kernel)[0], 1))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.deconvolve(scores.astype(float), kernel)[0])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.deconvolve(scores.astype(complex), kernel)[0])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.deconvolve(np.fft.fft(scores), kernel)[0])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.deconvolve(scipy.signal.hilbert(scores), kernel)[0])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.deconvolve(scipy.signal.qspline1d_eval(scores, coords), kernel)[0])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.deconvolve(scipy.signal.cspline1d_eval(scores, coords), kernel)[0])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.deconvolve(scipy.signal.qspline1d(scores), kernel)[0])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.deconvolve(scipy.signal.cspline1d(scores), kernel)[0])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.deconvolve(scipy.signal.sosfilt(sos, scores), kernel)[0])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.deconvolve(scipy.signal.sosfiltfilt(sos, scores), kernel)[0])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.deconvolve(scipy.signal.fftconvolve(scores, kernel), kernel)[0])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.deconvolve(scipy.signal.upfirdn(kernel, scores), kernel)[0])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.deconvolve(scipy.signal.czt(scores), kernel)[0])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.deconvolve(scipy.signal.deconvolve(scores, kernel)[0], kernel)[0])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.deconvolve(scipy.signal.qspline2d(scores), kernel)[0])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.deconvolve(scipy.signal.cspline2d(scores), kernel)[0])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.deconvolve(scipy.signal.sepfir2d(scores, hrow, hcol), kernel)[0])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.deconvolve(scipy.signal.medfilt2d(scores), kernel)[0])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.deconvolve(scipy.signal.correlate2d(scores, kernel), kernel)[0])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.deconvolve(scipy.signal.convolve2d(scores, kernel), kernel)[0])\n"
+                "    quotient, remainder = scipy.signal.deconvolve(scores, kernel)\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=quotient)\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=remainder)\n"
+            ),
+        })
+        hits = [f for f in report.findings if f.rule_id == "INC141"]
+        self.assertEqual(len(hits), 1)
+        self.assertEqual(hits[0].severity, "medium")
+        self.assertEqual(hits[0].line, 2)
+        for rule in ("INC022", "INC024", "INC030", "INC032", "INC033",
+                     "INC040", "INC042", "INC049", "INC054", "INC057",
+                     "INC064", "INC070", "INC072", "INC078", "INC087",
+                     "INC097", "INC111", "INC112", "INC121", "INC122",
+                     "INC123", "INC124", "INC125", "INC126", "INC127",
+                     "INC128", "INC129", "INC130", "INC131", "INC132",
+                     "INC133", "INC134", "INC135", "INC136", "INC137",
+                     "INC138", "INC139", "INC140"):
+            self.assertNotIn(rule, rule_ids(report))
+
+    def test_signal_deconvolve_bad_forms_not_flagged_inc141(self):
+        # deconvolve only for logging, a missing
+        # divisor, a third positional, an unknown
+        # or duplicated keyword, a literal
+        # divisor that is empty/zero-first/str/
+        # None/nested, a scalar zero divisor, a
+        # scalar/dict/empty signal, an
+        # astype(object/str) cast, a wrong
+        # receiver, the bare tuple, an
+        # out-of-tuple index, a starred unpack
+        # element, and the plain czt form are
+        # not INC141 (the plain czt form is
+        # INC140).
+        report = self.check_snippet({
+            "neurons/miner.py": "pass\n",
+            "neurons/validator.py": (
+                "def epoch(subtensor, netuid, uids, scores, weights, kernel, sos, values, hrow, hcol):\n"
+                "    print(scipy.signal.deconvolve(scores, kernel)[0])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=weights)\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.deconvolve(scores)[0])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.deconvolve(scores, kernel, 1)[0])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.deconvolve(scores, kernel, axis=0)[0])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.deconvolve(scores, kernel, signal=scores)[0])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.deconvolve(scores, [])[0])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.deconvolve(scores, [0, 1])[0])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.deconvolve(scores, [0.0, 1])[0])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.deconvolve(scores, 0)[0])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.deconvolve(scores, False)[0])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.deconvolve(scores, 'ab')[0])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.deconvolve(scores, None)[0])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.deconvolve(scores, [[2, 1]])[0])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.deconvolve(scores, ['a', 'b'])[0])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.deconvolve(0.5, kernel)[0])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.deconvolve({}, kernel)[0])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.deconvolve([], kernel)[0])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.deconvolve(scores.astype(object), kernel)[0])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.deconvolve(scores.astype(str), kernel)[0])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.deconvolve(uids, kernel)[0])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=foo.deconvolve(scores, kernel)[0])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.deconvolve(scores, kernel)[0])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.fft.deconvolve(scores, kernel)[0])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.deconvolve(scores, kernel)[0])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=deconvolve(scores, kernel)[0])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.deconvolve(scores, kernel))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.deconvolve(scores, kernel)[2])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.deconvolve(scores, kernel)[-3])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.deconvolve(scores, kernel)[0][-1])\n"
+                "    quotient, *rest = scipy.signal.deconvolve(scores, kernel)\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=rest)\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.czt(scores))\n"
+                "    vals = scipy.signal.deconvolve(values, kernel)[0]\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=vals)\n"
+            ),
+        })
+        self.assertNotIn("INC141", rule_ids(report))
+        self.assertIn("INC140", rule_ids(report))
+
+    def test_signal_deconvolve_reassigned_or_transformed_not_flagged_inc141(self):
+        # Reassigning plain weights, a bad-form
+        # ([0, 1] divisor) reassignment clearing
+        # taint, a sorted outer transform (the
+        # outer rule only), an outer czt of a
+        # plain vector (INC140 only), and a
+        # deconvolve in a test file are not
+        # INC141.
+        report = self.check_snippet({
+            "neurons/miner.py": "pass\n",
+            "neurons/validator.py": (
+                "def epoch(subtensor, netuid, uids, scores, weights, kernel, hrow, hcol):\n"
+                "    vals = scipy.signal.deconvolve(scores, kernel)[0]\n"
+                "    vals = weights\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=vals)\n"
+                "    vals = scipy.signal.deconvolve(scores, kernel)[0]\n"
+                "    vals = scipy.signal.deconvolve(scores, [0, 1])[0]\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=vals)\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=sorted(scipy.signal.deconvolve(scores, kernel)[0]))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.czt(scores))\n"
+            ),
+            "tests/test_validator.py": (
+                "def test_epoch(subtensor, uids, scores, kernel):\n"
+                "    subtensor.set_weights(uids=uids, weights=scipy.signal.deconvolve(scores, kernel)[0])\n"
+            ),
+        })
+        self.assertNotIn("INC141", rule_ids(report))
+        self.assertIn("INC140", rule_ids(report))
+        self.assertIn("INC022", rule_ids(report))
+
+
 
 
 class Scoring(unittest.TestCase):
