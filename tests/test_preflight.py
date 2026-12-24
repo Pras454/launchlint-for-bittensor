@@ -39,7 +39,7 @@ class FixtureE2E(unittest.TestCase):
         self.assertLess(report.score, 40)
         expected = {"STR003", "STR004", "SEC001", "SEC002", "SEC003", "SEC004",
                     "SEC005", "SEC006", "SEC007", "SEC008", "SEC009", "SEC010", "INC002", "INC003", "INC004",
-                    "INC005", "INC006", "INC007", "INC008", "INC009", "INC010", "INC011", "INC012", "INC013", "INC014", "INC015", "INC016", "INC017", "INC018", "INC019", "INC020", "INC021", "INC022", "INC023", "INC024", "INC025", "INC026", "INC027", "INC028", "INC029", "INC030", "INC031", "INC032", "INC033", "INC034", "INC035", "INC036", "INC037", "INC038", "INC039", "INC040", "INC041", "INC042", "INC043", "INC044", "INC045", "INC046", "INC047", "INC048", "INC049", "INC050", "INC051", "INC052", "INC053", "INC054", "INC055", "INC056", "INC057", "INC058", "INC059", "INC060", "INC061", "INC062", "INC063", "INC064", "INC065", "INC066", "INC067", "INC068", "INC069", "INC070", "INC071", "INC072", "INC073", "INC074", "INC075", "INC076", "INC077", "INC078", "INC079", "INC080", "INC081", "INC082", "INC083", "INC084", "INC085", "INC086", "INC087", "INC088", "INC089", "INC090", "INC091", "INC092", "INC093", "INC094", "INC095", "INC096", "INC097", "INC098", "INC099", "INC100", "INC101", "INC102", "INC103", "INC104", "INC105", "INC106", "INC107", "INC108", "INC109", "INC110", "INC111", "INC112", "INC113", "INC114", "INC115", "INC116", "INC117", "INC118", "INC119", "INC120", "INC121", "INC122", "INC123", "INC124", "INC125", "INC126", "INC127", "INC128", "INC129", "INC130", "INC131", "INC132", "CFG001", "CFG002", "CFG003", "CFG004",
+                    "INC005", "INC006", "INC007", "INC008", "INC009", "INC010", "INC011", "INC012", "INC013", "INC014", "INC015", "INC016", "INC017", "INC018", "INC019", "INC020", "INC021", "INC022", "INC023", "INC024", "INC025", "INC026", "INC027", "INC028", "INC029", "INC030", "INC031", "INC032", "INC033", "INC034", "INC035", "INC036", "INC037", "INC038", "INC039", "INC040", "INC041", "INC042", "INC043", "INC044", "INC045", "INC046", "INC047", "INC048", "INC049", "INC050", "INC051", "INC052", "INC053", "INC054", "INC055", "INC056", "INC057", "INC058", "INC059", "INC060", "INC061", "INC062", "INC063", "INC064", "INC065", "INC066", "INC067", "INC068", "INC069", "INC070", "INC071", "INC072", "INC073", "INC074", "INC075", "INC076", "INC077", "INC078", "INC079", "INC080", "INC081", "INC082", "INC083", "INC084", "INC085", "INC086", "INC087", "INC088", "INC089", "INC090", "INC091", "INC092", "INC093", "INC094", "INC095", "INC096", "INC097", "INC098", "INC099", "INC100", "INC101", "INC102", "INC103", "INC104", "INC105", "INC106", "INC107", "INC108", "INC109", "INC110", "INC111", "INC112", "INC113", "INC114", "INC115", "INC116", "INC117", "INC118", "INC119", "INC120", "INC121", "INC122", "INC123", "INC124", "INC125", "INC126", "INC127", "INC128", "INC129", "INC130", "INC131", "INC132", "INC133", "CFG001", "CFG002", "CFG003", "CFG004",
                     "CFG005", "CFG006", "CFG007"}
         self.assertTrue(expected.issubset(rule_ids(report)), rule_ids(report))
 
@@ -29276,6 +29276,162 @@ class RuleSnippets(unittest.TestCase):
         self.assertNotIn("INC132", rule_ids(report))
         for rule in ("INC022", "INC024", "INC030", "INC032", "INC033", "INC049", "INC050", "INC051", "INC052", "INC053", "INC054", "INC055", "INC056", "INC057", "INC058", "INC059", "INC060", "INC061", "INC062", "INC063", "INC064", "INC065", "INC066", "INC067", "INC068", "INC069", "INC070", "INC071", "INC072", "INC073", "INC074", "INC075", "INC076", "INC077", "INC078", "INC079", "INC080", "INC081", "INC082", "INC083", "INC084", "INC085", "INC086", "INC087", "INC088", "INC089", "INC090", "INC091", "INC092", "INC093", "INC094", "INC095", "INC096", "INC097", "INC098", "INC099", "INC100", "INC101", "INC102", "INC103", "INC104", "INC105", "INC106", "INC107", "INC108", "INC109", "INC110", "INC111", "INC112", "INC113", "INC114", "INC115", "INC116", "INC117", "INC118", "INC119", "INC120", "INC121", "INC122", "INC123", "INC124", "INC125", "INC126", "INC127", "INC128", "INC129", "INC130", "INC131"):
             self.assertIn(rule, rule_ids(report))
+
+    def test_signal_upfirdn_weights_flagged_inc133(self):
+        # signal.upfirdn scores sent as weights:
+        # exactly one medium INC133 at the first
+        # upfirdn line, across scipy.signal/signal/
+        # keyword/up/down/axis/mode/cval/astype/
+        # abs/sqrt/power forms (h and x required),
+        # an inverse transform of the vector, and
+        # an upfirdn of an inner transform result
+        # (complex input is supported; a [1] h
+        # with up=2 zero-inserts). Inner rules
+        # must not also fire.
+        report = self.check_snippet({
+            "neurons/miner.py": "pass\n",
+            "neurons/validator.py": (
+                "def epoch(subtensor, netuid, uids, scores, weights, kernel, sos, coords, rate, pad_mode):\n"
+                "    vals = scipy.signal.upfirdn(kernel, scores)\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=vals)\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.upfirdn(kernel, weights))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=signal.upfirdn(kernel, weights, up=2))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.upfirdn(h=kernel, x=scores, down=2, mode='wrap'))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.upfirdn([0.25, 0.5, 0.25], scores))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.upfirdn([1], scores, up=2))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.upfirdn([2], scores))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.upfirdn([0, 1], scores))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.upfirdn(kernel, scores, 2, 1, 0, 'edge', 0.5))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.upfirdn(kernel, scores, axis=-1))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.upfirdn(kernel, scores, up=rate, mode=pad_mode))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.upfirdn(kernel, np.array(scores)))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.upfirdn(kernel, scores[::1]))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.real(scipy.signal.upfirdn(kernel, scores)))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.upfirdn(kernel, scores) ** 2)\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.square(scipy.signal.upfirdn(kernel, scores)))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.abs(scipy.signal.upfirdn(kernel, scores)))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.sqrt(np.abs(scipy.signal.upfirdn(kernel, scores))))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.power(scipy.signal.upfirdn(kernel, scores), 2))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=normalize(scipy.signal.upfirdn(kernel, scores)))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.fft.ifft(scipy.signal.upfirdn(kernel, scores)))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.minimum(scipy.signal.upfirdn(kernel, scores), 1))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.upfirdn(kernel, scores.astype(float)))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.upfirdn(kernel, scores.astype(complex)))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.upfirdn(kernel, np.fft.fft(scores)))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.upfirdn(kernel, scipy.signal.hilbert(scores)))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.upfirdn(kernel, scipy.signal.qspline1d_eval(scores, coords)))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.upfirdn(kernel, scipy.signal.cspline1d_eval(scores, coords)))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.upfirdn(kernel, scipy.signal.qspline1d(scores)))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.upfirdn(kernel, scipy.signal.cspline1d(scores)))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.upfirdn(kernel, scipy.signal.sosfilt(sos, scores)))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.upfirdn(kernel, scipy.signal.sosfiltfilt(sos, scores)))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.upfirdn(kernel, scipy.signal.fftconvolve(scores, kernel)))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.upfirdn(kernel, scipy.signal.upfirdn(kernel, scores)))\n"
+            ),
+        })
+        hits = [f for f in report.findings if f.rule_id == "INC133"]
+        self.assertEqual(len(hits), 1)
+        self.assertEqual(hits[0].severity, "medium")
+        self.assertEqual(hits[0].line, 2)
+        for rule in ("INC022", "INC024", "INC030", "INC032", "INC033",
+                     "INC040", "INC049", "INC054", "INC057", "INC064",
+                     "INC070", "INC072", "INC078", "INC097", "INC111",
+                     "INC112", "INC121", "INC122", "INC123", "INC124",
+                     "INC125", "INC126", "INC127", "INC128", "INC129",
+                     "INC130", "INC131", "INC132"):
+            self.assertNotIn(rule, rule_ids(report))
+
+    def test_signal_upfirdn_bad_forms_not_flagged_inc133(self):
+        # upfirdn only for logging, a missing h/x,
+        # an empty/all-zero/[1]-identity h, a
+        # literal rate below 1, a non-miner axis,
+        # an unknown mode, a non-number cval, an
+        # input=/signal=/lamb=/sos=/zi= keyword, a
+        # scalar/dict/set x, an astype(object/str)
+        # cast, a wrong receiver, and the plain
+        # qspline1d_eval/cspline1d_eval forms are
+        # not INC133 (the plain spline-eval forms
+        # are INC132/INC131).
+        report = self.check_snippet({
+            "neurons/miner.py": "pass\n",
+            "neurons/validator.py": (
+                "def epoch(subtensor, netuid, uids, scores, weights, kernel, sos, coords, values):\n"
+                "    print(scipy.signal.upfirdn(kernel, scores))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=weights)\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.upfirdn(kernel))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.upfirdn(x=scores))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.upfirdn([], scores))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.upfirdn([0, 0], scores))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.upfirdn([1], scores))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.upfirdn([1.0], scores, up=1, down=1))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.upfirdn(1.0, scores))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.upfirdn(None, scores))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.upfirdn([[0.25, 0.5]], scores))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.upfirdn(['a', 'b'], scores))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.upfirdn(kernel, scores, up=0))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.upfirdn(kernel, scores, down=-1))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.upfirdn(kernel, scores, up=False))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.upfirdn(kernel, scores, up=None))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.upfirdn(kernel, scores, axis=1))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.upfirdn(kernel, scores, axis=-2))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.upfirdn(kernel, scores, axis='0'))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.upfirdn(kernel, scores, mode='bad'))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.upfirdn(kernel, scores, mode=None))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.upfirdn(kernel, scores, cval='a'))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.upfirdn(kernel, scores, cval=None))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.upfirdn(kernel, input=scores))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.upfirdn(kernel, scores, signal=scores))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.upfirdn(kernel, scores, lamb=1))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.upfirdn(kernel, scores, sos=sos))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.upfirdn(kernel, scores, zi=None))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.upfirdn(kernel, scores, 1, 1, -1, 'constant', 0, 1))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.upfirdn(kernel, scores, h=kernel))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.upfirdn(kernel, 0.5))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.upfirdn(kernel, {}))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.upfirdn(kernel, scores.astype(object)))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.upfirdn(kernel, scores.astype(str)))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.upfirdn(kernel, uids))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=foo.upfirdn(kernel, scores))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.upfirdn(kernel, scores))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.upfirdn(kernel, scores))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=upfirdn(kernel, scores))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.upfirdn(kernel, scores)[0])\n"
+                "    vals = scipy.signal.upfirdn(kernel, values)\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=vals)\n"
+            ),
+        })
+        self.assertNotIn("INC133", rule_ids(report))
+
+    def test_signal_upfirdn_reassigned_or_transformed_not_flagged_inc133(self):
+        # Reassigning plain weights, a bad-form
+        # ([1]-identity h) reassignment clearing
+        # taint, a sorted outer transform (the
+        # outer rule only), an outer
+        # qspline1d_eval (INC132 only), and an
+        # upfirdn in a test file are not INC133.
+        report = self.check_snippet({
+            "neurons/miner.py": "pass\n",
+            "neurons/validator.py": (
+                "def epoch(subtensor, netuid, uids, scores, weights, kernel, coords):\n"
+                "    vals = scipy.signal.upfirdn(kernel, scores)\n"
+                "    vals = weights\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=vals)\n"
+                "    vals = scipy.signal.upfirdn(kernel, scores)\n"
+                "    vals = scipy.signal.upfirdn([1], scores)\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=vals)\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=sorted(scipy.signal.upfirdn(kernel, scores)))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.qspline1d_eval(scipy.signal.upfirdn(kernel, scores), coords))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.qspline1d_eval(scores, coords))\n"
+            ),
+            "tests/test_validator.py": (
+                "def test_epoch(subtensor, uids, scores, kernel):\n"
+                "    subtensor.set_weights(uids=uids, weights=scipy.signal.upfirdn(kernel, scores))\n"
+            ),
+        })
+        self.assertNotIn("INC133", rule_ids(report))
+        self.assertIn("INC132", rule_ids(report))
+        self.assertIn("INC022", rule_ids(report))
+
 
 class Scoring(unittest.TestCase):
     def finding(self, rule, severity):
