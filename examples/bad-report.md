@@ -3,13 +3,13 @@
 - Target: `fixtures/bad-subnet`
 - Verdict: **FAIL** (gate: score >= 70 and no critical findings)
 - Readiness score: **22.9/100** (grade E)
-- Findings: 2 critical, 7 high, 152 medium, 5 low
+- Findings: 2 critical, 7 high, 153 medium, 5 low
 
 | Category | Score | Findings |
 | --- | ---: | ---: |
 | security | 0 | 10 |
 | structure | 66 | 3 |
-| incentive | 0 | 146 |
+| incentive | 0 | 147 |
 | config | 32 | 7 |
 
 ## security — 0/100
@@ -177,6 +177,7 @@
 - **[MEDIUM] INC145** `neurons/validator.py:21` — Weights/scores are symiirorder1 transformed before set_weights (scipy.signal.symiirorder1(scores, 1.0, 0.5)); each weight is a symmetric first-order IIR blend of the neighbouring miners' scores in UID order, not that miner's measured score. _Fix: Use signal.symiirorder1 only for logging/analysis, extract one value per miner from that miner's own history, or submit each miner's own measured score; never send symiirorder1 smoothed values as weights._
 - **[MEDIUM] INC146** `neurons/validator.py:21` — Weights/scores are symiirorder2 transformed before set_weights (scipy.signal.symiirorder2(scores, 0.5, 0.3)); each weight is a symmetric second-order IIR blend of the neighbouring miners' scores in UID order, not that miner's measured score. _Fix: Use signal.symiirorder2 only for logging/analysis, extract one value per miner from that miner's own history, or submit each miner's own measured score; never send symiirorder2 smoothed values as weights._
 - **[MEDIUM] INC147** `neurons/validator.py:21` — Weights/scores are stft transformed before set_weights (scipy.signal.stft(scores)[2]); each weight is a short-time Fourier blend of neighbouring miners' scores in UID order, not that miner's measured score. _Fix: Use signal.stft only for logging/analysis, extract one value per miner from that miner's own history, or submit each miner's own measured score; never send stft Zxx values as weights._
+- **[MEDIUM] INC148** `neurons/validator.py:21` — Weights/scores are istft transformed before set_weights (scipy.signal.istft(scores)[1]); each weight is an inverse short-time Fourier overlap-add blend of neighbouring spectrogram frames derived from the miners' scores in UID order, not that miner's measured score. _Fix: Use signal.istft only for logging/analysis, extract one value per miner from that miner's own history, or submit each miner's own measured score; never send istft x values as weights._
 - **[MEDIUM] INC021** `neurons/validator.py:22` — set_weights is called per-UID inside a loop (uids=[uid]); each call is a full weight submission, not an additive per-miner update, and repeated calls hit the set-weights rate limit, so only one miner's weight survives. _Fix: Accumulate all uids/weights during the scoring loop, normalize once, and call set_weights(uids=all_uids, weights=all_weights) once outside the loop._
 - **[LOW] INC006** `neurons/validator.py` — No score/weight logging pattern found in validator code. _Fix: Log per-UID scores and weights for auditability._
 
