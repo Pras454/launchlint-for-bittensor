@@ -3,13 +3,13 @@
 - Target: `fixtures/bad-subnet`
 - Verdict: **FAIL** (gate: score >= 70 and no critical findings)
 - Readiness score: **22.9/100** (grade E)
-- Findings: 2 critical, 7 high, 146 medium, 5 low
+- Findings: 2 critical, 7 high, 147 medium, 5 low
 
 | Category | Score | Findings |
 | --- | ---: | ---: |
 | security | 0 | 10 |
 | structure | 66 | 3 |
-| incentive | 0 | 140 |
+| incentive | 0 | 141 |
 | config | 32 | 7 |
 
 ## security — 0/100
@@ -171,6 +171,7 @@
 - **[MEDIUM] INC139** `neurons/validator.py:21` — Weights/scores are qspline2d transformed before set_weights (scipy.signal.qspline2d(scores)); each weight is a two-dimensional quadratic B-spline coefficient blend of neighbouring miners' scores in UID order, not that miner's measured score. _Fix: Use signal.qspline2d only for logging/analysis, extract one value per miner from that miner's own history, or submit each miner's own measured score; never send qspline2d values as weights._
 - **[MEDIUM] INC140** `neurons/validator.py:21` — Weights/scores are czt transformed before set_weights (scipy.signal.czt(scores)); each weight is a chirp Z-transform blend of every miner's score in UID order, not that miner's measured score. _Fix: Use signal.czt only for logging/analysis, extract one value per miner from that miner's own history, or submit each miner's own measured score; never send czt values as weights._
 - **[MEDIUM] INC141** `neurons/validator.py:21` — Weights/scores are deconvolve transformed before set_weights (scipy.signal.deconvolve(scores, kernel)[0]); each weight is an inverse-filtering blend of neighbouring miners' scores in UID order, not that miner's measured score. _Fix: Use signal.deconvolve only for logging/analysis, extract one value per miner from that miner's own history, or submit each miner's own measured score; never send deconvolve values as weights._
+- **[MEDIUM] INC142** `neurons/validator.py:21` — Weights/scores are zoom_fft transformed before set_weights (scipy.signal.zoom_fft(scores, 2)); each weight is a DFT blend of every miner's score over the fn frequency range in UID order, not that miner's measured score. _Fix: Use signal.zoom_fft only for logging/analysis, extract one value per miner from that miner's own history, or submit each miner's own measured score; never send zoom_fft values as weights._
 - **[MEDIUM] INC021** `neurons/validator.py:22` — set_weights is called per-UID inside a loop (uids=[uid]); each call is a full weight submission, not an additive per-miner update, and repeated calls hit the set-weights rate limit, so only one miner's weight survives. _Fix: Accumulate all uids/weights during the scoring loop, normalize once, and call set_weights(uids=all_uids, weights=all_weights) once outside the loop._
 - **[LOW] INC006** `neurons/validator.py` — No score/weight logging pattern found in validator code. _Fix: Log per-UID scores and weights for auditability._
 
