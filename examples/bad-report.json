@@ -1128,6 +1128,14 @@
           "suggestion": "Use signal.sosfiltfilt only for logging/analysis, extract one value per miner from that miner's own history, or submit each miner's own measured score; never send sosfiltfilt values as weights."
         },
         {
+          "rule_id": "INC129",
+          "severity": "medium",
+          "file": "neurons/validator.py",
+          "line": 21,
+          "message": "Weights/scores are cspline1d transformed before set_weights (scipy.signal.cspline1d(scores)); each weight is a cubic-spline coefficient blend of neighbouring miners' scores in UID order, not that miner's measured score.",
+          "suggestion": "Use signal.cspline1d only for logging/analysis, extract one value per miner from that miner's own history, or submit each miner's own measured score; never send cspline1d coefficient values as weights."
+        },
+        {
           "rule_id": "INC021",
           "severity": "medium",
           "file": "neurons/validator.py",
@@ -1212,7 +1220,7 @@
   "summary": {
     "critical": 2,
     "high": 7,
-    "medium": 133,
+    "medium": 134,
     "low": 5
   }
 }
