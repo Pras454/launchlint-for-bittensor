@@ -1352,6 +1352,14 @@
           "suggestion": "Use signal.bode only for logging/analysis, extract one value per miner from that miner's own history, or submit each miner's own measured score; never send bode mag/phase values as weights."
         },
         {
+          "rule_id": "INC157",
+          "severity": "medium",
+          "file": "neurons/validator.py",
+          "line": 21,
+          "message": "Weights/scores are step transformed before set_weights (scipy.signal.step((scores, [1, 0.5]))[1]); each weight is a step-response blend of all the numerator coefficients / zeros, not that miner's measured score.",
+          "suggestion": "Use signal.step only for logging/analysis, extract one value per miner from that miner's own history, or submit each miner's own measured score; never send step yout values as weights."
+        },
+        {
           "rule_id": "INC021",
           "severity": "medium",
           "file": "neurons/validator.py",
@@ -1436,7 +1444,7 @@
   "summary": {
     "critical": 2,
     "high": 7,
-    "medium": 161,
+    "medium": 162,
     "low": 5
   }
 }
