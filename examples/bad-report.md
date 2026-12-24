@@ -3,13 +3,13 @@
 - Target: `fixtures/bad-subnet`
 - Verdict: **FAIL** (gate: score >= 70 and no critical findings)
 - Readiness score: **22.9/100** (grade E)
-- Findings: 2 critical, 7 high, 154 medium, 5 low
+- Findings: 2 critical, 7 high, 155 medium, 5 low
 
 | Category | Score | Findings |
 | --- | ---: | ---: |
 | security | 0 | 10 |
 | structure | 66 | 3 |
-| incentive | 0 | 148 |
+| incentive | 0 | 149 |
 | config | 32 | 7 |
 
 ## security — 0/100
@@ -179,6 +179,7 @@
 - **[MEDIUM] INC147** `neurons/validator.py:21` — Weights/scores are stft transformed before set_weights (scipy.signal.stft(scores)[2]); each weight is a short-time Fourier blend of neighbouring miners' scores in UID order, not that miner's measured score. _Fix: Use signal.stft only for logging/analysis, extract one value per miner from that miner's own history, or submit each miner's own measured score; never send stft Zxx values as weights._
 - **[MEDIUM] INC148** `neurons/validator.py:21` — Weights/scores are istft transformed before set_weights (scipy.signal.istft(scores)[1]); each weight is an inverse short-time Fourier overlap-add blend of neighbouring spectrogram frames derived from the miners' scores in UID order, not that miner's measured score. _Fix: Use signal.istft only for logging/analysis, extract one value per miner from that miner's own history, or submit each miner's own measured score; never send istft x values as weights._
 - **[MEDIUM] INC149** `neurons/validator.py:21` — Weights/scores are freqz transformed before set_weights (scipy.signal.freqz(scores)[1]); each weight is a digital-filter frequency-response complex blend of all the miners' scores in UID order weighted by complex exponentials, not that miner's measured score. _Fix: Use signal.freqz only for logging/analysis, extract one value per miner from that miner's own history, or submit each miner's own measured score; never send freqz h values as weights._
+- **[MEDIUM] INC150** `neurons/validator.py:21` — Weights/scores are sosfreqz transformed before set_weights (scipy.signal.sosfreqz(scores)[1]); each weight is a second-order-section frequency-response complex blend of all the section coefficients, not that miner's measured score. _Fix: Use signal.sosfreqz only for logging/analysis, extract one value per miner from that miner's own history, or submit each miner's own measured score; never send sosfreqz h values as weights._
 - **[MEDIUM] INC021** `neurons/validator.py:22` — set_weights is called per-UID inside a loop (uids=[uid]); each call is a full weight submission, not an additive per-miner update, and repeated calls hit the set-weights rate limit, so only one miner's weight survives. _Fix: Accumulate all uids/weights during the scoring loop, normalize once, and call set_weights(uids=all_uids, weights=all_weights) once outside the loop._
 - **[LOW] INC006** `neurons/validator.py` — No score/weight logging pattern found in validator code. _Fix: Log per-UID scores and weights for auditability._
 
