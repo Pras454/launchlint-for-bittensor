@@ -31203,6 +31203,164 @@ class RuleSnippets(unittest.TestCase):
         self.assertIn("INC143", rule_ids(report))
         self.assertIn("INC022", rule_ids(report))
 
+    def test_signal_symiirorder1_weights_flagged_inc145(self):
+        # signal.symiirorder1 smoothed scores
+        # sent as weights: exactly one medium
+        # INC145 at the first symiirorder1 line,
+        # across scipy.signal/signal/variable
+        # c0-z1/precision/astype/abs/real/sqrt/
+        # power forms (symiirorder1(input, c0,
+        # z1, precision=-1.0) is positional-only
+        # and returns a same-length recursive
+        # blend of neighbouring scores; complex
+        # input is supported), an inverse
+        # transform of the filtered vector, and
+        # a symiirorder1 of an inner transform
+        # result. Inner rules must not also
+        # fire.
+        report = self.check_snippet({
+            "neurons/miner.py": "pass\n",
+            "neurons/validator.py": (
+                "def epoch(subtensor, netuid, uids, scores, weights, kernel, sos, coords, hrow, hcol, times, freqs, c0, z1):\n"
+                "    vals = scipy.signal.symiirorder1(scores, 1.0, 0.5)\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=vals)\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=signal.symiirorder1(weights, c0, z1))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.symiirorder1(scores, -2, -0.5))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.symiirorder1(scores, True, 0.5))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.symiirorder1(scores, 1+1j, 0.5))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.symiirorder1(scores, 1.0, 0.5, 0.1))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.symiirorder1(scores, 1.0, 0.5, -1))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.symiirorder1(scores, 1.0, 0.5, True))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.abs(scipy.signal.symiirorder1(scores, 1.0, 0.5)))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.real(scipy.signal.symiirorder1(scores, 1.0, 0.5)))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.symiirorder1(scores, 1.0, 0.5) ** 2)\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=normalize(scipy.signal.symiirorder1(scores, 1.0, 0.5)))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.symiirorder1(scores.astype(complex), 1.0, 0.5))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.symiirorder1(np.fft.fft(scores), 1.0, 0.5))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.symiirorder1(scipy.signal.czt(scores), 1.0, 0.5))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.symiirorder1(scipy.signal.deconvolve(scores, kernel)[0], 1.0, 0.5))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.symiirorder1(scipy.signal.zoom_fft(scores, 2), 1.0, 0.5))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.symiirorder1(scipy.signal.cwt(scores, signal.ricker, [1])[0], 1.0, 0.5))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.symiirorder1(scipy.signal.lombscargle(uids, scores, freqs), 1.0, 0.5))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.symiirorder1(scipy.signal.symiirorder1(scores, 1.0, 0.5), 1.0, 0.5))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.symiirorder1(scipy.signal.qspline2d(scores), 1.0, 0.5))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.fft.ifft(scipy.signal.symiirorder1(scores, 1.0, 0.5)))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.minimum(scipy.signal.symiirorder1(scores, 1.0, 0.5), 1))\n"
+            ),
+        })
+        hits = [f for f in report.findings if f.rule_id == "INC145"]
+        self.assertEqual(len(hits), 1)
+        self.assertEqual(hits[0].severity, "medium")
+        self.assertEqual(hits[0].line, 2)
+        for rule in ("INC022", "INC024", "INC030", "INC032", "INC033",
+                     "INC040", "INC042", "INC049", "INC054", "INC057",
+                     "INC064", "INC070", "INC072", "INC078", "INC087",
+                     "INC097", "INC111", "INC112", "INC121", "INC122",
+                     "INC123", "INC124", "INC125", "INC126", "INC127",
+                     "INC128", "INC129", "INC130", "INC131", "INC132",
+                     "INC133", "INC134", "INC135", "INC136", "INC137",
+                     "INC138", "INC139", "INC140", "INC141", "INC142",
+                     "INC143", "INC144"):
+            self.assertNotIn(rule, rule_ids(report))
+
+    def test_signal_symiirorder1_bad_forms_not_flagged_inc145(self):
+        # symiirorder1 only for logging, a
+        # missing c0/z1, a fifth positional, any
+        # keyword (positional-only builtin), a
+        # literal c0 with real part 0 (all-zero)
+        # or str/None/list, a literal z1 with
+        # real part 0 (identity scaling),
+        # |z1| >= 1, or str/None/list, a literal
+        # non-real precision, a scalar/empty/
+        # str/nested/None-element input, an
+        # astype(object) cast, a wrong receiver,
+        # a scalar extraction, and the plain
+        # lombscargle form are not INC145 (the
+        # plain lombscargle form is INC144).
+        report = self.check_snippet({
+            "neurons/miner.py": "pass\n",
+            "neurons/validator.py": (
+                "def epoch(subtensor, netuid, uids, scores, weights, kernel, sos, values, times, freqs):\n"
+                "    print(scipy.signal.symiirorder1(scores, 1.0, 0.5))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=weights)\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.symiirorder1(scores, 1.0))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.symiirorder1(scores))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.symiirorder1(scores, 1.0, 0.5, 0.1, 2))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.symiirorder1(input=scores, c0=1.0, z1=0.5))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.symiirorder1(scores, c0=1.0, z1=0.5))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.symiirorder1(scores, 1.0, 0.5, precision=0.1))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.symiirorder1(scores, 0, 0.5))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.symiirorder1(scores, False, 0.5))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.symiirorder1(scores, 2j, 0.5))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.symiirorder1(scores, 'a', 0.5))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.symiirorder1(scores, None, 0.5))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.symiirorder1(scores, [1.0], 0.5))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.symiirorder1(scores, 1.0, 0))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.symiirorder1(scores, 1.0, False))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.symiirorder1(scores, 1.0, 0.5j))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.symiirorder1(scores, 1.0, 1))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.symiirorder1(scores, 1.0, -1))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.symiirorder1(scores, 1.0, 2))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.symiirorder1(scores, 1.0, True))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.symiirorder1(scores, 1.0, -1.5))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.symiirorder1(scores, 1.0, 'a'))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.symiirorder1(scores, 1.0, None))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.symiirorder1(scores, 1.0, [0.5]))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.symiirorder1(scores, 1.0, 0.5, 'a'))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.symiirorder1(scores, 1.0, 0.5, None))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.symiirorder1(scores, 1.0, 0.5, 1j))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.symiirorder1(scores, 1.0, 0.5, [0.1]))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.symiirorder1(5, 1.0, 0.5))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.symiirorder1(None, 1.0, 0.5))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.symiirorder1([], 1.0, 0.5))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.symiirorder1(['a', 'b'], 1.0, 0.5))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.symiirorder1([[1.0, 2.0]], 1.0, 0.5))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.symiirorder1([1, None], 1.0, 0.5))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.symiirorder1(scores.astype(object), 1.0, 0.5))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.symiirorder1(uids, 1.0, 0.5))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=foo.symiirorder1(scores, 1.0, 0.5))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.symiirorder1(scores, 1.0, 0.5))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.symiirorder1(scores, 1.0, 0.5))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=symiirorder1(scores, 1.0, 0.5))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.symiirorder1(scores, 1.0, 0.5)[-1])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.lombscargle(uids, scores, freqs))\n"
+                "    vals = scipy.signal.symiirorder1(values, 1.0, 0.5)\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=vals)\n"
+            ),
+        })
+        self.assertNotIn("INC145", rule_ids(report))
+        self.assertIn("INC144", rule_ids(report))
+
+    def test_signal_symiirorder1_reassigned_or_transformed_not_flagged_inc145(self):
+        # Reassigning plain weights, a bad-form
+        # (identity z1=0) reassignment clearing
+        # taint, a sorted outer transform (the
+        # outer rule only), an outer lombscargle
+        # of a plain vector (INC144 only), and a
+        # symiirorder1 in a test file are not
+        # INC145.
+        report = self.check_snippet({
+            "neurons/miner.py": "pass\n",
+            "neurons/validator.py": (
+                "def epoch(subtensor, netuid, uids, scores, weights, kernel, times, freqs):\n"
+                "    vals = scipy.signal.symiirorder1(scores, 1.0, 0.5)\n"
+                "    vals = weights\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=vals)\n"
+                "    vals = scipy.signal.symiirorder1(scores, 1.0, 0.5)\n"
+                "    vals = scipy.signal.symiirorder1(scores, 1.0, 0)\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=vals)\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=sorted(scipy.signal.symiirorder1(scores, 1.0, 0.5)))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.lombscargle(uids, scores, freqs))\n"
+            ),
+            "tests/test_validator.py": (
+                "def test_epoch(subtensor, uids, scores):\n"
+                "    subtensor.set_weights(uids=uids, weights=scipy.signal.symiirorder1(scores, 1.0, 0.5))\n"
+            ),
+        })
+        self.assertNotIn("INC145", rule_ids(report))
+        self.assertIn("INC144", rule_ids(report))
+        self.assertIn("INC022", rule_ids(report))
+
 class Scoring(unittest.TestCase):
     def finding(self, rule, severity):
         return Finding("security", rule, severity, "a.py", 1, "m", "s")
