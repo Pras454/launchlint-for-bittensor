@@ -3,13 +3,13 @@
 - Target: `fixtures/bad-subnet`
 - Verdict: **FAIL** (gate: score >= 70 and no critical findings)
 - Readiness score: **22.9/100** (grade E)
-- Findings: 2 critical, 7 high, 134 medium, 5 low
+- Findings: 2 critical, 7 high, 135 medium, 5 low
 
 | Category | Score | Findings |
 | --- | ---: | ---: |
 | security | 0 | 10 |
 | structure | 66 | 3 |
-| incentive | 0 | 128 |
+| incentive | 0 | 129 |
 | config | 32 | 7 |
 
 ## security — 0/100
@@ -159,6 +159,7 @@
 - **[MEDIUM] INC127** `neurons/validator.py:21` — Weights/scores are sos-filter transformed before set_weights (scipy.signal.sosfilt(sos, scores)); each weight is a second-order-section filtered blend of neighbouring miners' scores, not that miner's measured score. _Fix: Use signal.sosfilt only for logging/analysis, extract one value per miner from that miner's own history, or submit each miner's own measured score; never send sos-filter values as weights._
 - **[MEDIUM] INC128** `neurons/validator.py:21` — Weights/scores are sosfiltfilt transformed before set_weights (scipy.signal.sosfiltfilt(sos, scores)); each weight is a forward-backward second-order-section filtered blend of neighbouring miners' scores, not that miner's measured score. _Fix: Use signal.sosfiltfilt only for logging/analysis, extract one value per miner from that miner's own history, or submit each miner's own measured score; never send sosfiltfilt values as weights._
 - **[MEDIUM] INC129** `neurons/validator.py:21` — Weights/scores are cspline1d transformed before set_weights (scipy.signal.cspline1d(scores)); each weight is a cubic-spline coefficient blend of neighbouring miners' scores in UID order, not that miner's measured score. _Fix: Use signal.cspline1d only for logging/analysis, extract one value per miner from that miner's own history, or submit each miner's own measured score; never send cspline1d coefficient values as weights._
+- **[MEDIUM] INC130** `neurons/validator.py:21` — Weights/scores are qspline1d transformed before set_weights (scipy.signal.qspline1d(scores)); each weight is a quadratic-spline coefficient blend of neighbouring miners' scores in UID order, not that miner's measured score. _Fix: Use signal.qspline1d only for logging/analysis, extract one value per miner from that miner's own history, or submit each miner's own measured score; never send qspline1d coefficient values as weights._
 - **[MEDIUM] INC021** `neurons/validator.py:22` — set_weights is called per-UID inside a loop (uids=[uid]); each call is a full weight submission, not an additive per-miner update, and repeated calls hit the set-weights rate limit, so only one miner's weight survives. _Fix: Accumulate all uids/weights during the scoring loop, normalize once, and call set_weights(uids=all_uids, weights=all_weights) once outside the loop._
 - **[LOW] INC006** `neurons/validator.py` — No score/weight logging pattern found in validator code. _Fix: Log per-UID scores and weights for auditability._
 
