@@ -32340,6 +32340,190 @@ class RuleSnippets(unittest.TestCase):
         self.assertIn("INC022", rule_ids(report))
 
 
+    def test_signal_group_delay_weights_flagged_inc152(self):
+        # signal.group_delay gd vector of
+        # the score coefficients sent as
+        # weights: exactly one medium
+        # INC152 at the first group_delay
+        # line, across scipy.signal/signal/
+        # b-side/a-side/positional w/whole/
+        # fs/abs/real/power forms
+        # (group_delay(system, w=512,
+        # whole=False, fs=2*pi) returns
+        # the (w, gd) tuple; system is a
+        # literal (b, a) pair and only
+        # [1]/[-1] or the second unpacked
+        # name is the blend of all b and a
+        # coefficients; fs=0 evaluates and
+        # complex input and an
+        # astype(object) cast are
+        # supported), an inverse transform
+        # of the gd vector, and a
+        # group_delay of an inner
+        # transform result. Inner rules
+        # must not also fire.
+        report = self.check_snippet({
+            "neurons/miner.py": "pass\n",
+            "neurons/validator.py": (
+                "def epoch(subtensor, netuid, uids, scores, weights, kernel, poles, gain, coords, times, freqs, fs):\n"
+                "    vals = scipy.signal.group_delay((scores, [1]))[1]\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=vals)\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=signal.group_delay(([1], weights), w=64)[-1])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.group_delay((scores, [1, 0.2]), 64, True, 2.0)[1])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.group_delay(system=(scores, [1]))[1])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.group_delay([scores, [1]])[1])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.group_delay((scores, 1))[1])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.group_delay((1, scores))[1])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.group_delay((scores, kernel))[1])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.group_delay((kernel, scores))[1])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.group_delay((scores, [1]), w=None)[1])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.group_delay((scores, [1]), w=[0, 0.5, 1.0], whole='bogus')[1])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.group_delay((scores, [1]), w=1.5)[1])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.group_delay((scores, [1]), fs=0)[1])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.group_delay((scores, [1]), fs=1j)[1])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.group_delay((scores, [1]), fs=[2.0])[1])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.group_delay((scores, [1]), fs=fs)[1])\n"
+                "    w, gd = scipy.signal.group_delay((scores, [1]))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=gd)\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.abs(scipy.signal.group_delay((scores, [1]))[1]))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.real(scipy.signal.group_delay((scores, [1]))[1]))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.group_delay((scores, [1]))[1] ** 2)\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=normalize(scipy.signal.group_delay((scores, [1]))[1]))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.group_delay((np.fft.fft(scores), [1]))[1])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.group_delay((scores.astype(complex), [1]))[1])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.group_delay((scores.astype(object), [1]))[1])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.group_delay((scipy.signal.freqz_zpk(scores, [0.5], 1)[1], [1]))[1])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.group_delay((scipy.signal.sosfreqz(scores)[1], [1]))[1])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.group_delay((scipy.signal.freqz(scores)[1], [1]))[1])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.group_delay((scipy.signal.group_delay((scores, [1]))[1], [1]))[1])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.group_delay((scipy.signal.istft(scores)[1], [1]))[1])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.group_delay((scipy.signal.deconvolve(scores, kernel)[0], [1]))[1])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.fft.ifft(scipy.signal.group_delay((scores, [1]))[1]))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.minimum(scipy.signal.group_delay((scores, [1]))[1], 1))\n"
+            ),
+        })
+        hits = [f for f in report.findings if f.rule_id == "INC152"]
+        self.assertEqual(len(hits), 1)
+        self.assertEqual(hits[0].severity, "medium")
+        self.assertEqual(hits[0].line, 2)
+        for rule in ("INC022", "INC024", "INC030", "INC032", "INC033",
+                     "INC040", "INC042", "INC049", "INC052", "INC054",
+                     "INC057", "INC064", "INC070", "INC072", "INC078",
+                     "INC087", "INC097", "INC111", "INC112", "INC121",
+                     "INC122", "INC123", "INC124", "INC125", "INC126",
+                     "INC127", "INC128", "INC129", "INC130", "INC131",
+                     "INC132", "INC133", "INC134", "INC135", "INC136",
+                     "INC137", "INC138", "INC139", "INC140", "INC141",
+                     "INC142", "INC143", "INC144", "INC145", "INC146",
+                     "INC147", "INC148", "INC149", "INC150", "INC151"):
+            self.assertNotIn(rule, rule_ids(report))
+
+    def test_signal_group_delay_bad_forms_not_flagged_inc152(self):
+        # group_delay only for logging,
+        # the bare (w, gd) tuple, its w
+        # element [0], one gd entry, a
+        # missing or non-pair system (bare
+        # weights, one/three-element), a
+        # fifth positional, an unknown
+        # (including worN) or duplicated
+        # keyword, a literal w int count
+        # <= 0 or str/empty/nested list, a
+        # literal str/None/empty or
+        # multi-element-list fs, a literal
+        # b/a side that cannot evaluate, a
+        # constant side, an astype(str)
+        # cast, a wrong receiver, and the
+        # plain freqz_zpk form are not
+        # INC152 (the plain freqz_zpk form
+        # is INC151).
+        report = self.check_snippet({
+            "neurons/miner.py": "pass\n",
+            "neurons/validator.py": (
+                "def epoch(subtensor, netuid, uids, scores, weights, kernel, values, times, freqs):\n"
+                "    print(scipy.signal.group_delay((scores, [1]))[1])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=weights)\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.group_delay((scores, [1])))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.group_delay((scores, [1]))[0])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.group_delay((scores, [1]))[2])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.group_delay((scores, [1]))[1][-1])\n"
+                "    w, gd = scipy.signal.group_delay((scores, [1]))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=w)\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.group_delay())\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.group_delay(scores)[1])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.group_delay((scores,))[1])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.group_delay((scores, [1], 1))[1])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.group_delay((scores, [1]), 512, False, 6.28, 9)[1])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.group_delay((scores, [1]), unknown=1)[1])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.group_delay((scores, [1]), worN=64)[1])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.group_delay((scores, [1]), axis=-1)[1])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.group_delay((scores, [1]), plot=None)[1])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.group_delay((scores, [1]), 64, w=64)[1])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.group_delay((scores, [1]), w=0)[1])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.group_delay((scores, [1]), w=-1)[1])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.group_delay((scores, [1]), w='a')[1])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.group_delay((scores, [1]), w=[])[1])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.group_delay((scores, [1]), w=[[]])[1])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.group_delay((scores, [1]), fs='a')[1])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.group_delay((scores, [1]), fs=None)[1])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.group_delay((scores, [1]), fs=[])[1])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.group_delay((scores, [1]), fs=[1, 2])[1])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.group_delay((scores, 'a'))[1])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.group_delay((scores, None))[1])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.group_delay((scores, ['a']))[1])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.group_delay((scores, [None]))[1])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.group_delay((scores, []))[1])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.group_delay((scores, [[1]]))[1])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.group_delay(([], [1]))[1])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.group_delay((5, [1]))[1])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.group_delay((None, [1]))[1])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.group_delay((['a'], [1]))[1])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.group_delay(([1, 0.5], [1]))[1])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.group_delay((scores.astype(str), [1]))[1])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.group_delay((uids, [1]))[1])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=foo.group_delay((scores, [1]))[1])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.group_delay((scores, [1]))[1])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.group_delay((scores, [1]))[1])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=group_delay((scores, [1]))[1])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.freqz_zpk(scores, [0.5], 1)[1])\n"
+                "    vals = scipy.signal.group_delay((values, [1]))[1]\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=vals)\n"
+            ),
+        })
+        self.assertNotIn("INC152", rule_ids(report))
+        self.assertIn("INC151", rule_ids(report))
+
+    def test_signal_group_delay_reassigned_or_transformed_not_flagged_inc152(self):
+        # Reassigning plain weights, a
+        # bad-form (fs='a') reassignment
+        # clearing taint, a sorted outer
+        # transform (the outer rule only),
+        # an outer freqz_zpk of a plain
+        # vector (INC151 only), and a
+        # group_delay in a test file are
+        # not INC152.
+        report = self.check_snippet({
+            "neurons/miner.py": "pass\n",
+            "neurons/validator.py": (
+                "def epoch(subtensor, netuid, uids, scores, weights, kernel, times, freqs):\n"
+                "    vals = scipy.signal.group_delay((scores, [1]))[1]\n"
+                "    vals = weights\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=vals)\n"
+                "    vals = scipy.signal.group_delay((scores, [1]))[1]\n"
+                "    vals = scipy.signal.group_delay((scores, [1]), fs='a')[1]\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=vals)\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=sorted(scipy.signal.group_delay((scores, [1]))[1]))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.freqz_zpk(scores, [0.5], 1)[1])\n"
+            ),
+            "tests/test_validator.py": (
+                "def test_epoch(subtensor, uids, scores):\n"
+                "    subtensor.set_weights(uids=uids, weights=scipy.signal.group_delay((scores, [1]))[1])\n"
+            ),
+        })
+        self.assertNotIn("INC152", rule_ids(report))
+        self.assertIn("INC151", rule_ids(report))
+        self.assertIn("INC022", rule_ids(report))
+
+
 class Scoring(unittest.TestCase):
     def finding(self, rule, severity):
         return Finding("security", rule, severity, "a.py", 1, "m", "s")
