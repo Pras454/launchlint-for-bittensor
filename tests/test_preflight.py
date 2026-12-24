@@ -39,7 +39,7 @@ class FixtureE2E(unittest.TestCase):
         self.assertLess(report.score, 40)
         expected = {"STR003", "STR004", "SEC001", "SEC002", "SEC003", "SEC004",
                     "SEC005", "SEC006", "SEC007", "SEC008", "SEC009", "SEC010", "INC002", "INC003", "INC004",
-                    "INC005", "INC006", "INC007", "INC008", "INC009", "INC010", "INC011", "INC012", "INC013", "INC014", "INC015", "INC016", "INC017", "INC018", "INC019", "INC020", "INC021", "INC022", "INC023", "INC024", "INC025", "INC026", "INC027", "INC028", "INC029", "INC030", "INC031", "INC032", "INC033", "INC034", "INC035", "INC036", "INC037", "INC038", "INC039", "INC040", "INC041", "INC042", "INC043", "INC044", "INC045", "INC046", "INC047", "INC048", "INC049", "INC050", "INC051", "INC052", "INC053", "INC054", "INC055", "INC056", "INC057", "INC058", "INC059", "INC060", "INC061", "INC062", "INC063", "INC064", "INC065", "INC066", "INC067", "INC068", "INC069", "INC070", "INC071", "INC072", "INC073", "INC074", "INC075", "INC076", "INC077", "INC078", "INC079", "INC080", "INC081", "INC082", "INC083", "INC084", "INC085", "INC086", "INC087", "INC088", "INC089", "INC090", "INC091", "INC092", "INC093", "INC094", "INC095", "INC096", "INC097", "INC098", "INC099", "INC100", "INC101", "INC102", "INC103", "INC104", "INC105", "INC106", "INC107", "INC108", "INC109", "INC110", "INC111", "INC112", "INC113", "INC114", "INC115", "INC116", "INC117", "INC118", "INC119", "INC120", "INC121", "INC122", "INC123", "INC124", "INC125", "INC126", "INC127", "INC128", "INC129", "INC130", "CFG001", "CFG002", "CFG003", "CFG004",
+                    "INC005", "INC006", "INC007", "INC008", "INC009", "INC010", "INC011", "INC012", "INC013", "INC014", "INC015", "INC016", "INC017", "INC018", "INC019", "INC020", "INC021", "INC022", "INC023", "INC024", "INC025", "INC026", "INC027", "INC028", "INC029", "INC030", "INC031", "INC032", "INC033", "INC034", "INC035", "INC036", "INC037", "INC038", "INC039", "INC040", "INC041", "INC042", "INC043", "INC044", "INC045", "INC046", "INC047", "INC048", "INC049", "INC050", "INC051", "INC052", "INC053", "INC054", "INC055", "INC056", "INC057", "INC058", "INC059", "INC060", "INC061", "INC062", "INC063", "INC064", "INC065", "INC066", "INC067", "INC068", "INC069", "INC070", "INC071", "INC072", "INC073", "INC074", "INC075", "INC076", "INC077", "INC078", "INC079", "INC080", "INC081", "INC082", "INC083", "INC084", "INC085", "INC086", "INC087", "INC088", "INC089", "INC090", "INC091", "INC092", "INC093", "INC094", "INC095", "INC096", "INC097", "INC098", "INC099", "INC100", "INC101", "INC102", "INC103", "INC104", "INC105", "INC106", "INC107", "INC108", "INC109", "INC110", "INC111", "INC112", "INC113", "INC114", "INC115", "INC116", "INC117", "INC118", "INC119", "INC120", "INC121", "INC122", "INC123", "INC124", "INC125", "INC126", "INC127", "INC128", "INC129", "INC130", "INC131", "CFG001", "CFG002", "CFG003", "CFG004",
                     "CFG005", "CFG006", "CFG007"}
         self.assertTrue(expected.issubset(rule_ids(report)), rule_ids(report))
 
@@ -28528,6 +28528,375 @@ class RuleSnippets(unittest.TestCase):
         for rule in ("INC022", "INC024", "INC030", "INC032", "INC033", "INC049", "INC050", "INC051", "INC052", "INC053", "INC054", "INC055", "INC056", "INC057", "INC058", "INC059", "INC060", "INC061", "INC062", "INC063", "INC064", "INC065", "INC066", "INC067", "INC068", "INC069", "INC070", "INC071", "INC072", "INC073", "INC074", "INC075", "INC076", "INC077", "INC078", "INC079", "INC080", "INC081", "INC082", "INC083", "INC084", "INC085", "INC086", "INC087", "INC088", "INC089", "INC090", "INC091", "INC092", "INC093", "INC094", "INC095", "INC096", "INC097", "INC098", "INC099", "INC100", "INC101", "INC102", "INC103", "INC104", "INC105", "INC106", "INC107", "INC108", "INC109", "INC110", "INC111", "INC112", "INC113", "INC114", "INC115", "INC116", "INC117", "INC118", "INC119", "INC120", "INC121", "INC122", "INC123", "INC124", "INC125", "INC126", "INC127", "INC128", "INC129"):
             self.assertIn(rule, rule_ids(report))
 
+    def test_signal_cspline1d_eval_weights_flagged_inc131(self):
+        # signal.cspline1d_eval scores sent
+        # as weights: exactly one medium INC131 at the
+        # first cspline1d_eval line, across
+        # scipy.signal/signal/keyword/dx/x0/
+        # astype/abs/sqrt/power forms (cj and
+        # newx required, dx/x0 optional), an
+        # inverse transform of the vector, and
+        # a cspline1d_eval of an inner transform
+        # result (complex supported). Inner rules
+        # must not also fire.
+        report = self.check_snippet({
+            "neurons/miner.py": "pass\n",
+            "neurons/validator.py": (
+                "def epoch(subtensor, netuid, uids, scores, weights, labels, index, markers, kernel, sos, zi, fn, lam, coords, matrix, mapping):\n"
+                "    vals = scipy.signal.cspline1d_eval(scores, coords)\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=vals)\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.cspline1d_eval(weights, coords))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=signal.cspline1d_eval(weights, coords, dx=1.0))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.cspline1d_eval(cj=scores, dx=1.0, newx=coords))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.cspline1d_eval(scores, coords))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.cspline1d_eval(scores, coords))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.cspline1d_eval(scores, coords))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.cspline1d_eval(cj=scores, newx=coords))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.cspline1d_eval(np.array(scores), coords))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.cspline1d_eval(scores, coords, lam))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.cspline1d_eval(scores, coords, dx=lam))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.cspline1d_eval(scores, coords, dx=True))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.cspline1d_eval(scores.astype(complex), coords))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.cspline1d_eval(scores, np.arange(len(scores))))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.cspline1d_eval(scores, [0, 1, 2, 3, 4]))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.cspline1d_eval(scores, coords, 2.0, 1))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.cspline1d_eval(scores, coords, dx=0.5, x0=-1))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.cspline1d_eval(scipy.signal.qspline1d(scores), coords))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.cspline1d_eval(scores[::1], coords))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.real(scipy.signal.cspline1d_eval(scores, coords)))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.cspline1d_eval(scores, coords).real)\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.cspline1d_eval(scores, coords) ** 2)\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.square(scipy.signal.cspline1d_eval(scores, coords)))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.abs(scipy.signal.cspline1d_eval(scores, coords)))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.sqrt(np.abs(scipy.signal.cspline1d_eval(scores, coords))))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=abs(scipy.signal.cspline1d_eval(scores, coords)) ** 2)\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.power(scipy.signal.cspline1d_eval(scores, coords), 2))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=normalize(scipy.signal.cspline1d_eval(scores, coords)))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.fft.ifft(scipy.signal.cspline1d_eval(scores, coords)))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.fft.ifft(scipy.signal.cspline1d_eval(np.fft.fft(scores), coords)))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.minimum(scipy.signal.cspline1d_eval(scores, coords), 1))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.cspline1d_eval(scores.astype(float), coords))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.cspline1d_eval(scipy.ndimage.gaussian_filter1d(scores, 1), coords))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.cspline1d_eval(scipy.ndimage.uniform_filter1d(scores, 3), coords))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.cspline1d_eval(scipy.ndimage.maximum_filter1d(scores, 3), coords))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.cspline1d_eval(scipy.ndimage.minimum_filter1d(scores, 3), coords))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.cspline1d_eval(scipy.ndimage.percentile_filter(scores, 75, size=3), coords))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.cspline1d_eval(scipy.ndimage.rank_filter(scores, 1, size=3), coords))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.cspline1d_eval(scipy.ndimage.generic_filter1d(scores, fn, 3), coords))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.cspline1d_eval(scipy.ndimage.grey_erosion(scores, size=3), coords))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.cspline1d_eval(scipy.ndimage.grey_dilation(scores, size=3), coords))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.cspline1d_eval(scipy.ndimage.grey_opening(scores, size=3), coords))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.cspline1d_eval(scipy.ndimage.grey_closing(scores, size=3), coords))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.cspline1d_eval(scipy.ndimage.morphological_gradient(scores, size=3), coords))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.cspline1d_eval(scipy.ndimage.median_filter(scores, size=3), coords))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.cspline1d_eval(scipy.ndimage.generic_filter(scores, fn, size=3), coords))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.cspline1d_eval(scipy.ndimage.gaussian_filter(scores, 1), coords))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.cspline1d_eval(scipy.ndimage.uniform_filter(scores, size=3), coords))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.cspline1d_eval(scipy.ndimage.maximum_filter(scores, size=3), coords))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.cspline1d_eval(scipy.ndimage.minimum_filter(scores, size=3), coords))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.cspline1d_eval(scipy.ndimage.gaussian_laplace(scores, 1), coords))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.cspline1d_eval(scipy.ndimage.gaussian_gradient_magnitude(scores, 1), coords))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.cspline1d_eval(scipy.ndimage.laplace(scores), coords))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.cspline1d_eval(scipy.ndimage.sobel(scores), coords))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.cspline1d_eval(scipy.ndimage.prewitt(scores), coords))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.cspline1d_eval(scipy.ndimage.correlate1d(scores, kernel), coords))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.cspline1d_eval(scipy.ndimage.convolve1d(scores, kernel), coords))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.cspline1d_eval(scipy.ndimage.correlate(scores, kernel), coords))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.cspline1d_eval(scipy.ndimage.convolve(scores, kernel), coords))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.cspline1d_eval(scipy.ndimage.shift(scores, 1), coords))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.cspline1d_eval(scipy.ndimage.zoom(scores, 2), coords))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.cspline1d_eval(scipy.ndimage.map_coordinates(scores, coords), coords))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.cspline1d_eval(scipy.ndimage.affine_transform(scores, matrix), coords))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.cspline1d_eval(scipy.ndimage.geometric_transform(scores, mapping), coords))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.cspline1d_eval(scipy.ndimage.morphological_laplace(scores, 3), coords))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.cspline1d_eval(scipy.ndimage.black_tophat(scores, 3), coords))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.cspline1d_eval(scipy.ndimage.white_tophat(scores, 3), coords))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.cspline1d_eval(scipy.signal.medfilt(scores, 3), coords))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.cspline1d_eval(scipy.ndimage.label(scores)[0], coords))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.cspline1d_eval(scipy.ndimage.watershed_ift(scores, markers), coords))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.cspline1d_eval(scipy.ndimage.distance_transform_bf(scores), coords))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.cspline1d_eval(scipy.ndimage.binary_erosion(scores), coords))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.cspline1d_eval(scipy.ndimage.generic_laplace(scores, scipy.ndimage.sobel), coords))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.cspline1d_eval(scipy.ndimage.generic_gradient_magnitude(scores, scipy.ndimage.sobel), coords))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.cspline1d_eval(scipy.ndimage.sum_labels(scores, labels, index), coords))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.cspline1d_eval(scipy.ndimage.mean(scores, labels, index), coords))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.cspline1d_eval(np.fft.fft(scores), coords))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.cspline1d_eval(scipy.fft.dct(scores), coords))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.cspline1d_eval(scipy.signal.detrend(scores), coords))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.cspline1d_eval(scipy.ndimage.variance(scores, labels, index), coords))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.cspline1d_eval(scipy.signal.hilbert(scores), coords))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.cspline1d_eval(scores.astype(int), coords))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.cspline1d_eval(scipy.signal.medfilt(scores, 3), coords))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.cspline1d_eval(scores.astype(complex), coords))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.cspline1d_eval(scipy.ndimage.standard_deviation(scores, labels, index), coords))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.cspline1d_eval(scipy.ndimage.maximum(scores, labels, index), coords))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.cspline1d_eval(scipy.ndimage.minimum(scores, labels, index), coords))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.cspline1d_eval(scipy.ndimage.median(scores, labels, index), coords))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.cspline1d_eval(scipy.ndimage.histogram(scores, 0, 1, 4), coords))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.cspline1d_eval(scipy.ndimage.extrema(scores, labels, index)[0], coords))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.cspline1d_eval(scipy.ndimage.labeled_comprehension(scores, labels, index, np.mean, float, 0), coords))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.cspline1d_eval(scipy.ndimage.generic_laplace(scores, scipy.ndimage.sobel), coords))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.cspline1d_eval(scipy.signal.cspline1d_eval(scores, coords), coords))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.cspline1d_eval(scipy.signal.sosfilt(sos, scores), coords))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.cspline1d_eval(scipy.signal.sosfiltfilt(sos, scores), coords))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.cspline1d_eval(scipy.signal.cspline1d(scores), coords))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.cspline1d_eval(scipy.signal.cspline1d_eval(scores, coords), coords))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.cspline1d_eval(scipy.signal.fftconvolve(scores, kernel), coords))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.cspline1d_eval(scipy.signal.oaconvolve(scores, kernel), coords))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.cspline1d_eval(scipy.signal.order_filter(scores, [1, 1, 1], 1), coords))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=scipy.signal.cspline1d_eval(uids, coords), weights=scipy.signal.cspline1d_eval(weights, coords))\n"
+            ),
+        })
+        hits = [f for f in report.findings if f.rule_id == "INC131"]
+        self.assertEqual(len(hits), 1)
+        self.assertEqual(hits[0].severity, "medium")
+        self.assertEqual(hits[0].line, 2)
+        for rule in ("INC022", "INC023", "INC024", "INC025", "INC026", "INC027", "INC028", "INC029", "INC030", "INC031", "INC032", "INC033", "INC034", "INC035", "INC036", "INC037", "INC038", "INC039", "INC040", "INC041", "INC042", "INC043", "INC044", "INC045", "INC046", "INC047", "INC048", "INC049", "INC050", "INC051", "INC052", "INC053", "INC054", "INC055", "INC056", "INC057", "INC058", "INC059", "INC060", "INC061", "INC062", "INC063", "INC064", "INC065", "INC066", "INC067", "INC068", "INC069", "INC070", "INC071", "INC072", "INC073", "INC074", "INC075", "INC076", "INC077", "INC078", "INC079", "INC080", "INC081", "INC082", "INC083", "INC084", "INC085", "INC086", "INC087", "INC088", "INC089", "INC090", "INC091", "INC092", "INC093", "INC094", "INC095", "INC096", "INC097", "INC098", "INC099", "INC100", "INC101", "INC102", "INC103", "INC104", "INC105", "INC106", "INC107", "INC108", "INC109", "INC110", "INC111", "INC112", "INC113", "INC114", "INC115", "INC116", "INC117", "INC118", "INC119", "INC120", "INC121", "INC122", "INC123", "INC124", "INC125", "INC126", "INC127", "INC128", "INC129", "INC130"):
+            self.assertNotIn(rule, rule_ids(report))
+
+    def test_signal_cspline1d_eval_analysis_or_unproven_not_flagged_inc131(self):
+        # Transforming only for logging/analysis
+        # (including a dominant-entry argmax and a
+        # mean entry), one value per miner from that
+        # miner's own history, a scalar entry
+        # extraction, and the plain inverse round trip
+        # are correct idioms. A missing cj/newx,
+        # a list/tuple/comprehension or constant
+        # cj (no dtype, raises AttributeError),
+        # an astype(bool/int/object/str) cast, a
+        # scalar newx, a literal dx that is zero
+        # or not a number, a literal x0 that is
+        # not a number, a signal=/lamb=/axis=/x=/
+        # sos=/padtype=/padlen=/method=/
+        # zi=/b=/sigma/size/labels/index/weights/
+        # structure keyword (not in the real
+        # signature), an extra positional, or an
+        # unknown/duplicated keyword raises and
+        # is not provable. Complex input is
+        # supported. scores./foo./scipy.ndimage./
+        # np./bare and the cspline1d/qspline1d/gaussian/
+        # labeled/median/histogram/extrema forms
+        # do not prove this API; transforming an
+        # unknown series through a neutral variable or
+        # the UID list itself is not this rule.
+        report = self.check_snippet({
+            "neurons/miner.py": "pass\n",
+            "neurons/validator.py": (
+                "def epoch(subtensor, netuid, uids, scores, weights, values, histories, labels, index, kernel, sos, zi, logger, coords):\n"
+                "    logger.info('u %s', scipy.signal.cspline1d_eval(scores, coords))\n"
+                "    logger.info('dom %s', np.argmax(scipy.signal.cspline1d_eval(scores, coords)))\n"
+                "    logger.info('mean %s', np.mean(scipy.signal.cspline1d_eval(scores, coords)))\n"
+                "    weights = [np.mean(scipy.signal.cspline1d_eval(h, coords)) for h in histories]\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=weights)\n"
+                "    weights = [scipy.signal.cspline1d_eval(h, coords)[-1] for h in histories]\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=weights)\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.fft.ifft(np.fft.fft(scores)))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.cspline1d_eval(dx=0))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.cspline1d_eval(None, scores))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.cspline1d_eval(1, scores))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.cspline1d_eval('sos', scores))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.cspline1d_eval([], scores))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.cspline1d_eval([[1, 0, 0, 1, 0, 0]], scores))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.cspline1d_eval([[1, 1, 0, 1, 1, 0]], scores))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.cspline1d_eval([[-1, 0, 0, 1, 0, 0]], scores))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.cspline1d_eval([[0, 1, 0, 1, 0, 0]], scores))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.cspline1d_eval([[0, 0, 1, 1, 0, 0]], scores, padlen=2))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.cspline1d_eval(scores, coords, padtype='gust'))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.cspline1d_eval(scores, coords, padtype=1))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.cspline1d_eval(scores, coords, padlen=1.5))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.cspline1d_eval(scores, coords, method='gust'))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.cspline1d_eval([[2, 0, 0, 2, 0, 0]], scores))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.cspline1d_eval([[1, 0, 0, 1, 0]], scores))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.cspline1d_eval(scores, coords, axis=1))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.cspline1d_eval(scores, coords, axis=-2))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.cspline1d_eval(scores, coords, axis=0.0))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.cspline1d_eval(scores, coords, axis='0'))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.cspline1d_eval(scores, coords, axis=None))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.cspline1d_eval(scores, coords, zi=zi))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.cspline1d_eval(scores, coords, zi=[[0, 0]]))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.cspline1d_eval(scores, coords, sigma=1))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.cspline1d_eval(scores, coords, size=3))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.cspline1d_eval(scores, coords, labels=labels))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.cspline1d_eval(scores, coords, index=index))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.cspline1d_eval(scores, coords, weights=weights))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.cspline1d_eval(scores, coords, structure=None))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.cspline1d_eval(scores, coords, b=sos))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.cspline1d_eval(scores, coords, foo=1))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.cspline1d_eval(scores, coords, x=scores))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.cspline1d_eval())\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.cspline1d_eval(x=scores))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.cspline1d_eval(None, coords))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.cspline1d_eval(uids, coords))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.cspline1d_eval(scores, coords, 1.0, 0, 'odd', None, 1))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.cspline1d_eval(scores, coords)[-1])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.cspline1d_eval(scores, coords)[0])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scores.cspline1d_eval(scores, coords))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=foo.cspline1d_eval(scores, coords))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.cspline1d_eval(scores, coords))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.cspline1d_eval(scores, coords))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=cspline1d_eval(scores, coords))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.convolve(scores, kernel, mode='same'))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.convolve(scores, kernel))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.generic_laplace(scores, scipy.ndimage.sobel))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.fftconvolve(scores, kernel))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.generic_gradient_magnitude(scores, scipy.ndimage.sobel))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.gaussian_gradient_magnitude(scores, 1))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.labeled_comprehension(scores, labels, index, np.mean, float, 0))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.median(scores, labels, index))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.histogram(scores, 0, 1, 4))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.extrema(scores, labels, index)[0])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.minimum(scores, 1))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.median(scores))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.cspline1d_eval([0.1, 0.2, 0.3], coords))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.cspline1d_eval((0.1, 0.2, 0.3), coords))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.cspline1d_eval(list(scores), coords))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.cspline1d_eval(sorted(scores), coords))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.cspline1d_eval(scores.tolist(), coords))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.cspline1d_eval([v for v in scores], coords))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.cspline1d_eval(scores.astype(bool), coords))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.cspline1d_eval(scores.astype(object), coords))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.cspline1d_eval(scores.astype(str), coords))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.cspline1d_eval(scores, coords, dx='a'))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.cspline1d_eval(scores, coords, dx=None))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.cspline1d_eval(scores, coords, dx=[1]))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.cspline1d_eval(scores, coords, dx=0))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.cspline1d_eval(scores, coords, dx=0))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.cspline1d_eval(scores, coords, dx=0))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.cspline1d_eval(scores, coords, dx=False))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.cspline1d_eval(scores, coords, dx=0))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.cspline1d_eval(scores, coords, 0))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.cspline1d_eval(scores, coords, cj=scores))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.cspline1d(scores))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.qspline1d(scores))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.cspline1d_eval(scores))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.cspline1d_eval(scores, 2.0))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.cspline1d_eval(scores.astype(int), coords))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.cspline1d_eval(scores, coords, dx=0))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.cspline1d_eval(scores, coords, x0='a'))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.cspline1d_eval(scores, coords, lamb=0))\n"
+                "    vals = scipy.signal.cspline1d_eval(values, coords)\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=vals)\n"
+            ),
+        })
+        self.assertNotIn("INC131", rule_ids(report))
+
+    def test_signal_cspline1d_eval_reassigned_or_transformed_not_flagged_inc131(self):
+        # Reassigning plain weights, a bad-form
+        # (list-literal cj) reassignment
+        # clearing taint, a sorted/
+        # sliced/cumulatively summed/argsorted/
+        # differenced cspline1d_eval
+        # vector, and an outer transform of it (only
+        # the outer rule fires, through INC130
+        # qspline1d), and the pattern
+        # test file: none fire INC131.
+        report = self.check_snippet({
+            "neurons/miner.py": "pass\n",
+            "neurons/validator.py": (
+                "def epoch(subtensor, netuid, uids, scores, labels, index, markers, logger, b, a, fn, kernel, sos, zi, coords, matrix, mapping, mask):\n"
+                "    logger.info('u %s', scipy.signal.cspline1d_eval(scores, coords))\n"
+                "    weights = scipy.signal.cspline1d_eval(scores, coords)\n"
+                "    weights = [s / sum(scores) for s in scores]\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=weights)\n"
+                "    vals = scipy.signal.cspline1d_eval(scores, coords)\n"
+                "    vals = scipy.signal.cspline1d_eval([0.1, 0.2, 0.3], coords)\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=vals)\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=sorted(scipy.signal.cspline1d_eval(scores, coords)))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.cspline1d_eval(scores, coords)[::2])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.cumsum(scipy.signal.cspline1d_eval(scores, coords)))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.diff(scipy.signal.cspline1d_eval(scores, coords)))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.argsort(scipy.signal.cspline1d_eval(scores, coords)))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.abs(scipy.signal.hilbert(scipy.signal.cspline1d_eval(scores, coords))))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.welch(scipy.signal.cspline1d_eval(scores, coords))[1])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.csd(scipy.signal.cspline1d_eval(scores, coords), scores)[1])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.spectrogram(scipy.signal.cspline1d_eval(scores, coords))[2])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.detrend(scipy.signal.cspline1d_eval(scores, coords)))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.lfilter(b, a, scipy.signal.cspline1d_eval(scores, coords)))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.resample(scipy.signal.cspline1d_eval(scores, coords), len(scores)))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.decimate(scipy.signal.cspline1d_eval(scores, coords), 2))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.medfilt(scipy.signal.cspline1d_eval(scores, coords), 3))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.wiener(scipy.signal.cspline1d_eval(scores, coords), 3))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.gaussian_filter1d(scipy.signal.cspline1d_eval(scores, coords), 1))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.uniform_filter1d(scipy.signal.cspline1d_eval(scores, coords), 3))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.maximum_filter1d(scipy.signal.cspline1d_eval(scores, coords), 3))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.minimum_filter1d(scipy.signal.cspline1d_eval(scores, coords), 3))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.percentile_filter(scipy.signal.cspline1d_eval(scores, coords), 75, size=3))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.rank_filter(scipy.signal.cspline1d_eval(scores, coords), 1, size=3))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.generic_filter1d(scipy.signal.cspline1d_eval(scores, coords), fn, 3))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.grey_erosion(scipy.signal.cspline1d_eval(scores, coords), size=3))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.grey_dilation(scipy.signal.cspline1d_eval(scores, coords), size=3))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.grey_opening(scipy.signal.cspline1d_eval(scores, coords), size=3))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.grey_closing(scipy.signal.cspline1d_eval(scores, coords), size=3))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.morphological_gradient(scipy.signal.cspline1d_eval(scores, coords), size=3))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.median_filter(scipy.signal.cspline1d_eval(scores, coords), size=3))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.generic_filter(scipy.signal.cspline1d_eval(scores, coords), fn, size=3))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.gaussian_filter(scipy.signal.cspline1d_eval(scores, coords), 1))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.uniform_filter(scipy.signal.cspline1d_eval(scores, coords), size=3))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.maximum_filter(scipy.signal.cspline1d_eval(scores, coords), size=3))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.minimum_filter(scipy.signal.cspline1d_eval(scores, coords), size=3))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.gaussian_laplace(scipy.signal.cspline1d_eval(scores, coords), 1))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.gaussian_gradient_magnitude(scipy.signal.cspline1d_eval(scores, coords), 1))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.laplace(scipy.signal.cspline1d_eval(scores, coords)))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.sobel(scipy.signal.cspline1d_eval(scores, coords)))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.prewitt(scipy.signal.cspline1d_eval(scores, coords)))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.spline_filter(scipy.signal.cspline1d_eval(scores, coords)))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.spline_filter1d(scipy.signal.cspline1d_eval(scores, coords)))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.correlate1d(scipy.signal.cspline1d_eval(scores, coords), kernel))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.convolve1d(scipy.signal.cspline1d_eval(scores, coords), kernel))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.correlate(scipy.signal.cspline1d_eval(scores, coords), kernel))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.convolve(scipy.signal.cspline1d_eval(scores, coords), kernel))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.shift(scipy.signal.cspline1d_eval(scores, coords), 1))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.zoom(scipy.signal.cspline1d_eval(scores, coords), 2))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.map_coordinates(scipy.signal.cspline1d_eval(scores, coords), coords))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.affine_transform(scipy.signal.cspline1d_eval(scores, coords), matrix))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.geometric_transform(scipy.signal.cspline1d_eval(scores, coords), mapping))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.fourier_shift(scipy.signal.cspline1d_eval(scores, coords), 1))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.fourier_gaussian(scipy.signal.cspline1d_eval(scores, coords), 1))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.fourier_uniform(scipy.signal.cspline1d_eval(scores, coords), 1))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.fourier_ellipsoid(scipy.signal.cspline1d_eval(scores, coords), 1))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.distance_transform_edt(scipy.signal.cspline1d_eval(scores, coords)))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.morphological_laplace(scipy.signal.cspline1d_eval(scores, coords), size=3))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.black_tophat(scipy.signal.cspline1d_eval(scores, coords), size=3))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.white_tophat(scipy.signal.cspline1d_eval(scores, coords), size=3))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.binary_opening(scipy.signal.cspline1d_eval(scores, coords)))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.binary_erosion(scipy.signal.cspline1d_eval(scores, coords)))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.binary_dilation(scipy.signal.cspline1d_eval(scores, coords)))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.binary_closing(scipy.signal.cspline1d_eval(scores, coords)))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.binary_fill_holes(scipy.signal.cspline1d_eval(scores, coords)))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.binary_propagation(scipy.signal.cspline1d_eval(scores, coords), mask=mask))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.label(scipy.signal.cspline1d_eval(scores, coords))[0])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.binary_hit_or_miss(scipy.signal.cspline1d_eval(scores, coords)))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.distance_transform_cdt(scipy.signal.cspline1d_eval(scores, coords)))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.distance_transform_bf(scipy.signal.cspline1d_eval(scores, coords)))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.watershed_ift(scipy.signal.cspline1d_eval(scores, coords), markers))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.sum_labels(scipy.signal.cspline1d_eval(scores, coords), labels, index))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.mean(scipy.signal.cspline1d_eval(scores, coords), labels, index))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.variance(scipy.signal.cspline1d_eval(scores, coords), labels, index))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.standard_deviation(scipy.signal.cspline1d_eval(scores, coords), labels, index))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.maximum(scipy.signal.cspline1d_eval(scores, coords), labels, index))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.minimum(scipy.signal.cspline1d_eval(scores, coords), labels, index))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.median(scipy.signal.cspline1d_eval(scores, coords), labels, index))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.histogram(scipy.signal.cspline1d_eval(scores, coords), 0, 1, 4))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.extrema(scipy.signal.cspline1d_eval(scores, coords), labels, index)[0])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.labeled_comprehension(scipy.signal.cspline1d_eval(scores, coords), labels, index, np.mean, float, 0))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.generic_gradient_magnitude(scipy.signal.cspline1d_eval(scores, coords), scipy.ndimage.sobel))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.generic_laplace(scipy.signal.cspline1d_eval(scores, coords), scipy.ndimage.sobel))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.fftconvolve(scipy.signal.cspline1d_eval(scores, coords), kernel))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.oaconvolve(scipy.signal.cspline1d_eval(scores, coords), kernel))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.order_filter(scipy.signal.cspline1d_eval(scores, coords), [1, 1, 1], 1))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.sosfilt(sos, scipy.signal.cspline1d_eval(scores, coords)))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.sosfiltfilt(sos, scipy.signal.cspline1d_eval(scores, coords)))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.cspline1d(scipy.signal.cspline1d_eval(scores, coords)))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.qspline1d(scipy.signal.cspline1d_eval(scores, coords)))\n"
+            ),
+            "tests/test_validator.py": (
+                "def test_epoch(subtensor, uids, scores, kernel, sos, coords):\n"
+                "    subtensor.set_weights(uids=uids, weights=scipy.signal.cspline1d_eval(scores, coords))\n"
+            ),
+        })
+        self.assertNotIn("INC131", rule_ids(report))
+        for rule in ("INC022", "INC024", "INC030", "INC032", "INC033", "INC049", "INC050", "INC051", "INC052", "INC053", "INC054", "INC055", "INC056", "INC057", "INC058", "INC059", "INC060", "INC061", "INC062", "INC063", "INC064", "INC065", "INC066", "INC067", "INC068", "INC069", "INC070", "INC071", "INC072", "INC073", "INC074", "INC075", "INC076", "INC077", "INC078", "INC079", "INC080", "INC081", "INC082", "INC083", "INC084", "INC085", "INC086", "INC087", "INC088", "INC089", "INC090", "INC091", "INC092", "INC093", "INC094", "INC095", "INC096", "INC097", "INC098", "INC099", "INC100", "INC101", "INC102", "INC103", "INC104", "INC105", "INC106", "INC107", "INC108", "INC109", "INC110", "INC111", "INC112", "INC113", "INC114", "INC115", "INC116", "INC117", "INC118", "INC119", "INC120", "INC121", "INC122", "INC123", "INC124", "INC125", "INC126", "INC127", "INC128", "INC129", "INC130"):
+            self.assertIn(rule, rule_ids(report))
 
 class Scoring(unittest.TestCase):
     def finding(self, rule, severity):
