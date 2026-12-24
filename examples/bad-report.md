@@ -3,13 +3,13 @@
 - Target: `fixtures/bad-subnet`
 - Verdict: **FAIL** (gate: score >= 70 and no critical findings)
 - Readiness score: **22.9/100** (grade E)
-- Findings: 2 critical, 7 high, 161 medium, 5 low
+- Findings: 2 critical, 7 high, 162 medium, 5 low
 
 | Category | Score | Findings |
 | --- | ---: | ---: |
 | security | 0 | 10 |
 | structure | 66 | 3 |
-| incentive | 0 | 155 |
+| incentive | 0 | 156 |
 | config | 32 | 7 |
 
 ## security — 0/100
@@ -186,6 +186,7 @@
 - **[MEDIUM] INC154** `neurons/validator.py:21` — Weights/scores are freqs transformed before set_weights (scipy.signal.freqs(scores, [1, 0.5])[1]); each weight is an analog filter frequency-response blend of all the numerator coefficients, not that miner's measured score. _Fix: Use signal.freqs only for logging/analysis, extract one value per miner from that miner's own history, or submit each miner's own measured score; never send freqs h values as weights._
 - **[MEDIUM] INC155** `neurons/validator.py:21` — Weights/scores are freqresp transformed before set_weights (scipy.signal.freqresp((scores, [1, 0.5]))[1]); each weight is a continuous-time system frequency-response blend of all the numerator coefficients / zeros, not that miner's measured score. _Fix: Use signal.freqresp only for logging/analysis, extract one value per miner from that miner's own history, or submit each miner's own measured score; never send freqresp H values as weights._
 - **[MEDIUM] INC156** `neurons/validator.py:21` — Weights/scores are bode transformed before set_weights (scipy.signal.bode((scores, [1, 0.5]))[1]); each weight is a Bode magnitude/phase blend of all the numerator coefficients / zeros, not that miner's measured score. _Fix: Use signal.bode only for logging/analysis, extract one value per miner from that miner's own history, or submit each miner's own measured score; never send bode mag/phase values as weights._
+- **[MEDIUM] INC157** `neurons/validator.py:21` — Weights/scores are step transformed before set_weights (scipy.signal.step((scores, [1, 0.5]))[1]); each weight is a step-response blend of all the numerator coefficients / zeros, not that miner's measured score. _Fix: Use signal.step only for logging/analysis, extract one value per miner from that miner's own history, or submit each miner's own measured score; never send step yout values as weights._
 - **[MEDIUM] INC021** `neurons/validator.py:22` — set_weights is called per-UID inside a loop (uids=[uid]); each call is a full weight submission, not an additive per-miner update, and repeated calls hit the set-weights rate limit, so only one miner's weight survives. _Fix: Accumulate all uids/weights during the scoring loop, normalize once, and call set_weights(uids=all_uids, weights=all_weights) once outside the loop._
 - **[LOW] INC006** `neurons/validator.py` — No score/weight logging pattern found in validator code. _Fix: Log per-UID scores and weights for auditability._
 
