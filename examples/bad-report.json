@@ -1320,6 +1320,14 @@
           "suggestion": "Use signal.group_delay only for logging/analysis, extract one value per miner from that miner's own history, or submit each miner's own measured score; never send group_delay gd values as weights."
         },
         {
+          "rule_id": "INC153",
+          "severity": "medium",
+          "file": "neurons/validator.py",
+          "line": 21,
+          "message": "Weights/scores are freqs_zpk transformed before set_weights (scipy.signal.freqs_zpk(scores, [0.5], 1)[1]); each weight is an analog zero-pole-gain frequency-response blend of all the zeros, not that miner's measured score.",
+          "suggestion": "Use signal.freqs_zpk only for logging/analysis, extract one value per miner from that miner's own history, or submit each miner's own measured score; never send freqs_zpk h values as weights."
+        },
+        {
           "rule_id": "INC021",
           "severity": "medium",
           "file": "neurons/validator.py",
@@ -1404,7 +1412,7 @@
   "summary": {
     "critical": 2,
     "high": 7,
-    "medium": 157,
+    "medium": 158,
     "low": 5
   }
 }
