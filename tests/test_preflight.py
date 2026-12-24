@@ -30699,6 +30699,175 @@ class RuleSnippets(unittest.TestCase):
 
 
 
+    def test_signal_zoom_fft_weights_flagged_inc142(self):
+        # signal.zoom_fft scores sent as
+        # weights: exactly one medium INC142 at
+        # the first zoom_fft line, across
+        # scipy.signal/signal/x=/fn=/m=/fs=/
+        # endpoint=/axis= keyword/astype/abs/
+        # real/sqrt/power forms
+        # (zoom_fft(x, fn, m=None, *, fs=2,
+        # endpoint=False, axis=-1) is always
+        # complex; complex input is supported),
+        # an inverse transform of the vector, and
+        # a zoom_fft of an inner transform
+        # result. Inner rules must not also fire.
+        report = self.check_snippet({
+            "neurons/miner.py": "pass\n",
+            "neurons/validator.py": (
+                "def epoch(subtensor, netuid, uids, scores, weights, kernel, sos, coords, hrow, hcol, fn):\n"
+                "    vals = scipy.signal.zoom_fft(scores, 2)\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=vals)\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.zoom_fft(weights, [0, 1]))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=signal.zoom_fft(weights, (0.2, 0.8), 8))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.zoom_fft(x=scores, fn=2))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.zoom_fft(fn=[0, 1], x=scores))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.zoom_fft(scores, fn=fn))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.zoom_fft(scores, 2, m=8))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.zoom_fft(scores, 2, None))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.zoom_fft(scores, 0))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.zoom_fft(scores, 2, fs=10))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.zoom_fft(scores, [0, 1], endpoint=True))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.zoom_fft(scores, 2, axis=0))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.zoom_fft(np.array(scores), 2))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.zoom_fft(scores[::1], 2))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.real(scipy.signal.zoom_fft(scores, 2)))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.zoom_fft(scores, 2) ** 2)\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.square(scipy.signal.zoom_fft(scores, 2)))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.abs(scipy.signal.zoom_fft(scores, 2)))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.sqrt(np.abs(scipy.signal.zoom_fft(scores, 2))))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.power(scipy.signal.zoom_fft(scores, 2), 2))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=normalize(scipy.signal.zoom_fft(scores, 2)))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.fft.ifft(scipy.signal.zoom_fft(scores, 2)))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.minimum(scipy.signal.zoom_fft(scores, 2), 1))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.zoom_fft(scores.astype(float), 2))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.zoom_fft(scores.astype(complex), 2))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.zoom_fft(np.fft.fft(scores), 2))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.zoom_fft(scipy.signal.hilbert(scores), 2))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.zoom_fft(scipy.signal.qspline1d_eval(scores, coords), 2))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.zoom_fft(scipy.signal.cspline1d_eval(scores, coords), 2))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.zoom_fft(scipy.signal.qspline1d(scores), 2))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.zoom_fft(scipy.signal.cspline1d(scores), 2))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.zoom_fft(scipy.signal.sosfilt(sos, scores), 2))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.zoom_fft(scipy.signal.sosfiltfilt(sos, scores), 2))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.zoom_fft(scipy.signal.fftconvolve(scores, kernel), 2))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.zoom_fft(scipy.signal.upfirdn(kernel, scores), 2))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.zoom_fft(scipy.signal.czt(scores), 2))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.zoom_fft(scipy.signal.deconvolve(scores, kernel)[0], 2))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.zoom_fft(scipy.signal.zoom_fft(scores, 2), 2))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.zoom_fft(scipy.signal.qspline2d(scores), 2))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.zoom_fft(scipy.signal.cspline2d(scores), 2))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.zoom_fft(scipy.signal.sepfir2d(scores, hrow, hcol), 2))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.zoom_fft(scipy.signal.medfilt2d(scores), 2))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.zoom_fft(scipy.signal.correlate2d(scores, kernel), 2))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.zoom_fft(scipy.signal.convolve2d(scores, kernel), 2))\n"
+            ),
+        })
+        hits = [f for f in report.findings if f.rule_id == "INC142"]
+        self.assertEqual(len(hits), 1)
+        self.assertEqual(hits[0].severity, "medium")
+        self.assertEqual(hits[0].line, 2)
+        for rule in ("INC022", "INC024", "INC030", "INC032", "INC033",
+                     "INC040", "INC042", "INC049", "INC054", "INC057",
+                     "INC064", "INC070", "INC072", "INC078", "INC087",
+                     "INC097", "INC111", "INC112", "INC121", "INC122",
+                     "INC123", "INC124", "INC125", "INC126", "INC127",
+                     "INC128", "INC129", "INC130", "INC131", "INC132",
+                     "INC133", "INC134", "INC135", "INC136", "INC137",
+                     "INC138", "INC139", "INC140", "INC141"):
+            self.assertNotIn(rule, rule_ids(report))
+
+    def test_signal_zoom_fft_bad_forms_not_flagged_inc142(self):
+        # zoom_fft only for logging, a missing
+        # fn, a fourth positional, an unknown or
+        # duplicated keyword, a literal fn that
+        # is empty/length-1/length-3/str/None/
+        # nested, a literal m that is 0/2.5/
+        # False/str, a literal fs that is zero/
+        # str/None, a literal axis other than
+        # 0/-1, a scalar/dict/empty signal, an
+        # astype(object/str) cast, a wrong
+        # receiver, a scalar extraction, and the
+        # plain deconvolve form are not INC142
+        # (the plain deconvolve form is INC141).
+        report = self.check_snippet({
+            "neurons/miner.py": "pass\n",
+            "neurons/validator.py": (
+                "def epoch(subtensor, netuid, uids, scores, weights, kernel, sos, values, hrow, hcol):\n"
+                "    print(scipy.signal.zoom_fft(scores, 2))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=weights)\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.zoom_fft(scores))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.zoom_fft(fn=2))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.zoom_fft(scores, 2, 8, 10))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.zoom_fft(scores, 2, mode=1))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.zoom_fft(scores, 2, x=scores))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.zoom_fft(scores, 2, fn=2))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.zoom_fft(scores, []))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.zoom_fft(scores, [1]))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.zoom_fft(scores, [0, 1, 2]))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.zoom_fft(scores, '2'))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.zoom_fft(scores, None))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.zoom_fft(scores, [[0], [1]]))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.zoom_fft(scores, ['a', 'b']))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.zoom_fft(scores, 2, 0))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.zoom_fft(scores, 2, 2.5))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.zoom_fft(scores, 2, False))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.zoom_fft(scores, 2, '8'))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.zoom_fft(scores, 2, fs=0))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.zoom_fft(scores, 2, fs='a'))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.zoom_fft(scores, 2, fs=None))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.zoom_fft(scores, 2, axis=1))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.zoom_fft(scores, 2, axis=-2))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.zoom_fft(0.5, 2))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.zoom_fft({}, 2))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.zoom_fft([], 2))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.zoom_fft(scores.astype(object), 2))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.zoom_fft(scores.astype(str), 2))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.zoom_fft(uids, 2))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=foo.zoom_fft(scores, 2))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.zoom_fft(scores, 2))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.fft.zoom_fft(scores, 2))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.zoom_fft(scores, 2))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=zoom_fft(scores, 2))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.zoom_fft(scores, 2)[-1])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.deconvolve(scores, kernel)[0])\n"
+                "    vals = scipy.signal.zoom_fft(values, 2)\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=vals)\n"
+            ),
+        })
+        self.assertNotIn("INC142", rule_ids(report))
+        self.assertIn("INC141", rule_ids(report))
+
+    def test_signal_zoom_fft_reassigned_or_transformed_not_flagged_inc142(self):
+        # Reassigning plain weights, a bad-form
+        # (empty fn) reassignment clearing taint,
+        # a sorted outer transform (the outer
+        # rule only), an outer deconvolve of a
+        # plain vector (INC141 only), and a
+        # zoom_fft in a test file are not
+        # INC142.
+        report = self.check_snippet({
+            "neurons/miner.py": "pass\n",
+            "neurons/validator.py": (
+                "def epoch(subtensor, netuid, uids, scores, weights, kernel, hrow, hcol):\n"
+                "    vals = scipy.signal.zoom_fft(scores, 2)\n"
+                "    vals = weights\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=vals)\n"
+                "    vals = scipy.signal.zoom_fft(scores, 2)\n"
+                "    vals = scipy.signal.zoom_fft(scores, [])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=vals)\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=sorted(scipy.signal.zoom_fft(scores, 2)))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.deconvolve(scores, kernel)[0])\n"
+            ),
+            "tests/test_validator.py": (
+                "def test_epoch(subtensor, uids, scores):\n"
+                "    subtensor.set_weights(uids=uids, weights=scipy.signal.zoom_fft(scores, 2))\n"
+            ),
+        })
+        self.assertNotIn("INC142", rule_ids(report))
+        self.assertIn("INC141", rule_ids(report))
+        self.assertIn("INC022", rule_ids(report))
+
 class Scoring(unittest.TestCase):
     def finding(self, rule, severity):
         return Finding("security", rule, severity, "a.py", 1, "m", "s")
