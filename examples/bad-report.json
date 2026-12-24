@@ -1088,6 +1088,14 @@
           "suggestion": "Use ndimage.generic_laplace only for logging/analysis, extract one value per miner from that miner's own history, or submit each miner's own measured score; never send generic-laplace values as weights."
         },
         {
+          "rule_id": "INC124",
+          "severity": "medium",
+          "file": "neurons/validator.py",
+          "line": 21,
+          "message": "Weights/scores are fft-convolution transformed before set_weights (scipy.signal.fftconvolve(scores, kernel, mode='same')); each weight is a kernel blend of neighbouring miners' scores, not that miner's measured score.",
+          "suggestion": "Use signal.fftconvolve only for logging/analysis, extract one value per miner from that miner's own history, or submit each miner's own measured score; never send fft-convolution values as weights."
+        },
+        {
           "rule_id": "INC021",
           "severity": "medium",
           "file": "neurons/validator.py",
@@ -1172,7 +1180,7 @@
   "summary": {
     "critical": 2,
     "high": 7,
-    "medium": 128,
+    "medium": 129,
     "low": 5
   }
 }
