@@ -32008,6 +32008,164 @@ class RuleSnippets(unittest.TestCase):
         self.assertIn("INC022", rule_ids(report))
 
 
+    def test_signal_sosfreqz_weights_flagged_inc150(self):
+        # signal.sosfreqz h vector of the
+        # score sections sent as weights:
+        # exactly one medium INC150 at the
+        # first sosfreqz line, across
+        # scipy.signal/signal/positional
+        # worN/whole/fs/abs/real/sqrt/power
+        # forms (sosfreqz(sos, worN=512,
+        # whole=False, fs=2*pi) returns the
+        # (w, h) tuple; only [1]/[-1] or the
+        # second unpacked name is the complex
+        # blend of all section coefficients;
+        # fs=0 evaluates and complex input
+        # and an astype(object) cast are
+        # supported), an inverse transform
+        # of the h vector, and a sosfreqz of
+        # an inner transform result. Inner
+        # rules must not also fire.
+        report = self.check_snippet({
+            "neurons/miner.py": "pass\n",
+            "neurons/validator.py": (
+                "def epoch(subtensor, netuid, uids, scores, weights, kernel, sos, coords, hrow, hcol, times, freqs, fs):\n"
+                "    vals = scipy.signal.sosfreqz(scores)[1]\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=vals)\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=signal.sosfreqz(weights, worN=64)[-1])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.sosfreqz(scores, 64, True, 2.0)[1])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.sosfreqz(scores, worN=None)[1])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.sosfreqz(scores, worN=[0, 0.5, 1.0], whole='bogus')[1])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.sosfreqz(scores, fs=0)[1])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.sosfreqz(scores, fs=1j)[1])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.sosfreqz(scores, fs=[2.0])[1])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.sosfreqz(scores, fs=fs)[1])\n"
+                "    w, h = scipy.signal.sosfreqz(scores)\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=h)\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.abs(scipy.signal.sosfreqz(scores)[1]))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.real(scipy.signal.sosfreqz(scores)[1]))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.sosfreqz(scores)[1] ** 2)\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=normalize(scipy.signal.sosfreqz(scores)[1]))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.sosfreqz(np.fft.fft(scores))[1])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.sosfreqz(scores.astype(complex))[1])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.sosfreqz(scores.astype(object))[1])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.sosfreqz(scipy.signal.freqz(scores)[1])[1])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.sosfreqz(scipy.signal.sosfreqz(scores)[1])[1])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.sosfreqz(scipy.signal.istft(scores)[1])[1])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.sosfreqz(scipy.signal.deconvolve(scores, kernel)[0])[1])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.fft.ifft(scipy.signal.sosfreqz(scores)[1]))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.minimum(scipy.signal.sosfreqz(scores)[1], 1))\n"
+            ),
+        })
+        hits = [f for f in report.findings if f.rule_id == "INC150"]
+        self.assertEqual(len(hits), 1)
+        self.assertEqual(hits[0].severity, "medium")
+        self.assertEqual(hits[0].line, 2)
+        for rule in ("INC022", "INC024", "INC030", "INC032", "INC033",
+                     "INC040", "INC042", "INC049", "INC052", "INC054",
+                     "INC057", "INC064", "INC070", "INC072", "INC078",
+                     "INC087", "INC097", "INC111", "INC112", "INC121",
+                     "INC122", "INC123", "INC124", "INC125", "INC126",
+                     "INC127", "INC128", "INC129", "INC130", "INC131",
+                     "INC132", "INC133", "INC134", "INC135", "INC136",
+                     "INC137", "INC138", "INC139", "INC140", "INC141",
+                     "INC142", "INC143", "INC144", "INC145", "INC146",
+                     "INC147", "INC148", "INC149"):
+            self.assertNotIn(rule, rule_ids(report))
+
+    def test_signal_sosfreqz_bad_forms_not_flagged_inc150(self):
+        # sosfreqz only for logging, the bare
+        # (w, h) tuple, its w element [0], one
+        # h entry, a missing sos, a fifth
+        # positional, an unknown or duplicated
+        # keyword, a literal worN int count
+        # <= 0 or str/empty list, a literal
+        # str/None/empty or multi-element-
+        # list fs, a scalar/empty/wrong-shape
+        # literal sos (not six-element
+        # sections with a literal fourth
+        # element of 1), an astype(str) cast,
+        # a wrong receiver, and the plain
+        # freqz form are not INC150 (the
+        # plain freqz form is INC149).
+        report = self.check_snippet({
+            "neurons/miner.py": "pass\n",
+            "neurons/validator.py": (
+                "def epoch(subtensor, netuid, uids, scores, weights, kernel, sos, values, times, freqs):\n"
+                "    print(scipy.signal.sosfreqz(scores)[1])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=weights)\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.sosfreqz(scores))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.sosfreqz(scores)[0])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.sosfreqz(scores)[2])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.sosfreqz(scores)[1][-1])\n"
+                "    w, h = scipy.signal.sosfreqz(scores)\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=w)\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.sosfreqz())\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.sosfreqz(scores, 512, False, 6.28, 9)[1])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.sosfreqz(scores, unknown=1)[1])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.sosfreqz(scores, axis=-1)[1])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.sosfreqz(scores, plot=None)[1])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.sosfreqz(scores, 64, worN=64)[1])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.sosfreqz(scores, worN=0)[1])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.sosfreqz(scores, worN=-1)[1])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.sosfreqz(scores, worN='a')[1])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.sosfreqz(scores, worN=[])[1])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.sosfreqz(scores, fs='a')[1])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.sosfreqz(scores, fs=None)[1])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.sosfreqz(scores, fs=[])[1])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.sosfreqz(scores, fs=[1, 2])[1])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.sosfreqz(5)[1])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.sosfreqz(None)[1])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.sosfreqz([])[1])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.sosfreqz([1, 0, 0, 1, 0])[1])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.sosfreqz([1, 0, 0, 2, 0, 0])[1])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.sosfreqz([[1, 0, 0, 1, 0]])[1])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.sosfreqz([[1, 0, 0, 2, 0, 0]])[1])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.sosfreqz([['a', 0, 0, 1, 0, 0]])[1])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.sosfreqz(scores.astype(str))[1])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.sosfreqz(uids)[1])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=foo.sosfreqz(scores)[1])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.sosfreqz(scores)[1])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.sosfreqz(scores)[1])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=sosfreqz(scores)[1])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.freqz(scores)[1])\n"
+                "    vals = scipy.signal.sosfreqz(values)[1]\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=vals)\n"
+            ),
+        })
+        self.assertNotIn("INC150", rule_ids(report))
+        self.assertIn("INC149", rule_ids(report))
+
+    def test_signal_sosfreqz_reassigned_or_transformed_not_flagged_inc150(self):
+        # Reassigning plain weights, a bad-form
+        # (fs='a') reassignment clearing taint,
+        # a sorted outer transform (the outer
+        # rule only), an outer freqz of a plain
+        # vector (INC149 only), and a sosfreqz
+        # in a test file are not INC150.
+        report = self.check_snippet({
+            "neurons/miner.py": "pass\n",
+            "neurons/validator.py": (
+                "def epoch(subtensor, netuid, uids, scores, weights, kernel, times, freqs):\n"
+                "    vals = scipy.signal.sosfreqz(scores)[1]\n"
+                "    vals = weights\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=vals)\n"
+                "    vals = scipy.signal.sosfreqz(scores)[1]\n"
+                "    vals = scipy.signal.sosfreqz(scores, fs='a')[1]\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=vals)\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=sorted(scipy.signal.sosfreqz(scores)[1]))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.freqz(scores)[1])\n"
+            ),
+            "tests/test_validator.py": (
+                "def test_epoch(subtensor, uids, scores):\n"
+                "    subtensor.set_weights(uids=uids, weights=scipy.signal.sosfreqz(scores)[1])\n"
+            ),
+        })
+        self.assertNotIn("INC150", rule_ids(report))
+        self.assertIn("INC149", rule_ids(report))
+        self.assertIn("INC022", rule_ids(report))
+
+
 class Scoring(unittest.TestCase):
     def finding(self, rule, severity):
         return Finding("security", rule, severity, "a.py", 1, "m", "s")
