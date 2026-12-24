@@ -31041,6 +31041,168 @@ class RuleSnippets(unittest.TestCase):
         self.assertIn("INC142", rule_ids(report))
         self.assertIn("INC022", rule_ids(report))
 
+    def test_signal_lombscargle_weights_flagged_inc144(self):
+        # signal.lombscargle periodogram scores
+        # sent as weights: exactly one medium
+        # INC144 at the first lombscargle line,
+        # across scipy.signal/signal/x=/y=/
+        # freqs=/precenter=/normalize=/scalar-
+        # freqs/astype/abs/real/sqrt/power forms
+        # (lombscargle(x, y, freqs,
+        # precenter=False, normalize=False)
+        # returns a periodogram of length
+        # len(freqs); complex array input is cast
+        # to float64), an inverse transform of
+        # the periodogram, and a lombscargle of
+        # an inner transform result. Inner rules
+        # must not also fire.
+        report = self.check_snippet({
+            "neurons/miner.py": "pass\n",
+            "neurons/validator.py": (
+                "def epoch(subtensor, netuid, uids, scores, weights, kernel, sos, coords, hrow, hcol, times, freqs):\n"
+                "    vals = scipy.signal.lombscargle(uids, scores, freqs)\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=vals)\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=signal.lombscargle(times, weights, freqs))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.lombscargle(uids, scores, [0.1, 0.5]))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.lombscargle(uids, scores, (0.1, 0.5)))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.lombscargle(x=uids, y=scores, freqs=freqs))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.lombscargle(freqs=freqs, y=scores, x=uids))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.lombscargle(uids, scores, freqs, True))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.lombscargle(uids, scores, freqs, True, True))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.lombscargle(uids, scores, freqs, precenter=True))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.lombscargle(uids, scores, freqs, normalize=True))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.lombscargle(uids, scores, 0.5))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.lombscargle(uids, scores, -1))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.lombscargle(uids, scores, True))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.lombscargle(uids, scores, [-1]))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.lombscargle(uids, scores, [True]))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.lombscargle(uids, scores, np.arange(0.1, 1, 0.1)))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.lombscargle([0, 1, 2], scores, freqs))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.abs(scipy.signal.lombscargle(uids, scores, freqs)))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.real(scipy.signal.lombscargle(uids, scores, freqs)))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.lombscargle(uids, scores, freqs) ** 2)\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=normalize(scipy.signal.lombscargle(uids, scores, freqs)))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.lombscargle(uids, scores.astype(complex), freqs))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.lombscargle(uids, np.fft.fft(scores), freqs))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.lombscargle(uids, scipy.signal.czt(scores), freqs))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.lombscargle(uids, scipy.signal.deconvolve(scores, kernel)[0], freqs))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.lombscargle(uids, scipy.signal.zoom_fft(scores, 2), freqs))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.lombscargle(uids, scipy.signal.cwt(scores, signal.ricker, [1])[0], freqs))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.lombscargle(uids, scipy.signal.lombscargle(uids, scores, freqs), freqs))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.lombscargle(uids, scipy.signal.qspline2d(scores), freqs))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.fft.ifft(scipy.signal.lombscargle(uids, scores, freqs)))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.minimum(scipy.signal.lombscargle(uids, scores, freqs), 1))\n"
+            ),
+        })
+        hits = [f for f in report.findings if f.rule_id == "INC144"]
+        self.assertEqual(len(hits), 1)
+        self.assertEqual(hits[0].severity, "medium")
+        self.assertEqual(hits[0].line, 2)
+        for rule in ("INC022", "INC024", "INC030", "INC032", "INC033",
+                     "INC040", "INC042", "INC049", "INC054", "INC057",
+                     "INC064", "INC070", "INC072", "INC078", "INC087",
+                     "INC097", "INC111", "INC112", "INC121", "INC122",
+                     "INC123", "INC124", "INC125", "INC126", "INC127",
+                     "INC128", "INC129", "INC130", "INC131", "INC132",
+                     "INC133", "INC134", "INC135", "INC136", "INC137",
+                     "INC138", "INC139", "INC140", "INC141", "INC142",
+                     "INC143"):
+            self.assertNotIn(rule, rule_ids(report))
+
+    def test_signal_lombscargle_bad_forms_not_flagged_inc144(self):
+        # lombscargle only for logging, a missing
+        # x/y/freqs, a sixth positional, an
+        # unknown/duplicated keyword, a literal
+        # freqs that is empty/zero/str/complex/
+        # None/dict/set, a literal x that is
+        # scalar/None/empty/str/complex or
+        # length-mismatched with a literal y, a
+        # scalar/empty/complex-element y, an
+        # astype(object) cast, a wrong receiver,
+        # a scalar extraction, and the plain cwt
+        # row form are not INC144 (the plain cwt
+        # row form is INC143).
+        report = self.check_snippet({
+            "neurons/miner.py": "pass\n",
+            "neurons/validator.py": (
+                "def epoch(subtensor, netuid, uids, scores, weights, kernel, sos, values, times, freqs):\n"
+                "    print(scipy.signal.lombscargle(uids, scores, freqs))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=weights)\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.lombscargle(uids, scores))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.lombscargle(uids, freqs=freqs))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.lombscargle(y=scores, freqs=freqs))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.lombscargle(uids, scores, freqs, True, True, True))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.lombscargle(uids, scores, freqs, weights=scores))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.lombscargle(uids, scores, freqs, x=uids))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.lombscargle(uids, scores, freqs, freqs=freqs))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.lombscargle(uids, scores, []))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.lombscargle(uids, scores, [0]))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.lombscargle(uids, scores, [0.0, 0.5]))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.lombscargle(uids, scores, [False]))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.lombscargle(uids, scores, ['a']))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.lombscargle(uids, scores, [1j]))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.lombscargle(uids, scores, [None]))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.lombscargle(uids, scores, 0))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.lombscargle(uids, scores, False))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.lombscargle(uids, scores, 'a'))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.lombscargle(uids, scores, 1j))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.lombscargle(uids, scores, None))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.lombscargle(uids, scores, {1: 2}))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.lombscargle(uids, scores, {0.1}))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.lombscargle(5, scores, freqs))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.lombscargle(None, scores, freqs))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.lombscargle([], scores, freqs))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.lombscargle(['a', 'b'], scores, freqs))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.lombscargle([1j, 2j], scores, freqs))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.lombscargle([0, 1], [1, 2, 1], freqs))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.lombscargle(uids, 5, freqs))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.lombscargle(uids, [], freqs))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.lombscargle(uids, [1j, 2j], freqs))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.lombscargle(uids, scores.astype(object), freqs))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.lombscargle(times, uids, freqs))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=foo.lombscargle(uids, scores, freqs))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.lombscargle(uids, scores, freqs))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.lombscargle(uids, scores, freqs))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=lombscargle(uids, scores, freqs))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.lombscargle(uids, scores, freqs)[-1])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.cwt(scores, signal.ricker, [1])[0])\n"
+                "    vals = scipy.signal.lombscargle(times, values, freqs)\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=vals)\n"
+            ),
+        })
+        self.assertNotIn("INC144", rule_ids(report))
+        self.assertIn("INC143", rule_ids(report))
+
+    def test_signal_lombscargle_reassigned_or_transformed_not_flagged_inc144(self):
+        # Reassigning plain weights, a bad-form
+        # (empty freqs) reassignment clearing
+        # taint, a sorted outer transform (the
+        # outer rule only), an outer cwt row of
+        # a plain vector (INC143 only), and a
+        # lombscargle in a test file are not
+        # INC144.
+        report = self.check_snippet({
+            "neurons/miner.py": "pass\n",
+            "neurons/validator.py": (
+                "def epoch(subtensor, netuid, uids, scores, weights, kernel, times, freqs):\n"
+                "    vals = scipy.signal.lombscargle(uids, scores, freqs)\n"
+                "    vals = weights\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=vals)\n"
+                "    vals = scipy.signal.lombscargle(uids, scores, freqs)\n"
+                "    vals = scipy.signal.lombscargle(uids, scores, [])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=vals)\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=sorted(scipy.signal.lombscargle(uids, scores, freqs)))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.cwt(scores, signal.ricker, [1])[0])\n"
+            ),
+            "tests/test_validator.py": (
+                "def test_epoch(subtensor, uids, scores, freqs):\n"
+                "    subtensor.set_weights(uids=uids, weights=scipy.signal.lombscargle(uids, scores, freqs))\n"
+            ),
+        })
+        self.assertNotIn("INC144", rule_ids(report))
+        self.assertIn("INC143", rule_ids(report))
+        self.assertIn("INC022", rule_ids(report))
+
 class Scoring(unittest.TestCase):
     def finding(self, rule, severity):
         return Finding("security", rule, severity, "a.py", 1, "m", "s")
