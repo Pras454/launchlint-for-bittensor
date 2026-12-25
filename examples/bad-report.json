@@ -1488,6 +1488,14 @@
           "suggestion": "Use signal.invres only for logging/analysis, extract one value per miner from that miner's own history, or submit each miner's own measured score; never send invres b values as weights."
         },
         {
+          "rule_id": "INC174",
+          "severity": "medium",
+          "file": "neurons/validator.py",
+          "line": 21,
+          "message": "Weights/scores are invresz transformed before set_weights (scipy.signal.invresz(scores, [-0.5, -1], [0.5])[0]; each weight is a invresz discrete inverse partial-fraction reconstruction blend of all the residue coefficients, not that miner's measured score.",
+          "suggestion": "Use signal.invresz only for logging/analysis, extract one value per miner from that miner's own history, or submit each miner's own measured score; never send invresz b values as weights."
+        },
+        {
           "rule_id": "INC021",
           "severity": "medium",
           "file": "neurons/validator.py",
@@ -1572,7 +1580,7 @@
   "summary": {
     "critical": 2,
     "high": 7,
-    "medium": 178,
+    "medium": 179,
     "low": 5
   }
 }
