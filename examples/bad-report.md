@@ -3,13 +3,13 @@
 - Target: `fixtures/bad-subnet`
 - Verdict: **FAIL** (gate: score >= 70 and no critical findings)
 - Readiness score: **22.9/100** (grade E)
-- Findings: 2 critical, 7 high, 182 medium, 5 low
+- Findings: 2 critical, 7 high, 183 medium, 5 low
 
 | Category | Score | Findings |
 | --- | ---: | ---: |
 | security | 0 | 10 |
 | structure | 66 | 3 |
-| incentive | 0 | 176 |
+| incentive | 0 | 177 |
 | config | 32 | 7 |
 
 ## security — 0/100
@@ -207,6 +207,7 @@
 - **[MEDIUM] INC175** `neurons/validator.py:21` — Weights/scores are lfilter_zi transformed before set_weights (scipy.signal.lfilter_zi(scores, [1, 0.5]); each weight is a lfilter_zi steady-state initial-condition blend of all the numerator coefficients, not that miner's measured score. _Fix: Use signal.lfilter_zi only for logging/analysis, extract one value per miner from that miner's own history, or submit each miner's own measured score; never send lfilter_zi zi values as weights._
 - **[MEDIUM] INC176** `neurons/validator.py:21` — Weights/scores are fht transformed before set_weights (scipy.fft.fht(scores, 0.1, 0); each weight is a fht fast Hankel transform blend of all the scores, not that miner's measured score. _Fix: Use fft.fht only for logging/analysis, extract one value per miner from that miner's own history, or submit each miner's own measured score; never send fht values as weights._
 - **[MEDIUM] INC177** `neurons/validator.py:21` — Weights/scores are ifht transformed before set_weights (scipy.fft.ifht(scores, 0.1, 0); each weight is an ifht inverse fast Hankel transform blend of all the scores, not that miner's measured score. _Fix: Use fft.ifht only for logging/analysis, extract one value per miner from that miner's own history, or submit each miner's own measured score; never send ifht values as weights._
+- **[MEDIUM] INC178** `neurons/validator.py:21` — Weights/scores are hfftn transformed before set_weights (scipy.fft.hfftn(scores); each weight is an hfftn n-dimensional Hermitian FFT transform blend of all the scores, not that miner's measured score. _Fix: Use fft.hfftn only for logging/analysis, extract one value per miner from that miner's own history, or submit each miner's own measured score; never send hfftn values as weights._
 - **[MEDIUM] INC021** `neurons/validator.py:22` — set_weights is called per-UID inside a loop (uids=[uid]); each call is a full weight submission, not an additive per-miner update, and repeated calls hit the set-weights rate limit, so only one miner's weight survives. _Fix: Accumulate all uids/weights during the scoring loop, normalize once, and call set_weights(uids=all_uids, weights=all_weights) once outside the loop._
 - **[LOW] INC006** `neurons/validator.py` — No score/weight logging pattern found in validator code. _Fix: Log per-UID scores and weights for auditability._
 
