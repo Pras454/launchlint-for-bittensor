@@ -37511,6 +37511,182 @@ class RuleSnippets(unittest.TestCase):
         self.assertIn("INC022", rule_ids(report))
 
 
+    def test_fft_ihfftn_weights_flagged_inc179(self):
+        # fft.ihfftn transform vector of
+        # the scores sent as weights:
+        # exactly one medium INC179 at
+        # the first ihfftn line, across
+        # scipy.fft/fft/abs/real/power
+        # forms (ihfftn(x, s, axes,
+        # norm, overwrite_x, workers,
+        # plan) returns the complex
+        # spectrum array itself, length
+        # floor(n/2)+1; each entry is
+        # the inverse n-dimensional
+        # Hermitian FFT blend of all
+        # the scores; complex input
+        # raises, so only real/
+        # magnitude inner forms fire),
+        # an inverse transform of the
+        # ihfftn vector, and an ihfftn
+        # of an inner transform result.
+        # Inner rules must not also
+        # fire.
+        report = self.check_snippet({
+            "neurons/miner.py": "pass\n",
+            "neurons/validator.py": (
+                "def epoch(subtensor, netuid, uids, scores, weights, shape):\n"
+                "    vals = scipy.fft.ihfftn(scores)\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=vals)\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=fft.ihfftn(weights))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.fft.ihfftn(scores, shape))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.fft.ihfftn(x=scores, s=[4], axes=[-1], norm='ortho', workers=1, plan=None))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.abs(scipy.fft.ihfftn(scores)))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.real(scipy.fft.ihfftn(scores)))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.fft.ihfftn(scores) ** 2)\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=normalize(scipy.fft.ihfftn(scores)))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.fft.ihfftn(np.abs(np.fft.fft(scores))))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.fft.ihfftn(scores.astype(object)))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.fft.ihfftn(np.real(scipy.signal.hilbert(scores))))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.fft.ihfftn(scipy.signal.lfilter_zi(scores, [1, 0.5])))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.fft.ihfftn(scipy.fft.ifht(scores, 0.1, 0)))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.fft.ihfftn(scipy.fft.fht(scores, 0.1, 0)))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.fft.ifft(scipy.fft.ihfftn(scores)))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.minimum(scipy.fft.ihfftn(scores), 1))\n"
+            ),
+        })
+        hits = [f for f in report.findings if f.rule_id == "INC179"]
+        self.assertEqual(len(hits), 1)
+        self.assertEqual(hits[0].severity, "medium")
+        self.assertEqual(hits[0].line, 2)
+        for rule in ("INC022", "INC024", "INC030", "INC032", "INC033",
+                     "INC040", "INC042", "INC045", "INC048", "INC049",
+                     "INC052", "INC054", "INC057", "INC064", "INC070",
+                     "INC072", "INC078", "INC087", "INC097", "INC111",
+                     "INC112", "INC121", "INC122", "INC123", "INC124",
+                     "INC125", "INC126", "INC127", "INC128", "INC129",
+                     "INC130", "INC131", "INC132", "INC133", "INC134",
+                     "INC135", "INC136", "INC137", "INC138", "INC139",
+                     "INC140", "INC141", "INC142", "INC143", "INC144",
+                     "INC145", "INC146", "INC147", "INC148", "INC149",
+                     "INC150", "INC151", "INC152", "INC153", "INC154",
+                     "INC155", "INC157", "INC158", "INC159", "INC160",
+                     "INC161", "INC162", "INC163", "INC164", "INC165",
+                     "INC166", "INC167", "INC168", "INC169", "INC170",
+                     "INC171", "INC172", "INC173", "INC174", "INC175",
+                     "INC176", "INC177", "INC178"):
+            self.assertNotIn(rule, rule_ids(report))
+
+    def test_fft_ihfftn_bad_forms_not_flagged_inc179(self):
+        # ihfftn only for logging, one
+        # extracted entry, unpacked
+        # scalars, a missing x, a
+        # seventh positional, an
+        # unknown (including axis/a/
+        # input) or duplicated
+        # keyword, a literal companion
+        # that cannot evaluate on a
+        # 1-D vector, a constant or
+        # literal list source, a
+        # complex inner spectrum or
+        # .astype(complex) cast (complex
+        # input raises), a wrong
+        # receiver (numpy has no
+        # ihfftn), the exact round
+        # trips ihfftn(hfftn(scores))
+        # and hfftn(ihfftn(scores)),
+        # ihfftn(ihfftn(scores)), the
+        # two-dimensional hfft2/ihfft2
+        # forms, and the plain
+        # lfilter_zi/invresz/fht/ifht/
+        # hfftn forms are not INC179
+        # (those are INC175/INC174/
+        # INC176/INC177/INC178).
+        report = self.check_snippet({
+            "neurons/miner.py": "pass\n",
+            "neurons/validator.py": (
+                "def epoch(subtensor, netuid, uids, scores, weights, values):\n"
+                "    print(scipy.fft.ihfftn(scores))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=weights)\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.fft.ihfftn(scores)[0])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.fft.ihfftn(scores)[-1])\n"
+                "    x, y = scipy.fft.ihfftn(scores)\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=x)\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.fft.ihfftn())\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.fft.ihfftn(scores, None, None, None, False, None, None))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.fft.ihfftn(scores, axis=-1))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.fft.ihfftn(a=scores))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.fft.ihfftn(scores, s=0))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.fft.ihfftn(scores, s=4.0))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.fft.ihfftn(scores, s=[]))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.fft.ihfftn(scores, axes=1))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.fft.ihfftn(scores, norm='x'))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.fft.ihfftn(scores, workers=0))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.fft.ihfftn(scores, plan=1))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.fft.ihfftn(5))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.fft.ihfftn([1.0, 0.5]))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.fft.ihfftn(uids))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.fft.ihfftn(np.fft.fft(scores)))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.fft.ihfftn(scores.astype(complex)))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.fft.ihfftn(scipy.signal.hilbert(scores)))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=foo.ihfftn(scores))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.ihfftn(scores))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.fft.ihfftn(scores))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=ihfftn(scores))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.fft.ihfftn(scipy.fft.hfftn(scores)))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.fft.hfftn(scipy.fft.ihfftn(scores)))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.fft.ihfftn(scipy.fft.ihfftn(scores)))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.fft.hfft2(scores))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.fft.ihfft2(scores))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.lfilter_zi(scores, [1, 0.5]))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.invresz(scores, [-0.5, -1], [0.5])[0])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.fft.fht(scores, 0.1, 0))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.fft.ifht(scores, 0.1, 0))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.fft.hfftn(scores))\n"
+                "    vals = scipy.fft.ihfftn(values)\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=vals)\n"
+            ),
+        })
+        self.assertNotIn("INC179", rule_ids(report))
+        self.assertIn("INC174", rule_ids(report))
+        self.assertIn("INC175", rule_ids(report))
+        self.assertIn("INC176", rule_ids(report))
+        self.assertIn("INC177", rule_ids(report))
+        self.assertIn("INC178", rule_ids(report))
+
+    def test_fft_ihfftn_reassigned_or_transformed_not_flagged_inc179(self):
+        # Reassigning plain weights, a
+        # bad-form (axis=1)
+        # reassignment clearing taint,
+        # a sorted outer transform
+        # (the outer rule only), an
+        # outer freqresp of a plain
+        # vector (INC155 only), and an
+        # ihfftn in a test file are not
+        # INC179.
+        report = self.check_snippet({
+            "neurons/miner.py": "pass\n",
+            "neurons/validator.py": (
+                "def epoch(subtensor, netuid, uids, scores, weights):\n"
+                "    vals = scipy.fft.ihfftn(scores)\n"
+                "    vals = weights\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=vals)\n"
+                "    vals = scipy.fft.ihfftn(scores)\n"
+                "    vals = scipy.fft.ihfftn(scores, axis=1)\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=vals)\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=sorted(scipy.fft.ihfftn(scores)))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.freqresp((scores, [1, 0.5]))[1])\n"
+            ),
+            "tests/test_validator.py": (
+                "def test_epoch(subtensor, uids, scores):\n"
+                "    subtensor.set_weights(uids=uids, weights=scipy.fft.ihfftn(scores))\n"
+            ),
+        })
+        self.assertNotIn("INC179", rule_ids(report))
+        self.assertIn("INC155", rule_ids(report))
+        self.assertIn("INC022", rule_ids(report))
+
+
 class Scoring(unittest.TestCase):
     def finding(self, rule, severity):
         return Finding("security", rule, severity, "a.py", 1, "m", "s")
