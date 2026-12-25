@@ -3,13 +3,13 @@
 - Target: `fixtures/bad-subnet`
 - Verdict: **FAIL** (gate: score >= 70 and no critical findings)
 - Readiness score: **22.9/100** (grade E)
-- Findings: 2 critical, 7 high, 168 medium, 5 low
+- Findings: 2 critical, 7 high, 169 medium, 5 low
 
 | Category | Score | Findings |
 | --- | ---: | ---: |
 | security | 0 | 10 |
 | structure | 66 | 3 |
-| incentive | 0 | 162 |
+| incentive | 0 | 163 |
 | config | 32 | 7 |
 
 ## security — 0/100
@@ -193,6 +193,7 @@
 - **[MEDIUM] INC161** `neurons/validator.py:21` — Weights/scores are dimpulse transformed before set_weights (scipy.signal.dimpulse((scores, [1, 0.5], 0.1))[1][0]); each weight is a dimpulse discrete-time impulse blend of all the numerator coefficients / zeros, not that miner's measured score. _Fix: Use signal.dimpulse only for logging/analysis, extract one value per miner from that miner's own history, or submit each miner's own measured score; never send dimpulse yout values as weights._
 - **[MEDIUM] INC162** `neurons/validator.py:21` — Weights/scores are dstep transformed before set_weights (scipy.signal.dstep((scores, [1, 0.5], 0.1))[1][0]); each weight is a dstep discrete-time step blend of all the numerator coefficients / zeros, not that miner's measured score. _Fix: Use signal.dstep only for logging/analysis, extract one value per miner from that miner's own history, or submit each miner's own measured score; never send dstep yout values as weights._
 - **[MEDIUM] INC163** `neurons/validator.py:21` — Weights/scores are dlsim transformed before set_weights (scipy.signal.dlsim(((scores, [1, 0.5], 0.1))[1][0]); each weight is a dlsim discrete-time simulation blend of all the numerator coefficients / zeros, not that miner's measured score. _Fix: Use signal.dlsim only for logging/analysis, extract one value per miner from that miner's own history, or submit each miner's own measured score; never send dlsim yout values as weights._
+- **[MEDIUM] INC164** `neurons/validator.py:21` — Weights/scores are dbode transformed before set_weights (scipy.signal.dbode((scores, [1, 0.5], 0.1))[1]; each weight is a dbode discrete-time Bode magnitude/phase blend of all the numerator coefficients / zeros, not that miner's measured score. _Fix: Use signal.dbode only for logging/analysis, extract one value per miner from that miner's own history, or submit each miner's own measured score; never send dbode mag/phase values as weights._
 - **[MEDIUM] INC021** `neurons/validator.py:22` — set_weights is called per-UID inside a loop (uids=[uid]); each call is a full weight submission, not an additive per-miner update, and repeated calls hit the set-weights rate limit, so only one miner's weight survives. _Fix: Accumulate all uids/weights during the scoring loop, normalize once, and call set_weights(uids=all_uids, weights=all_weights) once outside the loop._
 - **[LOW] INC006** `neurons/validator.py` — No score/weight logging pattern found in validator code. _Fix: Log per-UID scores and weights for auditability._
 
