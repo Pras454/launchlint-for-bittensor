@@ -3,13 +3,13 @@
 - Target: `fixtures/bad-subnet`
 - Verdict: **FAIL** (gate: score >= 70 and no critical findings)
 - Readiness score: **22.9/100** (grade E)
-- Findings: 2 critical, 7 high, 197 medium, 5 low
+- Findings: 2 critical, 7 high, 198 medium, 5 low
 
 | Category | Score | Findings |
 | --- | ---: | ---: |
 | security | 0 | 10 |
 | structure | 66 | 3 |
-| incentive | 0 | 191 |
+| incentive | 0 | 192 |
 | config | 32 | 7 |
 
 ## security — 0/100
@@ -222,6 +222,7 @@
 - **[MEDIUM] INC190** `neurons/validator.py:21` — Weights/scores are log_softmax transformed before set_weights (scipy.special.log_softmax(scores); each weight is that miner's score minus the log-sum-exp of all the scores, so every weight is a negative log-probability, not that miner's measured score. _Fix: Use special.log_softmax only for logging/analysis, exponentiate it back to softmax probabilities, extract one value per miner from that miner's own history, or submit each miner's own measured score; never send log_softmax values as weights._
 - **[MEDIUM] INC191** `neurons/validator.py:21` — Weights/scores are log_expit transformed before set_weights (scipy.special.log_expit(scores); each weight is the log-sigmoid of that miner's score, so every weight is a negative log-probability, not that miner's measured score. _Fix: Use special.log_expit only for logging/analysis, exponentiate it back to expit probabilities, extract one value per miner from that miner's own history, or submit each miner's own measured score; never send log_expit values as weights._
 - **[MEDIUM] INC192** `neurons/validator.py:21` — Weights/scores are log_ndtr transformed before set_weights (scipy.special.log_ndtr(scores); each weight is the log normal-CDF of that miner's score, so every weight is a negative log-probability, not that miner's measured score. _Fix: Use special.log_ndtr only for logging/analysis, exponentiate it back to ndtr probabilities, extract one value per miner from that miner's own history, or submit each miner's own measured score; never send log_ndtr values as weights._
+- **[MEDIUM] INC193** `neurons/validator.py:21` — Weights/scores are digamma transformed before set_weights (scipy.special.digamma(scores); each weight is the digamma (psi) of that miner's score, so every weight is negative (or -inf at a zero score), not that miner's measured score. _Fix: Use special.digamma only for logging/analysis, exponentiate it back to positive values, extract one value per miner from that miner's own history, or submit each miner's own measured score; never send digamma values as weights._
 - **[MEDIUM] INC021** `neurons/validator.py:22` — set_weights is called per-UID inside a loop (uids=[uid]); each call is a full weight submission, not an additive per-miner update, and repeated calls hit the set-weights rate limit, so only one miner's weight survives. _Fix: Accumulate all uids/weights during the scoring loop, normalize once, and call set_weights(uids=all_uids, weights=all_weights) once outside the loop._
 - **[LOW] INC006** `neurons/validator.py` — No score/weight logging pattern found in validator code. _Fix: Log per-UID scores and weights for auditability._
 
