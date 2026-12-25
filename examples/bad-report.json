@@ -1432,6 +1432,14 @@
           "suggestion": "Use signal.bilinear only for logging/analysis, extract one value per miner from that miner's own history, or submit each miner's own measured score; never send bilinear b_z values as weights."
         },
         {
+          "rule_id": "INC167",
+          "severity": "medium",
+          "file": "neurons/validator.py",
+          "line": 21,
+          "message": "Weights/scores are tf2zpk transformed before set_weights (scipy.signal.tf2zpk(scores, [1, 0.5])[0]; each weight is a tf2zpk zero-pole-gain tf2zpk-conversion blend of all the numerator coefficients, not that miner's measured score.",
+          "suggestion": "Use signal.tf2zpk only for logging/analysis, extract one value per miner from that miner's own history, or submit each miner's own measured score; never send tf2zpk z values as weights."
+        },
+        {
           "rule_id": "INC021",
           "severity": "medium",
           "file": "neurons/validator.py",
@@ -1516,7 +1524,7 @@
   "summary": {
     "critical": 2,
     "high": 7,
-    "medium": 171,
+    "medium": 172,
     "low": 5
   }
 }
