@@ -1536,6 +1536,14 @@
           "suggestion": "Use fft.ihfftn only for logging/analysis, extract one value per miner from that miner's own history, or submit each miner's own measured score; never send ihfftn values as weights."
         },
         {
+          "rule_id": "INC180",
+          "severity": "medium",
+          "file": "neurons/validator.py",
+          "line": 21,
+          "message": "Weights/scores are fftshift transformed before set_weights (scipy.fft.fftshift(scores); each weight is a fftshift zero-frequency-centering cyclic shift transform blend of all the scores, not that miner's measured score.",
+          "suggestion": "Use fft.fftshift only for logging/analysis, extract one value per miner from that miner's own history, or submit each miner's own measured score; never send fftshift values as weights."
+        },
+        {
           "rule_id": "INC021",
           "severity": "medium",
           "file": "neurons/validator.py",
@@ -1620,7 +1628,7 @@
   "summary": {
     "critical": 2,
     "high": 7,
-    "medium": 184,
+    "medium": 185,
     "low": 5
   }
 }
