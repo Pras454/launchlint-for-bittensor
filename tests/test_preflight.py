@@ -39639,6 +39639,254 @@ class RuleSnippets(unittest.TestCase):
         self.assertIn("INC187", rule_ids(report))
         self.assertIn("INC188", rule_ids(report))
 
+    def test_special_log_softmax_weights_flagged_inc190(self):
+        # special.log_softmax
+        # log-probability vector of
+        # the scores sent as
+        # weights: exactly one
+        # medium INC190 at the
+        # first log_softmax line,
+        # across scipy.special/
+        # special/x=/axis/abs/real/
+        # power forms (log_softmax
+        # (x, axis=None) subtracts
+        # the log-sum-exp of all
+        # the scores: scores
+        # [0, .25, .5, .75, 1] map
+        # to all-negative
+        # [-2.17, -1.92, -1.67,
+        # -1.42, -1.17]), an
+        # inverse transform of the
+        # log_softmax vector, a
+        # log_softmax of an inner
+        # transform result, and a
+        # double log_softmax.
+        # Inner rules must not
+        # also fire.
+        report = self.check_snippet({
+            "neurons/miner.py": "pass\n",
+            "neurons/validator.py": (
+                "def epoch(subtensor, netuid, uids, scores, weights, shape):\n"
+                "    vals = scipy.special.log_softmax(scores)\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=vals)\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=special.log_softmax(weights))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.special.log_softmax(x=scores))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.special.log_softmax(scores, 0))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.special.log_softmax(scores, axis=-1))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.special.log_softmax(scores, axis=(0,)))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.abs(scipy.special.log_softmax(scores)))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.real(scipy.special.log_softmax(scores)))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.special.log_softmax(scores) ** 2)\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=normalize(scipy.special.log_softmax(scores)))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.square(scipy.special.log_softmax(scores)))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.special.log_softmax(np.square(scores)))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.special.log_softmax(np.abs(np.fft.fft(scores))))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.special.log_softmax(np.fft.fft(scores)))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.special.log_softmax(scipy.signal.hilbert(scores)))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.special.log_softmax(scores.astype(complex)))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.special.log_softmax(scores.astype(float)))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.special.log_softmax(scipy.signal.lfilter_zi(scores, [1, 0.5])))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.special.log_softmax(scipy.fft.dct(scores)))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.special.log_softmax(scipy.fft.fftshift(scores)))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.special.log_softmax(scipy.signal.square(scores)))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.special.log_softmax(scipy.signal.sawtooth(scores)))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.special.log_softmax(scipy.signal.gausspulse(scores)))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.special.log_softmax(scipy.signal.chirp(scores, 0, 1, 10)))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.special.log_softmax(scipy.signal.sweep_poly(scores, [5, 0])))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.special.log_softmax(scipy.signal.gauss_spline(scores, 3)))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.special.log_softmax(scipy.signal.bspline(scores, 3)))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.special.log_softmax(scipy.signal.qmf(scores)))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.special.log_softmax(scipy.special.log_softmax(scores)))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.special.log_softmax(scipy.fft.ihfftn(scores)))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.fft.ifft(scipy.special.log_softmax(scores)))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.minimum(scipy.special.log_softmax(scores), 1))\n"
+            ),
+        })
+        hits = [f for f in report.findings if f.rule_id == "INC190"]
+        self.assertEqual(len(hits), 1)
+        self.assertEqual(hits[0].severity, "medium")
+        self.assertEqual(hits[0].line, 2)
+        for rule in ("INC022", "INC024", "INC029", "INC030", "INC032",
+                     "INC033", "INC040", "INC042", "INC045", "INC047",
+                     "INC048", "INC049", "INC052", "INC054", "INC057",
+                     "INC064", "INC070", "INC072", "INC078", "INC087",
+                     "INC093", "INC097", "INC111", "INC112", "INC121",
+                     "INC122", "INC123", "INC124", "INC125", "INC126",
+                     "INC127", "INC128", "INC129", "INC130", "INC131",
+                     "INC132", "INC133", "INC134", "INC135", "INC136",
+                     "INC137", "INC138", "INC139", "INC140", "INC141",
+                     "INC142", "INC143", "INC144", "INC145", "INC146",
+                     "INC147", "INC148", "INC149", "INC150", "INC151",
+                     "INC152", "INC153", "INC154", "INC155", "INC157",
+                     "INC158", "INC159", "INC160", "INC161", "INC162",
+                     "INC163", "INC164", "INC165", "INC166", "INC167",
+                     "INC168", "INC169", "INC170", "INC171", "INC172",
+                     "INC173", "INC174", "INC175", "INC176", "INC177",
+                     "INC178", "INC179", "INC180", "INC181", "INC182",
+                     "INC183", "INC184", "INC185", "INC186", "INC187",
+                     "INC188", "INC189"):
+            self.assertNotIn(rule, rule_ids(report))
+
+    def test_special_log_softmax_bad_forms_not_flagged_inc190(self):
+        # log_softmax only for
+        # logging, one extracted
+        # entry, unpacked scalars,
+        # a missing x, a third
+        # positional, a bad literal
+        # axis (1/()/multi/list/
+        # float/bool raise or are
+        # degenerate), an unknown
+        # (including n/hk) or
+        # duplicated keyword, an
+        # astype(str/object/bool)
+        # cast (those inputs
+        # raise), exp(log_softmax)
+        # (exactly softmax, a
+        # normalization), a
+        # constant or literal list
+        # source, a wrong receiver
+        # (scipy.signal/scipy.fft/
+        # np have no log_softmax),
+        # and the plain fftshift/
+        # ifftshift/hfftn/ihfftn/
+        # sawtooth/square/
+        # gausspulse/chirp/
+        # sweep_poly/gauss_spline/
+        # bspline/qmf forms are
+        # not INC190 (those are
+        # INC180/INC181/INC178/
+        # INC179/INC182/INC183/
+        # INC184/INC185/INC186/
+        # INC187/INC188/INC189).
+        report = self.check_snippet({
+            "neurons/miner.py": "pass\n",
+            "neurons/validator.py": (
+                "def epoch(subtensor, netuid, uids, scores, weights, values):\n"
+                "    print(scipy.special.log_softmax(scores))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=weights)\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.special.log_softmax(scores)[0])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.special.log_softmax(scores)[-1])\n"
+                "    x, y = scipy.special.log_softmax(scores)\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=x)\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.special.log_softmax())\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.special.log_softmax(scores, 0, 1))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.special.log_softmax(scores, 1))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.special.log_softmax(scores, axis=()))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.special.log_softmax(scores, axis=(0, -1)))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.special.log_softmax(scores, axis=[0]))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.special.log_softmax(scores, axis=0.0))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.special.log_softmax(scores, axis=True))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.special.log_softmax(scores, n=3))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.special.log_softmax(scores, hk=scores))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.special.log_softmax(scores, x=scores))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.special.log_softmax(scores.astype(str)))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.special.log_softmax(scores.astype(object)))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.special.log_softmax(scores.astype(bool)))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.exp(scipy.special.log_softmax(scores)))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.special.softmax(scores))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.special.log_softmax(5))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.special.log_softmax([1.0, 0.5]))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.special.log_softmax(uids))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=foo.log_softmax(scores))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.log_softmax(scores))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.fft.log_softmax(scores))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=log_softmax(scores))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.square(scores))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.fft.fftshift(scores))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.fft.ifftshift(scores))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.fft.hfftn(scores))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.fft.ihfftn(scores))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.sawtooth(scores))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.square(scores))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.gausspulse(scores))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.chirp(scores, 0, 1, 10))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.sweep_poly(scores, [5, 0]))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.gauss_spline(scores, 3))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.bspline(scores, 3))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.qmf(scores))\n"
+                "    vals = scipy.special.log_softmax(values)\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=vals)\n"
+            ),
+        })
+        self.assertNotIn("INC190", rule_ids(report))
+        self.assertIn("INC178", rule_ids(report))
+        self.assertIn("INC179", rule_ids(report))
+        self.assertIn("INC180", rule_ids(report))
+        self.assertIn("INC181", rule_ids(report))
+        self.assertIn("INC182", rule_ids(report))
+        self.assertIn("INC183", rule_ids(report))
+        self.assertIn("INC184", rule_ids(report))
+        self.assertIn("INC185", rule_ids(report))
+        self.assertIn("INC186", rule_ids(report))
+        self.assertIn("INC187", rule_ids(report))
+        self.assertIn("INC188", rule_ids(report))
+        self.assertIn("INC189", rule_ids(report))
+
+    def test_special_log_softmax_reassigned_or_transformed_not_flagged_inc190(self):
+        # Reassigning plain
+        # weights, a bad-form
+        # reassignment clearing
+        # taint, exp of the
+        # log-probs assigned or
+        # direct (softmax), a
+        # sorted outer transform
+        # (the outer rule only),
+        # an outer fftshift/
+        # ifftshift/sawtooth/
+        # square/gausspulse/chirp/
+        # sweep_poly/gauss_spline/
+        # bspline/qmf of the
+        # log_softmax vector (the
+        # outer rule only), and a
+        # log_softmax in a test
+        # file are not INC190.
+        report = self.check_snippet({
+            "neurons/miner.py": "pass\n",
+            "neurons/validator.py": (
+                "def epoch(subtensor, netuid, uids, scores, weights):\n"
+                "    vals = scipy.special.log_softmax(scores)\n"
+                "    vals = weights\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=vals)\n"
+                "    vals = scipy.special.log_softmax(scores)\n"
+                "    vals = scipy.special.log_softmax(scores, 1)\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=vals)\n"
+                "    vals = np.exp(scipy.special.log_softmax(scores))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=vals)\n"
+                "    vals = scipy.special.log_softmax(scores)\n"
+                "    vals = np.exp(vals)\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=vals)\n"
+                "    vals = scipy.special.log_softmax(scores)\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.exp(vals))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=sorted(scipy.special.log_softmax(scores)))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.fft.fftshift(scipy.special.log_softmax(scores)))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.fft.ifftshift(scipy.special.log_softmax(scores)))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.sawtooth(scipy.special.log_softmax(scores)))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.square(scipy.special.log_softmax(scores)))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.gausspulse(scipy.special.log_softmax(scores)))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.chirp(scipy.special.log_softmax(scores), 0, 1, 10))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.sweep_poly(scipy.special.log_softmax(scores), [5, 0]))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.gauss_spline(scipy.special.log_softmax(scores), 3))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.bspline(scipy.special.log_softmax(scores), 3))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.qmf(scipy.special.log_softmax(scores)))\n"
+            ),
+            "tests/test_validator.py": (
+                "def test_epoch(subtensor, uids, scores):\n"
+                "    subtensor.set_weights(uids=uids, weights=scipy.special.log_softmax(scores))\n"
+            ),
+        })
+        self.assertNotIn("INC190", rule_ids(report))
+        self.assertIn("INC180", rule_ids(report))
+        self.assertIn("INC181", rule_ids(report))
+        self.assertIn("INC022", rule_ids(report))
+        self.assertIn("INC182", rule_ids(report))
+        self.assertIn("INC183", rule_ids(report))
+        self.assertIn("INC184", rule_ids(report))
+        self.assertIn("INC185", rule_ids(report))
+        self.assertIn("INC186", rule_ids(report))
+        self.assertIn("INC187", rule_ids(report))
+        self.assertIn("INC188", rule_ids(report))
+        self.assertIn("INC189", rule_ids(report))
+
 
 class Scoring(unittest.TestCase):
     def finding(self, rule, severity):

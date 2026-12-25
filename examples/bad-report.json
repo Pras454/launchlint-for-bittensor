@@ -1616,6 +1616,14 @@
           "suggestion": "Use signal.qmf only for logging/analysis, extract one value per miner from that miner's own history, or submit each miner's own measured score; never send qmf values as weights."
         },
         {
+          "rule_id": "INC190",
+          "severity": "medium",
+          "file": "neurons/validator.py",
+          "line": 21,
+          "message": "Weights/scores are log_softmax transformed before set_weights (scipy.special.log_softmax(scores); each weight is that miner's score minus the log-sum-exp of all the scores, so every weight is a negative log-probability, not that miner's measured score.",
+          "suggestion": "Use special.log_softmax only for logging/analysis, exponentiate it back to softmax probabilities, extract one value per miner from that miner's own history, or submit each miner's own measured score; never send log_softmax values as weights."
+        },
+        {
           "rule_id": "INC021",
           "severity": "medium",
           "file": "neurons/validator.py",
@@ -1700,7 +1708,7 @@
   "summary": {
     "critical": 2,
     "high": 7,
-    "medium": 194,
+    "medium": 195,
     "low": 5
   }
 }
