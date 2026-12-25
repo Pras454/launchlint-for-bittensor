@@ -1440,6 +1440,14 @@
           "suggestion": "Use signal.tf2zpk only for logging/analysis, extract one value per miner from that miner's own history, or submit each miner's own measured score; never send tf2zpk z values as weights."
         },
         {
+          "rule_id": "INC168",
+          "severity": "medium",
+          "file": "neurons/validator.py",
+          "line": 21,
+          "message": "Weights/scores are zpk2tf transformed before set_weights (scipy.signal.zpk2tf(scores, [-0.5], 1.0)[0]; each weight is a zpk2tf transfer-function zpk2tf-conversion blend of all the numerator coefficients, not that miner's measured score.",
+          "suggestion": "Use signal.zpk2tf only for logging/analysis, extract one value per miner from that miner's own history, or submit each miner's own measured score; never send zpk2tf b values as weights."
+        },
+        {
           "rule_id": "INC021",
           "severity": "medium",
           "file": "neurons/validator.py",
@@ -1524,7 +1532,7 @@
   "summary": {
     "critical": 2,
     "high": 7,
-    "medium": 172,
+    "medium": 173,
     "low": 5
   }
 }
