@@ -35759,6 +35759,188 @@ class RuleSnippets(unittest.TestCase):
         self.assertIn("INC022", rule_ids(report))
 
 
+
+    def test_signal_residue_weights_flagged_inc169(self):
+        # signal.residue r vector of
+        # the score numerator sent as
+        # weights: exactly one medium
+        # INC169 at the first residue
+        # line, across scipy.signal/
+        # signal/abs/real/power forms
+        # (residue(b, a, tol, rtype)
+        # returns the (r, p, k) tuple;
+        # only [0]/[-3] r or the first
+        # unpacked name is the
+        # residue-expansion blend of
+        # all the numerator
+        # coefficients; complex
+        # input evaluates), an
+        # inverse transform of the r
+        # vector, and a residue of an
+        # inner transform result.
+        # Inner rules must not also
+        # fire.
+        report = self.check_snippet({
+            "neurons/miner.py": "pass\n",
+            "neurons/validator.py": (
+                "def epoch(subtensor, netuid, uids, scores, weights, kernel, denom, tol):\n"
+                "    vals = scipy.signal.residue(scores, [1, 0.5])[0]\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=vals)\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=signal.residue(weights, [1, 0.5])[-3])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.residue(scores, denom)[0])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.residue(scores, [0, 1, 0.5], 0)[0])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.residue(b=scores, a=[1, 0.5], tol=1e-3, rtype='min')[0])\n"
+                "    rr, pp, kk = scipy.signal.residue(scores, [1, 0.5])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=rr)\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.abs(scipy.signal.residue(scores, [1, 0.5])[0]))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.real(scipy.signal.residue(scores, [1, 0.5])[0]))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.residue(scores, [1, 0.5])[0] ** 2)\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=normalize(scipy.signal.residue(scores, [1, 0.5])[0]))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.residue(np.fft.fft(scores), [1, 0.5])[0])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.residue(scores.astype(complex), [1, 0.5])[0])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.residue(scores.astype(str), [1, 0.5])[0])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.residue(scores, denom.astype(str), tol.astype(object))[0])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.residue(scipy.signal.zpk2tf(scores, [-0.5], 1.0)[0], [1, 0.5])[0])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.residue(scipy.signal.tf2zpk(scores, [1, 0.5])[0], [1, 0.5])[0])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.residue(scipy.signal.bilinear(scores, [1, 0.5])[0], [1, 0.5])[0])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.residue(scipy.signal.dfreqresp((scores, [1, 0.5], 0.1))[1], [1, 0.5])[0])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.residue(scipy.signal.freqresp((scores, [1, 0.5]))[1], [1, 0.5])[0])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.residue(scipy.signal.freqz(scores)[1], [1, 0.5])[0])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.residue(scipy.signal.residue(scores, [1, 0.5])[0], [1, 0.5])[0])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.fft.ifft(scipy.signal.residue(scores, [1, 0.5])[0]))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.minimum(scipy.signal.residue(scores, [1, 0.5])[0], 1))\n"
+            ),
+        })
+        hits = [f for f in report.findings if f.rule_id == "INC169"]
+        self.assertEqual(len(hits), 1)
+        self.assertEqual(hits[0].severity, "medium")
+        self.assertEqual(hits[0].line, 2)
+        for rule in ("INC022", "INC024", "INC030", "INC032", "INC033",
+                     "INC040", "INC042", "INC049", "INC052", "INC054",
+                     "INC057", "INC064", "INC070", "INC072", "INC078",
+                     "INC087", "INC097", "INC111", "INC112", "INC121",
+                     "INC122", "INC123", "INC124", "INC125", "INC126",
+                     "INC127", "INC128", "INC129", "INC130", "INC131",
+                     "INC132", "INC133", "INC134", "INC135", "INC136",
+                     "INC137", "INC138", "INC139", "INC140", "INC141",
+                     "INC142", "INC143", "INC144", "INC145", "INC146",
+                     "INC147", "INC148", "INC149", "INC150", "INC151",
+                     "INC152", "INC153", "INC154", "INC155",
+                     "INC157", "INC158", "INC159", "INC160", "INC161",
+                     "INC162", "INC163", "INC164", "INC165", "INC166",
+                     "INC167", "INC168"):
+            self.assertNotIn(rule, rule_ids(report))
+
+    def test_signal_residue_bad_forms_not_flagged_inc169(self):
+        # residue only for logging, the
+        # bare (r, p, k) tuple, its p/k
+        # elements, one entry,
+        # a missing b/a, a fifth
+        # positional, an unknown
+        # (including fs/dt/method/
+        # whole/z/p/k) or duplicated
+        # keyword, a literal a/tol/
+        # rtype that cannot evaluate
+        # or gives an empty r, a
+        # constant source, a wrong
+        # receiver, and the plain
+        # freqresp/dbode/dfreqresp/
+        # bilinear/tf2zpk/zpk2tf forms
+        # are not INC169 (those are
+        # INC155/INC164/INC165/
+        # INC166/INC167/INC168).
+        report = self.check_snippet({
+            "neurons/miner.py": "pass\n",
+            "neurons/validator.py": (
+                "def epoch(subtensor, netuid, uids, scores, weights, kernel, values):\n"
+                "    print(scipy.signal.residue(scores, [1, 0.5])[0])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=weights)\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.residue(scores, [1, 0.5]))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.residue(scores, [1, 0.5])[1])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.residue(scores, [1, 0.5])[-1])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.residue(scores, [1, 0.5])[0][-1])\n"
+                "    rr, pp, kk = scipy.signal.residue(scores, [1, 0.5])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=pp)\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.residue()[0])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.residue(scores)[0])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.residue(scores, [1, 0.5], 1e-3, 'avg', 1)[0])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.residue(scores, [1, 0.5], unknown=1)[0])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.residue(scores, [1, 0.5], fs=1)[0])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.residue(scores, [1, 0.5], 1e-3, tol=1)[0])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.residue(scores, [])[0])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.residue(scores, [0, 0])[0])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.residue(scores, [1])[0])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.residue(scores, [0, 1])[0])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.residue(scores, 1)[0])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.residue(scores, None)[0])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.residue(scores, ['a', 0.5])[0])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.residue(scores, [[1, 0.5]])[0])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.residue(scores, [[1], [0.5]])[0])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.residue(scores, [1, 0.5], None)[0])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.residue(scores, [1, 0.5], 'x')[0])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.residue(scores, [1, 0.5], [])[0])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.residue(scores, [1, 0.5], 1j)[0])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.residue(scores, [1, 0.5], rtype='x')[0])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.residue(scores, [1, 0.5], rtype=1)[0])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.residue(5, [1, 0.5])[0])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.residue(['a'], [1, 0.5])[0])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.residue([[1.0]], [1, 0.5])[0])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.residue([1.0, 0.5], [1, 0.5])[0])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.residue(uids, [1, 0.5])[0])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=foo.residue(scores, [1, 0.5])[0])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.residue(scores, [1, 0.5])[0])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.residue(scores, [1, 0.5])[0])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=residue(scores, [1, 0.5])[0])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.freqresp((scores, [1, 0.5]))[1])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.dbode((scores, [1, 0.5], 0.1))[1])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.dfreqresp((scores, [1, 0.5], 0.1))[1])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.bilinear(scores, [1, 0.5])[0])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.tf2zpk(scores, [1, 0.5])[0])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.zpk2tf(scores, [-0.5], 1.0)[0])\n"
+                "    vals = scipy.signal.residue(values, [1, 0.5])[0]\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=vals)\n"
+            ),
+        })
+        self.assertNotIn("INC169", rule_ids(report))
+        self.assertIn("INC155", rule_ids(report))
+        self.assertIn("INC164", rule_ids(report))
+        self.assertIn("INC165", rule_ids(report))
+        self.assertIn("INC166", rule_ids(report))
+        self.assertIn("INC167", rule_ids(report))
+        self.assertIn("INC168", rule_ids(report))
+
+    def test_signal_residue_reassigned_or_transformed_not_flagged_inc169(self):
+        # Reassigning plain weights, a
+        # bad-form (fs=1)
+        # reassignment clearing taint, a
+        # sorted outer transform (the
+        # outer rule only), an outer
+        # freqresp of a plain vector
+        # (INC155 only), and a residue
+        # in a test file are not INC169.
+        report = self.check_snippet({
+            "neurons/miner.py": "pass\n",
+            "neurons/validator.py": (
+                "def epoch(subtensor, netuid, uids, scores, weights, kernel):\n"
+                "    vals = scipy.signal.residue(scores, [1, 0.5])[0]\n"
+                "    vals = weights\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=vals)\n"
+                "    vals = scipy.signal.residue(scores, [1, 0.5])[0]\n"
+                "    vals = scipy.signal.residue(scores, [1, 0.5], fs=1)[0]\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=vals)\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=sorted(scipy.signal.residue(scores, [1, 0.5])[0]))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.freqresp((scores, [1, 0.5]))[1])\n"
+            ),
+            "tests/test_validator.py": (
+                "def test_epoch(subtensor, uids, scores):\n"
+                "    subtensor.set_weights(uids=uids, weights=scipy.signal.residue(scores, [1, 0.5])[0])\n"
+            ),
+        })
+        self.assertNotIn("INC169", rule_ids(report))
+        self.assertIn("INC155", rule_ids(report))
+        self.assertIn("INC022", rule_ids(report))
+
+
 class Scoring(unittest.TestCase):
     def finding(self, rule, severity):
         return Finding("security", rule, severity, "a.py", 1, "m", "s")
