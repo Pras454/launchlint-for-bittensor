@@ -3,13 +3,13 @@
 - Target: `fixtures/bad-subnet`
 - Verdict: **FAIL** (gate: score >= 70 and no critical findings)
 - Readiness score: **22.9/100** (grade E)
-- Findings: 2 critical, 7 high, 190 medium, 5 low
+- Findings: 2 critical, 7 high, 191 medium, 5 low
 
 | Category | Score | Findings |
 | --- | ---: | ---: |
 | security | 0 | 10 |
 | structure | 66 | 3 |
-| incentive | 0 | 184 |
+| incentive | 0 | 185 |
 | config | 32 | 7 |
 
 ## security — 0/100
@@ -215,6 +215,7 @@
 - **[MEDIUM] INC183** `neurons/validator.py:21` — Weights/scores are square transformed before set_weights (scipy.signal.square(scores); each weight is a square inverse zero-frequency-centering cyclic shift transform blend of all the scores, not that miner's measured score. _Fix: Use signal.square only for logging/analysis, extract one value per miner from that miner's own history, or submit each miner's own measured score; never send square values as weights._
 - **[MEDIUM] INC184** `neurons/validator.py:21` — Weights/scores are gausspulse transformed before set_weights (scipy.signal.gausspulse(scores); each weight is a gausspulse inverse zero-frequency-centering cyclic shift transform blend of all the scores, not that miner's measured score. _Fix: Use signal.gausspulse only for logging/analysis, extract one value per miner from that miner's own history, or submit each miner's own measured score; never send gausspulse values as weights._
 - **[MEDIUM] INC185** `neurons/validator.py:21` — Weights/scores are chirp transformed before set_weights (scipy.signal.chirp(scores); each weight is a chirp inverse zero-frequency-centering cyclic shift transform blend of all the scores, not that miner's measured score. _Fix: Use signal.chirp only for logging/analysis, extract one value per miner from that miner's own history, or submit each miner's own measured score; never send chirp values as weights._
+- **[MEDIUM] INC186** `neurons/validator.py:21` — Weights/scores are sweep_poly transformed before set_weights (scipy.signal.sweep_poly(scores); each weight is a sweep_poly inverse zero-frequency-centering cyclic shift transform blend of all the scores, not that miner's measured score. _Fix: Use signal.sweep_poly only for logging/analysis, extract one value per miner from that miner's own history, or submit each miner's own measured score; never send sweep_poly values as weights._
 - **[MEDIUM] INC021** `neurons/validator.py:22` — set_weights is called per-UID inside a loop (uids=[uid]); each call is a full weight submission, not an additive per-miner update, and repeated calls hit the set-weights rate limit, so only one miner's weight survives. _Fix: Accumulate all uids/weights during the scoring loop, normalize once, and call set_weights(uids=all_uids, weights=all_weights) once outside the loop._
 - **[LOW] INC006** `neurons/validator.py` — No score/weight logging pattern found in validator code. _Fix: Log per-UID scores and weights for auditability._
 

@@ -1584,6 +1584,14 @@
           "suggestion": "Use signal.chirp only for logging/analysis, extract one value per miner from that miner's own history, or submit each miner's own measured score; never send chirp values as weights."
         },
         {
+          "rule_id": "INC186",
+          "severity": "medium",
+          "file": "neurons/validator.py",
+          "line": 21,
+          "message": "Weights/scores are sweep_poly transformed before set_weights (scipy.signal.sweep_poly(scores); each weight is a sweep_poly inverse zero-frequency-centering cyclic shift transform blend of all the scores, not that miner's measured score.",
+          "suggestion": "Use signal.sweep_poly only for logging/analysis, extract one value per miner from that miner's own history, or submit each miner's own measured score; never send sweep_poly values as weights."
+        },
+        {
           "rule_id": "INC021",
           "severity": "medium",
           "file": "neurons/validator.py",
@@ -1668,7 +1676,7 @@
   "summary": {
     "critical": 2,
     "high": 7,
-    "medium": 190,
+    "medium": 191,
     "low": 5
   }
 }
