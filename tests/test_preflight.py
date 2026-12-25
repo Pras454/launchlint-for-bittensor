@@ -38599,6 +38599,202 @@ class RuleSnippets(unittest.TestCase):
         self.assertIn("INC022", rule_ids(report))
         self.assertIn("INC182", rule_ids(report))
 
+    def test_signal_chirp_weights_flagged_inc185(self):
+        # signal.chirp frequency-
+        # waveform vector of the
+        # scores sent as weights:
+        # exactly one medium INC184
+        # at the first chirp line,
+        # across scipy.signal/signal/
+        # abs/real/power forms
+        # (chirp(t, f0, t1, f1) returns
+        # a periodic waveform in
+        # [-1, 1] wrapping every 2pi,
+        # negative for ordinary 0..1
+        # scores; complex input
+        # raises, so magnitude/real
+        # inner forms fire), an
+        # inverse transform of the
+        # gausspulse vector, and a
+        # chirp of an inner real
+        # transform result. Inner
+        # rules must not also fire.
+        report = self.check_snippet({
+            "neurons/miner.py": "pass\n",
+            "neurons/validator.py": (
+                "def epoch(subtensor, netuid, uids, scores, weights, shape):\n"
+                "    vals = scipy.signal.chirp(scores, 0, 1, 10)\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=vals)\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=signal.chirp(weights, 0, 1, 10))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.chirp(t=scores, f0=0, t1=1, f1=10))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.chirp(scores, 0, 1, 10, 'quadratic', 90, False))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.chirp(scores, 1, 1, 10, method='logarithmic'))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.abs(scipy.signal.chirp(scores, 0, 1, 10)))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.real(scipy.signal.chirp(scores, 0, 1, 10)))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.chirp(scores, 0, 1, 10) ** 2)\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=normalize(scipy.signal.chirp(scores, 0, 1, 10)))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.chirp(np.abs(np.fft.fft(scores)), 0, 1, 10))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.chirp(scores.astype(float), 0, 1, 10))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.chirp(scipy.signal.lfilter_zi(scores, [1, 0.5]), 0, 1, 10))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.chirp(scipy.fft.ifht(scores, 0.1, 0), 0, 1, 10))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.chirp(scipy.fft.fht(scores, 0.1, 0), 0, 1, 10))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.chirp(scipy.fft.hfftn(scores), 0, 1, 10))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.chirp(scipy.fft.dct(scores), 0, 1, 10))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.chirp(scipy.fft.fftshift(scores), 0, 1, 10))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.chirp(scipy.fft.ifftshift(scores), 0, 1, 10))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.chirp(scipy.signal.chirp(scores, 0, 1, 10), 0, 1, 10))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.fft.ifft(scipy.signal.chirp(scores, 0, 1, 10)))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.minimum(scipy.signal.chirp(scores, 0, 1, 10), 1))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.chirp(scipy.signal.gausspulse(scores), 0, 1, 10))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.chirp(scipy.signal.square(scores), 0, 1, 10))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.chirp(scores.astype(complex), 0, 1, 10))\n"
+            ),
+        })
+        hits = [f for f in report.findings if f.rule_id == "INC185"]
+        self.assertEqual(len(hits), 1)
+        self.assertEqual(hits[0].severity, "medium")
+        self.assertEqual(hits[0].line, 2)
+        for rule in ("INC022", "INC024", "INC029", "INC030", "INC032",
+                     "INC033", "INC040", "INC042", "INC045", "INC047",
+                     "INC048", "INC049", "INC052", "INC054", "INC057",
+                     "INC064", "INC070", "INC072", "INC078", "INC087",
+                     "INC093", "INC097", "INC111", "INC112", "INC121",
+                     "INC122", "INC123", "INC124", "INC125", "INC126",
+                     "INC127", "INC128", "INC129", "INC130", "INC131",
+                     "INC132", "INC133", "INC134", "INC135", "INC136",
+                     "INC137", "INC138", "INC139", "INC140", "INC141",
+                     "INC142", "INC143", "INC144", "INC145", "INC146",
+                     "INC147", "INC148", "INC149", "INC150", "INC151",
+                     "INC152", "INC153", "INC154", "INC155", "INC157",
+                     "INC158", "INC159", "INC160", "INC161", "INC162",
+                     "INC163", "INC164", "INC165", "INC166", "INC167",
+                     "INC168", "INC169", "INC170", "INC171", "INC172",
+                     "INC173", "INC174", "INC175", "INC176", "INC177",
+                     "INC178", "INC179", "INC180", "INC181", "INC183", "INC184"):
+            self.assertNotIn(rule, rule_ids(report))
+
+    def test_signal_chirp_bad_forms_not_flagged_inc185(self):
+        # chirp only for logging,
+        # one extracted entry,
+        # unpacked scalars, a missing
+        # t, a third positional, an
+        # unknown (including a/x/
+        # axis) or duplicated
+        # keyword, a literal fc
+        # that is not a real number
+        # in [0, 1] (outside gives an
+        # all-NaN vector, str/None/
+        # list fc is not the
+        # provable scalar form), a
+        # constant or literal list
+        # source, a wrong receiver
+        # (scipy.fft/np have no
+        # gausspulse), a complex inner
+        # spectrum or astype(complex/
+        # object/str) cast (complex/
+        # object/str input raises),
+        # and the plain fftshift/
+        # ifftshift/hfftn/ihfftn
+        # forms are not INC184 (those
+        # are INC180/INC181/INC178/
+        # INC179).
+        report = self.check_snippet({
+            "neurons/miner.py": "pass\n",
+            "neurons/validator.py": (
+                "def epoch(subtensor, netuid, uids, scores, weights, values):\n"
+                "    print(scipy.signal.chirp(scores, 0, 1, 10))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=weights)\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.chirp(scores, 0, 1, 10)[0])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.chirp(scores, 0, 1, 10)[-1])\n"
+                "    x, y = scipy.signal.chirp(scores, 0, 1, 10)\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=x)\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.chirp(scores))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.chirp(scores, 0, 1, 10, 'linear', 0, True, True))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.chirp(scores, 0, 1, 10, axis=-1))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.chirp(a=scores, f0=0, t1=1, f1=10))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.chirp(x=scores, f0=0, t1=1, f1=10))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.chirp(scores, 0, 0, 10))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.chirp(scores, 'x', 1, 10))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.chirp(scores, None, 1, 10))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.chirp(scores, 0, 1, 10, method='bad'))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.chirp(scores, [0], 1, 10))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.chirp(5, 0, 1, 10))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.chirp([1.0, 0.5], 0, 1, 10))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.chirp(uids, 0, 1, 10))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=foo.chirp(scores, 0, 1, 10))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.fft.chirp(scores, 0, 1, 10))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.square(scores))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=chirp(scores, 0, 1, 10))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.chirp(scores.astype(object), 0, 1, 10))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.chirp(scores, 0, 1, 10, method='logarithmic'))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.chirp(scores, 1, 1, 0, method='hyperbolic'))\n"
+                                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.chirp(scores.astype(str), 0, 1, 10))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.chirp(scores, 0, 1, 10, phi='x'))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.fft.fftshift(scores))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.fft.ifftshift(scores))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.fft.hfftn(scores))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.fft.ihfftn(scores))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.sawtooth(scores))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.square(scores))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.gausspulse(scores))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.square(scores))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.chirp(scores, 0, 1, 10, method='Linear'))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.chirp(scores, 0, 1, 10, duty=0.5))\n"
+                "    vals = scipy.signal.chirp(values, 0, 1, 10)\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=vals)\n"
+            ),
+        })
+        self.assertNotIn("INC185", rule_ids(report))
+        self.assertIn("INC178", rule_ids(report))
+        self.assertIn("INC179", rule_ids(report))
+        self.assertIn("INC180", rule_ids(report))
+        self.assertIn("INC181", rule_ids(report))
+        self.assertIn("INC182", rule_ids(report))
+        self.assertIn("INC183", rule_ids(report))
+        self.assertIn("INC184", rule_ids(report))
+        self.assertIn("INC183", rule_ids(report))
+        self.assertIn("INC184", rule_ids(report))
+
+    def test_signal_chirp_reassigned_or_transformed_not_flagged_inc185(self):
+        # Reassigning plain weights, a
+        # bad-form (fc outside
+        # [0, 1]) reassignment
+        # clearing taint, a sorted
+        # outer transform (the outer
+        # rule only), an outer
+        # fftshift/ifftshift of the
+        # gausspulse vector (INC180/
+        # INC181 only), and a gausspulse
+        # in a test file are not
+        # INC184.
+        report = self.check_snippet({
+            "neurons/miner.py": "pass\n",
+            "neurons/validator.py": (
+                "def epoch(subtensor, netuid, uids, scores, weights):\n"
+                "    vals = scipy.signal.chirp(scores, 0, 1, 10)\n"
+                "    vals = weights\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=vals)\n"
+                "    vals = scipy.signal.chirp(scores, 0, 1, 10)\n"
+                "    vals = scipy.signal.chirp(scores, 0, 0, 10)\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=vals)\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=sorted(scipy.signal.chirp(scores, 0, 1, 10)))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.fft.fftshift(scipy.signal.chirp(scores, 0, 1, 10)))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.fft.ifftshift(scipy.signal.chirp(scores, 0, 1, 10)))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.sawtooth(scipy.signal.chirp(scores, 0, 1, 10)))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.square(scipy.signal.chirp(scores, 0, 1, 10)))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.gausspulse(scipy.signal.chirp(scores, 0, 1, 10)))\n"
+            ),
+            "tests/test_validator.py": (
+                "def test_epoch(subtensor, uids, scores):\n"
+                "    subtensor.set_weights(uids=uids, weights=scipy.signal.chirp(scores, 0, 1, 10))\n"
+            ),
+        })
+        self.assertNotIn("INC185", rule_ids(report))
+        self.assertIn("INC180", rule_ids(report))
+        self.assertIn("INC181", rule_ids(report))
+        self.assertIn("INC022", rule_ids(report))
+        self.assertIn("INC182", rule_ids(report))
+
 
 class Scoring(unittest.TestCase):
     def finding(self, rule, severity):
