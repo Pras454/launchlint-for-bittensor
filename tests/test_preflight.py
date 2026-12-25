@@ -35034,6 +35034,211 @@ class RuleSnippets(unittest.TestCase):
 
 
 
+    def test_signal_dfreqresp_weights_flagged_inc165(self):
+        # signal.dfreqresp h vector of the
+        # score numerator coefficients /
+        # zeros sent as weights: exactly
+        # one medium INC165 at the first
+        # dfreqresp line, across
+        # scipy.signal/signal/3-element/
+        # 4-element/positional w/abs/
+        # real/power forms
+        # (dfreqresp(system, w=None,
+        # n=10000, whole=False) returns
+        # the (w, h) tuple; only
+        # [1]/[-1] h or the second
+        # unpacked name is the
+        # frequency-response blend of
+        # all the numerator coefficients /
+        # zeros; complex input is
+        # supported), an inverse
+        # transform of the h vector, and a
+        # dfreqresp of an inner transform
+        # result. Inner rules must not
+        # also fire.
+        report = self.check_snippet({
+            "neurons/miner.py": "pass\n",
+            "neurons/validator.py": (
+                "def epoch(subtensor, netuid, uids, scores, weights, kernel, denom, poles, gain, freqs, fs):\n"
+                "    vals = scipy.signal.dfreqresp((scores, [1, 0.5], 0.1))[1]\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=vals)\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=signal.dfreqresp((weights, [0.5], 1, 0.1), w=[0, 1.0])[-1])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.dfreqresp((scores, [1, 0.5], 0.1), whole=True)[1])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.dfreqresp((scores, [1, 0.5], 0.1), None, 64, True)[1])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.dfreqresp([scores, [1, 0.2], 0.1], 64)[1])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.dfreqresp((scores, [1, 0.5], 0.1), None, 64)[1])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.dfreqresp(system=(scores, [1, 0.5], 0.1))[1])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.dfreqresp((scores, denom, 0.1))[1])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.dfreqresp((scores, poles, gain, 0.1))[1])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.dfreqresp((scores, [1, 0.5], 0.1), w=[0, 1.0], n='a')[1])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.dfreqresp((scores, [1, 0.5], 0.1), w=None, n=64)[1])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.dfreqresp((scores, 1.0, 0.1))[1])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.dfreqresp((scores, [], 1, 0.1))[1])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.dfreqresp((scores, [0.5], [5], 0.1))[1])\n"
+                "    w, h = scipy.signal.dfreqresp((scores, [1, 0.5], 0.1))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=h)\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.abs(scipy.signal.dfreqresp((scores, [1, 0.5], 0.1))[1]))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.real(scipy.signal.dfreqresp((scores, [1, 0.5], 0.1))[1]))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.dfreqresp((scores, [1, 0.5], 0.1))[1] ** 2)\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=normalize(scipy.signal.dfreqresp((scores, [1, 0.5], 0.1))[1]))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.dfreqresp((np.fft.fft(scores), [1, 0.5], 0.1))[1])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.dfreqresp((scores.astype(complex), [1, 0.5], 0.1))[1])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.dfreqresp((scores, denom.astype(object), 0.1))[1])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.dfreqresp((scipy.signal.freqs(scores, [1, 0.5])[1], [1, 0.5], 0.1))[1])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.dfreqresp((scipy.signal.freqresp((scores, [1, 0.5]))[1], [1, 0.5], 0.1))[1])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.dfreqresp((scipy.signal.freqs_zpk(scores, [0.5], 1)[1], [1, 0.5], 0.1))[1])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.dfreqresp((scipy.signal.group_delay((scores, [1]))[1], [1, 0.5], 0.1))[1])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.dfreqresp((scipy.signal.freqz_zpk(scores, [0.5], 1)[1], [1, 0.5], 0.1))[1])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.dfreqresp((scipy.signal.sosfreqz(scores)[1], [1, 0.5], 0.1))[1])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.dfreqresp((scipy.signal.freqz(scores)[1], [1, 0.5], 0.1))[1])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.dfreqresp((scipy.signal.dfreqresp((scores, [1, 0.5], 0.1))[1], [1, 0.5], 0.1))[1])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.dfreqresp((scipy.signal.dbode((scores, [1, 0.5], 0.1))[1], [1, 0.5], 0.1))[1])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.dfreqresp((scipy.signal.dlsim((scores, [1, 0.5], 0.1), [1, 1, 1])[1], [1, 0.5], 0.1))[1])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.dfreqresp((scipy.signal.istft(scores)[1], [1, 0.5], 0.1))[1])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.dfreqresp((scipy.signal.deconvolve(scores, kernel)[0], [1, 0.5], 0.1))[1])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.fft.ifft(scipy.signal.dfreqresp((scores, [1, 0.5], 0.1))[1]))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.minimum(scipy.signal.dfreqresp((scores, [1, 0.5], 0.1))[1], 1))\n"
+            ),
+        })
+        hits = [f for f in report.findings if f.rule_id == "INC165"]
+        self.assertEqual(len(hits), 1)
+        self.assertEqual(hits[0].severity, "medium")
+        self.assertEqual(hits[0].line, 2)
+        for rule in ("INC022", "INC024", "INC030", "INC032", "INC033",
+                     "INC040", "INC042", "INC049", "INC052", "INC054",
+                     "INC057", "INC064", "INC070", "INC072", "INC078",
+                     "INC087", "INC097", "INC111", "INC112", "INC121",
+                     "INC122", "INC123", "INC124", "INC125", "INC126",
+                     "INC127", "INC128", "INC129", "INC130", "INC131",
+                     "INC132", "INC133", "INC134", "INC135", "INC136",
+                     "INC137", "INC138", "INC139", "INC140", "INC141",
+                     "INC142", "INC143", "INC144", "INC145", "INC146",
+                     "INC147", "INC148", "INC149", "INC150", "INC151",
+                     "INC152", "INC153", "INC154", "INC155",
+                     "INC157", "INC158", "INC159", "INC160", "INC161",
+                     "INC162", "INC163", "INC164"):
+            self.assertNotIn(rule, rule_ids(report))
+
+    def test_signal_dfreqresp_bad_forms_not_flagged_inc165(self):
+        # dfreqresp only for logging, the
+        # bare (w, h) tuple, its
+        # w element [0]/[-2], one entry, a
+        # missing system, a fifth
+        # positional, an unknown
+        # (including fs/plot/worN)
+        # or duplicated keyword, a
+        # non-literal or 1/2/5-element
+        # system, a literal effective
+        # w/n int count <= 0 or
+        # str/empty/nested list, a
+        # literal den/poles/gain that
+        # cannot evaluate, a constant
+        # source, an astype(str) cast
+        # (or a source astype(object) /
+        # poles astype(str) cast), a wrong
+        # receiver, and the plain freqresp
+        # form are not INC165 (the plain
+        # freqresp form is INC155).
+        report = self.check_snippet({
+            "neurons/miner.py": "pass\n",
+            "neurons/validator.py": (
+                "def epoch(subtensor, netuid, uids, scores, weights, kernel, values, system, poles, times, freqs):\n"
+                "    print(scipy.signal.dfreqresp((scores, [1, 0.5], 0.1))[1])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=weights)\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.dfreqresp((scores, [1, 0.5], 0.1)))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.dfreqresp((scores, [1, 0.5], 0.1))[0])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.dfreqresp((scores, [1, 0.5], 0.1))[-2])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.dfreqresp((scores, [1, 0.5], 0.1))[2])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.dfreqresp((scores, [1, 0.5], 0.1))[1][-1])\n"
+                "    w, h = scipy.signal.dfreqresp((scores, [1, 0.5], 0.1))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=w)\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.dfreqresp())\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.dfreqresp(scores)[1])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.dfreqresp(system)[1])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.dfreqresp((scores,))[1])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.dfreqresp((scores, [1], [1], [0], 0.1))[1])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.dfreqresp((scores, [1, 0.5], 0.1), None, 64, True, 1)[1])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.dfreqresp((scores, [1, 0.5], 0.1), unknown=1)[1])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.dfreqresp((scores, [1, 0.5], 0.1), None, 64, True, whole=False)[1])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.dfreqresp((scores, [1, 0.5], 0.1), fs=1.0)[1])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.dfreqresp((scores, [1, 0.5], 0.1), plot=None)[1])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.dfreqresp((scores, [1, 0.5], 0.1), worN=64)[1])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.dfreqresp((scores, [1, 0.5], 0.1), w=0)[1])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.dfreqresp((scores, [1, 0.5], 0.1), w=-1)[1])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.dfreqresp((scores, [1, 0.5], 0.1), w='a')[1])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.dfreqresp((scores, [1, 0.5], 0.1), w=[])[1])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.dfreqresp((scores, [1, 0.5], 0.1), w=[[]])[1])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.dfreqresp((scores, [1, 0.5], 0.1), w=None, n='a')[1])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.dfreqresp((scores, 'a', 0.1))[1])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.dfreqresp((scores, None, 0.1))[1])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.dfreqresp((scores, 0, 0.1))[1])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.dfreqresp((scores, [], 0.1))[1])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.dfreqresp((scores, [0, 0], 0.1))[1])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.dfreqresp((scores, ['a'], 0.1))[1])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.dfreqresp((scores, [None], 0.1))[1])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.dfreqresp((scores, [[1.0]], 0.1))[1])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.dfreqresp((scores, [0.5], 'a', 0.1))[1])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.dfreqresp((scores, [0.5], [], 0.1))[1])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.dfreqresp((scores, [0.5], [5, 6], 0.1))[1])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.dfreqresp((5, [1, 0.5], 0.1))[1])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.dfreqresp((None, [1, 0.5], 0.1))[1])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.dfreqresp((['a'], [1, 0.5], 0.1))[1])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.dfreqresp(([[1.0]], [1, 0.5], 0.1))[1])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.dfreqresp(([1.0, 0.5], [1, 0.5], 0.1))[1])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.dfreqresp((scores.astype(str), [1, 0.5], 0.1))[1])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.dfreqresp((scores.astype(object), [1, 0.5], 0.1))[1])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.dfreqresp((scores.astype(object), [0.5], 1, 0.1))[1])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.dfreqresp((scores, poles.astype(str), 1, 0.1))[1])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.dfreqresp((uids, [1, 0.5], 0.1))[1])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=foo.dfreqresp((scores, [1, 0.5], 0.1))[1])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.dfreqresp((scores, [1, 0.5], 0.1))[1])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.dfreqresp((scores, [1, 0.5], 0.1))[1])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=dfreqresp((scores, [1, 0.5], 0.1))[1])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.freqresp((scores, [1, 0.5]))[1])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.dlsim((scores, [1, 0.5], 0.1), [1, 1, 1])[1])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.dbode((scores, [1, 0.5], 0.1))[1])\n"
+                "    vals = scipy.signal.dfreqresp((values, [1, 0.5], 0.1))[1]\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=vals)\n"
+            ),
+        })
+        self.assertNotIn("INC165", rule_ids(report))
+        self.assertIn("INC155", rule_ids(report))
+        self.assertIn("INC163", rule_ids(report))
+        self.assertIn("INC164", rule_ids(report))
+
+    def test_signal_dfreqresp_reassigned_or_transformed_not_flagged_inc165(self):
+        # Reassigning plain weights, a
+        # bad-form (fs=1.0)
+        # reassignment clearing taint, a
+        # sorted outer transform (the
+        # outer rule only), an outer
+        # freqresp of a plain vector
+        # (INC155 only), and a dfreqresp
+        # in a test file are not INC165.
+        report = self.check_snippet({
+            "neurons/miner.py": "pass\n",
+            "neurons/validator.py": (
+                "def epoch(subtensor, netuid, uids, scores, weights, kernel, times, freqs):\n"
+                "    vals = scipy.signal.dfreqresp((scores, [1, 0.5], 0.1))[1]\n"
+                "    vals = weights\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=vals)\n"
+                "    vals = scipy.signal.dfreqresp((scores, [1, 0.5], 0.1))[1]\n"
+                "    vals = scipy.signal.dfreqresp((scores, [1, 0.5], 0.1), fs=1.0)[1]\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=vals)\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=sorted(scipy.signal.dfreqresp((scores, [1, 0.5], 0.1))[1]))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.freqresp((scores, [1, 0.5]))[1])\n"
+            ),
+            "tests/test_validator.py": (
+                "def test_epoch(subtensor, uids, scores):\n"
+                "    subtensor.set_weights(uids=uids, weights=scipy.signal.dfreqresp((scores, [1, 0.5], 0.1))[1])\n"
+            ),
+        })
+        self.assertNotIn("INC165", rule_ids(report))
+        self.assertIn("INC155", rule_ids(report))
+        self.assertIn("INC022", rule_ids(report))
+
+
+
 class Scoring(unittest.TestCase):
     def finding(self, rule, severity):
         return Finding("security", rule, severity, "a.py", 1, "m", "s")
