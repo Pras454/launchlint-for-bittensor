@@ -1520,6 +1520,14 @@
           "suggestion": "Use fft.ifht only for logging/analysis, extract one value per miner from that miner's own history, or submit each miner's own measured score; never send ifht values as weights."
         },
         {
+          "rule_id": "INC178",
+          "severity": "medium",
+          "file": "neurons/validator.py",
+          "line": 21,
+          "message": "Weights/scores are hfftn transformed before set_weights (scipy.fft.hfftn(scores); each weight is an hfftn n-dimensional Hermitian FFT transform blend of all the scores, not that miner's measured score.",
+          "suggestion": "Use fft.hfftn only for logging/analysis, extract one value per miner from that miner's own history, or submit each miner's own measured score; never send hfftn values as weights."
+        },
+        {
           "rule_id": "INC021",
           "severity": "medium",
           "file": "neurons/validator.py",
@@ -1604,7 +1612,7 @@
   "summary": {
     "critical": 2,
     "high": 7,
-    "medium": 182,
+    "medium": 183,
     "low": 5
   }
 }
