@@ -1456,6 +1456,14 @@
           "suggestion": "Use signal.residue only for logging/analysis, extract one value per miner from that miner's own history, or submit each miner's own measured score; never send residue r values as weights."
         },
         {
+          "rule_id": "INC170",
+          "severity": "medium",
+          "file": "neurons/validator.py",
+          "line": 21,
+          "message": "Weights/scores are residuez transformed before set_weights (scipy.signal.residuez(scores, [1, 0.5])[0]; each weight is a residuez partial-fraction residuez-expansion blend of all the numerator coefficients, not that miner's measured score.",
+          "suggestion": "Use signal.residuez only for logging/analysis, extract one value per miner from that miner's own history, or submit each miner's own measured score; never send residuez r values as weights."
+        },
+        {
           "rule_id": "INC021",
           "severity": "medium",
           "file": "neurons/validator.py",
@@ -1540,7 +1548,7 @@
   "summary": {
     "critical": 2,
     "high": 7,
-    "medium": 174,
+    "medium": 175,
     "low": 5
   }
 }
