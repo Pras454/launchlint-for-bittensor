@@ -34831,6 +34831,209 @@ class RuleSnippets(unittest.TestCase):
         self.assertNotIn("INC163", rule_ids(report))
         self.assertIn("INC156", rule_ids(report))
         self.assertIn("INC022", rule_ids(report))
+    def test_signal_dbode_weights_flagged_inc164(self):
+        # signal.dbode mag/phase vector of the
+        # score numerator coefficients /
+        # zeros sent as weights: exactly
+        # one medium INC164 at the first
+        # dbode line, across
+        # scipy.signal/signal/3-element/
+        # 4-element/positional w/abs/
+        # real/power forms
+        # (dbode(system, w=None,
+        # n=100) returns the (w, mag,
+        # phase) tuple; only [1]/[-2]
+        # mag or [2]/[-1] phase or the
+        # second/third unpacked name is
+        # the Bode magnitude/phase blend of
+        # all the numerator coefficients /
+        # zeros; complex input is
+        # supported), an inverse
+        # transform of the mag/phase vector, and a
+        # dbode of an inner transform
+        # result. Inner rules must not
+        # also fire.
+        report = self.check_snippet({
+            "neurons/miner.py": "pass\n",
+            "neurons/validator.py": (
+                "def epoch(subtensor, netuid, uids, scores, weights, kernel, denom, poles, gain, freqs, fs):\n"
+                "    vals = scipy.signal.dbode((scores, [1, 0.5], 0.1))[1]\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=vals)\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=signal.dbode((weights, [0.5], 1, 0.1), w=[0, 1.0])[-1])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.dbode((scores, [1, 0.5], 0.1))[2])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.dbode((scores, [1, 0.5], 0.1))[-2])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.dbode([scores, [1, 0.2], 0.1], 64)[1])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.dbode((scores, [1, 0.5], 0.1), None, 64)[1])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.dbode(system=(scores, [1, 0.5], 0.1))[1])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.dbode((scores, denom, 0.1))[1])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.dbode((scores, poles, gain, 0.1))[1])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.dbode((scores, [1, 0.5], 0.1), w=[0, 1.0], n='a')[1])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.dbode((scores, [1, 0.5], 0.1), w=None, n=64)[1])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.dbode((scores, 1.0, 0.1))[1])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.dbode((scores, [], 1, 0.1))[1])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.dbode((scores, [0.5], [5], 0.1))[1])\n"
+                "    w, mag, phase = scipy.signal.dbode((scores, [1, 0.5], 0.1))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=mag)\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=phase)\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.abs(scipy.signal.dbode((scores, [1, 0.5], 0.1))[1]))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.real(scipy.signal.dbode((scores, [1, 0.5], 0.1))[1]))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.dbode((scores, [1, 0.5], 0.1))[1] ** 2)\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=normalize(scipy.signal.dbode((scores, [1, 0.5], 0.1))[1]))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.dbode((np.fft.fft(scores), [1, 0.5], 0.1))[1])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.dbode((scores.astype(complex), [1, 0.5], 0.1))[1])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.dbode((scores, denom.astype(object), 0.1))[1])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.dbode((scipy.signal.freqs(scores, [1, 0.5])[1], [1, 0.5], 0.1))[1])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.dbode((scipy.signal.freqresp((scores, [1, 0.5]))[1], [1, 0.5], 0.1))[1])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.dbode((scipy.signal.freqs_zpk(scores, [0.5], 1)[1], [1, 0.5], 0.1))[1])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.dbode((scipy.signal.group_delay((scores, [1]))[1], [1, 0.5], 0.1))[1])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.dbode((scipy.signal.freqz_zpk(scores, [0.5], 1)[1], [1, 0.5], 0.1))[1])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.dbode((scipy.signal.sosfreqz(scores)[1], [1, 0.5], 0.1))[1])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.dbode((scipy.signal.freqz(scores)[1], [1, 0.5], 0.1))[1])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.dbode((scipy.signal.dbode((scores, [1, 0.5], 0.1))[1], [1, 0.5], 0.1))[1])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.dbode((scipy.signal.dlsim((scores, [1, 0.5], 0.1), [1, 1, 1])[1], [1, 0.5], 0.1))[1])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.dbode((scipy.signal.istft(scores)[1], [1, 0.5], 0.1))[1])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.dbode((scipy.signal.deconvolve(scores, kernel)[0], [1, 0.5], 0.1))[1])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.fft.ifft(scipy.signal.dbode((scores, [1, 0.5], 0.1))[1]))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.minimum(scipy.signal.dbode((scores, [1, 0.5], 0.1))[1], 1))\n"
+            ),
+        })
+        hits = [f for f in report.findings if f.rule_id == "INC164"]
+        self.assertEqual(len(hits), 1)
+        self.assertEqual(hits[0].severity, "medium")
+        self.assertEqual(hits[0].line, 2)
+        for rule in ("INC022", "INC024", "INC030", "INC032", "INC033",
+                     "INC040", "INC042", "INC049", "INC052", "INC054",
+                     "INC057", "INC064", "INC070", "INC072", "INC078",
+                     "INC087", "INC097", "INC111", "INC112", "INC121",
+                     "INC122", "INC123", "INC124", "INC125", "INC126",
+                     "INC127", "INC128", "INC129", "INC130", "INC131",
+                     "INC132", "INC133", "INC134", "INC135", "INC136",
+                     "INC137", "INC138", "INC139", "INC140", "INC141",
+                     "INC142", "INC143", "INC144", "INC145", "INC146",
+                     "INC147", "INC148", "INC149", "INC150", "INC151",
+                     "INC152", "INC153", "INC154", "INC155",
+                     "INC157", "INC158", "INC159", "INC160", "INC161",
+                     "INC162", "INC163"):
+            self.assertNotIn(rule, rule_ids(report))
+
+    def test_signal_dbode_bad_forms_not_flagged_inc164(self):
+        # dbode only for logging, the
+        # bare (w, mag, phase) tuple, its
+        # w element [0]/[-3], one entry, a
+        # missing system, a fourth
+        # positional, an unknown
+        # (including whole/fs/plot/worN)
+        # or duplicated keyword, a
+        # non-literal or 1/2/5-element
+        # system, a literal effective
+        # w/n int count <= 0 or
+        # str/empty/nested list, a
+        # literal den/poles/gain/dt that
+        # cannot evaluate, a constant
+        # source, an astype(str) cast
+        # (or a source/poles/gain
+        # astype(object) cast), a wrong
+        # receiver, and the plain freqresp
+        # form are not INC164 (the plain
+        # freqresp form is INC155).
+        report = self.check_snippet({
+            "neurons/miner.py": "pass\n",
+            "neurons/validator.py": (
+                "def epoch(subtensor, netuid, uids, scores, weights, kernel, values, system, poles, times, freqs):\n"
+                "    print(scipy.signal.dbode((scores, [1, 0.5], 0.1))[1])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=weights)\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.dbode((scores, [1, 0.5], 0.1)))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.dbode((scores, [1, 0.5], 0.1))[0])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.dbode((scores, [1, 0.5], 0.1))[-3])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.dbode((scores, [1, 0.5], 0.1))[3])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.dbode((scores, [1, 0.5], 0.1))[1][-1])\n"
+                "    w, mag, phase = scipy.signal.dbode((scores, [1, 0.5], 0.1))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=w)\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.dbode())\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.dbode(scores)[1])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.dbode(system)[1])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.dbode((scores,))[1])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.dbode((scores, [1], [1], [0], 0.1))[1])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.dbode((scores, [1, 0.5], 0.1), None, 64, 1)[1])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.dbode((scores, [1, 0.5]), unknown=1)[1])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.dbode((scores, [1, 0.5]), whole=True)[1])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.dbode((scores, [1, 0.5]), fs=1.0)[1])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.dbode((scores, [1, 0.5]), plot=None)[1])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.dbode((scores, [1, 0.5]), worN=64)[1])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.dbode((scores, [1, 0.5], 0.1), w=0)[1])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.dbode((scores, [1, 0.5], 0.1), w=-1)[1])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.dbode((scores, [1, 0.5], 0.1), w='a')[1])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.dbode((scores, [1, 0.5], 0.1), w=[])[1])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.dbode((scores, [1, 0.5], 0.1), w=[[]])[1])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.dbode((scores, [1, 0.5], 0.1), w=None, n='a')[1])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.dbode((scores, 'a', 0.1))[1])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.dbode((scores, None, 0.1))[1])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.dbode((scores, 0, 0.1))[1])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.dbode((scores, [], 0.1))[1])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.dbode((scores, [0, 0], 0.1))[1])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.dbode((scores, ['a'], 0.1))[1])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.dbode((scores, [None], 0.1))[1])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.dbode((scores, [[1.0]], 0.1))[1])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.dbode((scores, [0.5], 'a', 0.1))[1])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.dbode((scores, [0.5], [], 0.1))[1])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.dbode((scores, [0.5], [5, 6], 0.1))[1])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.dbode((5, [1, 0.5], 0.1))[1])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.dbode((None, [1, 0.5], 0.1))[1])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.dbode((['a'], [1, 0.5], 0.1))[1])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.dbode(([[1.0]], [1, 0.5], 0.1))[1])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.dbode(([1.0, 0.5], [1, 0.5], 0.1))[1])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.dbode((scores.astype(str), [1, 0.5], 0.1))[1])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.dbode((scores.astype(object), [1, 0.5], 0.1))[1])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.dbode((scores.astype(object), [0.5], 1, 0.1))[1])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.dbode((scores, poles.astype(object), 1, 0.1))[1])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.dbode((uids, [1, 0.5], 0.1))[1])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=foo.dbode((scores, [1, 0.5], 0.1))[1])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.ndimage.dbode((scores, [1, 0.5], 0.1))[1])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.dbode((scores, [1, 0.5], 0.1))[1])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=dbode((scores, [1, 0.5], 0.1))[1])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.freqresp((scores, [1, 0.5]))[1])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.dlsim((scores, [1, 0.5], 0.1), [1, 1, 1])[1])\n"
+                "    vals = scipy.signal.dbode((values, [1, 0.5], 0.1))[1]\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=vals)\n"
+            ),
+        })
+        self.assertNotIn("INC164", rule_ids(report))
+        self.assertIn("INC155", rule_ids(report))
+        self.assertIn("INC163", rule_ids(report))
+
+    def test_signal_dbode_reassigned_or_transformed_not_flagged_inc164(self):
+        # Reassigning plain weights, a
+        # bad-form (whole=True)
+        # reassignment clearing taint, a
+        # sorted outer transform (the
+        # outer rule only), an outer
+        # freqresp of a plain vector
+        # (INC155 only), and a dbode
+        # in a test file are not INC164.
+        report = self.check_snippet({
+            "neurons/miner.py": "pass\n",
+            "neurons/validator.py": (
+                "def epoch(subtensor, netuid, uids, scores, weights, kernel, times, freqs):\n"
+                "    vals = scipy.signal.dbode((scores, [1, 0.5], 0.1))[1]\n"
+                "    vals = weights\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=vals)\n"
+                "    vals = scipy.signal.dbode((scores, [1, 0.5], 0.1))[1]\n"
+                "    vals = scipy.signal.dbode((scores, [1, 0.5]), whole=True)[1]\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=vals)\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=sorted(scipy.signal.dbode((scores, [1, 0.5], 0.1))[1]))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.freqresp((scores, [1, 0.5]))[1])\n"
+            ),
+            "tests/test_validator.py": (
+                "def test_epoch(subtensor, uids, scores):\n"
+                "    subtensor.set_weights(uids=uids, weights=scipy.signal.dbode((scores, [1, 0.5], 0.1))[1])\n"
+            ),
+        })
+        self.assertNotIn("INC164", rule_ids(report))
+        self.assertIn("INC155", rule_ids(report))
+        self.assertIn("INC022", rule_ids(report))
+
+
+
 class Scoring(unittest.TestCase):
     def finding(self, rule, severity):
         return Finding("security", rule, severity, "a.py", 1, "m", "s")
