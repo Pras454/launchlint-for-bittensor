@@ -1608,6 +1608,14 @@
           "suggestion": "Use signal.bspline only for logging/analysis, extract one value per miner from that miner's own history, or submit each miner's own measured score; never send bspline values as weights."
         },
         {
+          "rule_id": "INC189",
+          "severity": "medium",
+          "file": "neurons/validator.py",
+          "line": 21,
+          "message": "Weights/scores are qmf transformed before set_weights (scipy.signal.qmf(scores); each weight is a qmf inverse zero-frequency-centering cyclic shift transform blend of all the scores, not that miner's measured score.",
+          "suggestion": "Use signal.qmf only for logging/analysis, extract one value per miner from that miner's own history, or submit each miner's own measured score; never send qmf values as weights."
+        },
+        {
           "rule_id": "INC021",
           "severity": "medium",
           "file": "neurons/validator.py",
@@ -1692,7 +1700,7 @@
   "summary": {
     "critical": 2,
     "high": 7,
-    "medium": 193,
+    "medium": 194,
     "low": 5
   }
 }

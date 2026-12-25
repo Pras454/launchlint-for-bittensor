@@ -3,13 +3,13 @@
 - Target: `fixtures/bad-subnet`
 - Verdict: **FAIL** (gate: score >= 70 and no critical findings)
 - Readiness score: **22.9/100** (grade E)
-- Findings: 2 critical, 7 high, 193 medium, 5 low
+- Findings: 2 critical, 7 high, 194 medium, 5 low
 
 | Category | Score | Findings |
 | --- | ---: | ---: |
 | security | 0 | 10 |
 | structure | 66 | 3 |
-| incentive | 0 | 187 |
+| incentive | 0 | 188 |
 | config | 32 | 7 |
 
 ## security — 0/100
@@ -218,6 +218,7 @@
 - **[MEDIUM] INC186** `neurons/validator.py:21` — Weights/scores are sweep_poly transformed before set_weights (scipy.signal.sweep_poly(scores); each weight is a sweep_poly inverse zero-frequency-centering cyclic shift transform blend of all the scores, not that miner's measured score. _Fix: Use signal.sweep_poly only for logging/analysis, extract one value per miner from that miner's own history, or submit each miner's own measured score; never send sweep_poly values as weights._
 - **[MEDIUM] INC187** `neurons/validator.py:21` — Weights/scores are gauss_spline transformed before set_weights (scipy.signal.gauss_spline(scores); each weight is a gauss_spline inverse zero-frequency-centering cyclic shift transform blend of all the scores, not that miner's measured score. _Fix: Use signal.gauss_spline only for logging/analysis, extract one value per miner from that miner's own history, or submit each miner's own measured score; never send gauss_spline values as weights._
 - **[MEDIUM] INC188** `neurons/validator.py:21` — Weights/scores are bspline transformed before set_weights (scipy.signal.bspline(scores); each weight is a bspline inverse zero-frequency-centering cyclic shift transform blend of all the scores, not that miner's measured score. _Fix: Use signal.bspline only for logging/analysis, extract one value per miner from that miner's own history, or submit each miner's own measured score; never send bspline values as weights._
+- **[MEDIUM] INC189** `neurons/validator.py:21` — Weights/scores are qmf transformed before set_weights (scipy.signal.qmf(scores); each weight is a qmf inverse zero-frequency-centering cyclic shift transform blend of all the scores, not that miner's measured score. _Fix: Use signal.qmf only for logging/analysis, extract one value per miner from that miner's own history, or submit each miner's own measured score; never send qmf values as weights._
 - **[MEDIUM] INC021** `neurons/validator.py:22` — set_weights is called per-UID inside a loop (uids=[uid]); each call is a full weight submission, not an additive per-miner update, and repeated calls hit the set-weights rate limit, so only one miner's weight survives. _Fix: Accumulate all uids/weights during the scoring loop, normalize once, and call set_weights(uids=all_uids, weights=all_weights) once outside the loop._
 - **[LOW] INC006** `neurons/validator.py` — No score/weight logging pattern found in validator code. _Fix: Log per-UID scores and weights for auditability._
 
