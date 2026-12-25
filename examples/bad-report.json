@@ -1624,6 +1624,14 @@
           "suggestion": "Use special.log_softmax only for logging/analysis, exponentiate it back to softmax probabilities, extract one value per miner from that miner's own history, or submit each miner's own measured score; never send log_softmax values as weights."
         },
         {
+          "rule_id": "INC191",
+          "severity": "medium",
+          "file": "neurons/validator.py",
+          "line": 21,
+          "message": "Weights/scores are log_expit transformed before set_weights (scipy.special.log_expit(scores); each weight is the log-sigmoid of that miner's score, so every weight is a negative log-probability, not that miner's measured score.",
+          "suggestion": "Use special.log_expit only for logging/analysis, exponentiate it back to expit probabilities, extract one value per miner from that miner's own history, or submit each miner's own measured score; never send log_expit values as weights."
+        },
+        {
           "rule_id": "INC021",
           "severity": "medium",
           "file": "neurons/validator.py",
@@ -1708,7 +1716,7 @@
   "summary": {
     "critical": 2,
     "high": 7,
-    "medium": 195,
+    "medium": 196,
     "low": 5
   }
 }
