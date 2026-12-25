@@ -3,13 +3,13 @@
 - Target: `fixtures/bad-subnet`
 - Verdict: **FAIL** (gate: score >= 70 and no critical findings)
 - Readiness score: **22.9/100** (grade E)
-- Findings: 2 critical, 7 high, 176 medium, 5 low
+- Findings: 2 critical, 7 high, 177 medium, 5 low
 
 | Category | Score | Findings |
 | --- | ---: | ---: |
 | security | 0 | 10 |
 | structure | 66 | 3 |
-| incentive | 0 | 170 |
+| incentive | 0 | 171 |
 | config | 32 | 7 |
 
 ## security — 0/100
@@ -201,6 +201,7 @@
 - **[MEDIUM] INC169** `neurons/validator.py:21` — Weights/scores are residue transformed before set_weights (scipy.signal.residue(scores, [1, 0.5])[0]; each weight is a residue partial-fraction residue-expansion blend of all the numerator coefficients, not that miner's measured score. _Fix: Use signal.residue only for logging/analysis, extract one value per miner from that miner's own history, or submit each miner's own measured score; never send residue r values as weights._
 - **[MEDIUM] INC170** `neurons/validator.py:21` — Weights/scores are residuez transformed before set_weights (scipy.signal.residuez(scores, [1, 0.5])[0]; each weight is a residuez partial-fraction residuez-expansion blend of all the numerator coefficients, not that miner's measured score. _Fix: Use signal.residuez only for logging/analysis, extract one value per miner from that miner's own history, or submit each miner's own measured score; never send residuez r values as weights._
 - **[MEDIUM] INC171** `neurons/validator.py:21` — Weights/scores are lp2bp transformed before set_weights (scipy.signal.lp2bp(scores, [1, 0.5])[0]; each weight is a lp2bp partial-fraction lp2bp-expansion blend of all the numerator coefficients, not that miner's measured score. _Fix: Use signal.lp2bp only for logging/analysis, extract one value per miner from that miner's own history, or submit each miner's own measured score; never send lp2bp b values as weights._
+- **[MEDIUM] INC172** `neurons/validator.py:21` — Weights/scores are lp2bs transformed before set_weights (scipy.signal.lp2bs(scores, [1, 0.5])[0]; each weight is a lp2bs lowpass-to-bandstop polynomial-substitution blend of all the numerator coefficients, not that miner's measured score. _Fix: Use signal.lp2bs only for logging/analysis, extract one value per miner from that miner's own history, or submit each miner's own measured score; never send lp2bs b values as weights._
 - **[MEDIUM] INC021** `neurons/validator.py:22` — set_weights is called per-UID inside a loop (uids=[uid]); each call is a full weight submission, not an additive per-miner update, and repeated calls hit the set-weights rate limit, so only one miner's weight survives. _Fix: Accumulate all uids/weights during the scoring loop, normalize once, and call set_weights(uids=all_uids, weights=all_weights) once outside the loop._
 - **[LOW] INC006** `neurons/validator.py` — No score/weight logging pattern found in validator code. _Fix: Log per-UID scores and weights for auditability._
 
