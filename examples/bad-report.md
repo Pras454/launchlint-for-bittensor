@@ -3,13 +3,13 @@
 - Target: `fixtures/bad-subnet`
 - Verdict: **FAIL** (gate: score >= 70 and no critical findings)
 - Readiness score: **22.9/100** (grade E)
-- Findings: 2 critical, 7 high, 179 medium, 5 low
+- Findings: 2 critical, 7 high, 180 medium, 5 low
 
 | Category | Score | Findings |
 | --- | ---: | ---: |
 | security | 0 | 10 |
 | structure | 66 | 3 |
-| incentive | 0 | 173 |
+| incentive | 0 | 174 |
 | config | 32 | 7 |
 
 ## security — 0/100
@@ -204,6 +204,7 @@
 - **[MEDIUM] INC172** `neurons/validator.py:21` — Weights/scores are lp2bs transformed before set_weights (scipy.signal.lp2bs(scores, [1, 0.5])[0]; each weight is a lp2bs lowpass-to-bandstop polynomial-substitution blend of all the numerator coefficients, not that miner's measured score. _Fix: Use signal.lp2bs only for logging/analysis, extract one value per miner from that miner's own history, or submit each miner's own measured score; never send lp2bs b values as weights._
 - **[MEDIUM] INC173** `neurons/validator.py:21` — Weights/scores are invres transformed before set_weights (scipy.signal.invres(scores, [1, 0.5])[0]; each weight is a invres inverse partial-fraction reconstruction blend of all the numerator coefficients, not that miner's measured score. _Fix: Use signal.invres only for logging/analysis, extract one value per miner from that miner's own history, or submit each miner's own measured score; never send invres b values as weights._
 - **[MEDIUM] INC174** `neurons/validator.py:21` — Weights/scores are invresz transformed before set_weights (scipy.signal.invresz(scores, [-0.5, -1], [0.5])[0]; each weight is a invresz discrete inverse partial-fraction reconstruction blend of all the residue coefficients, not that miner's measured score. _Fix: Use signal.invresz only for logging/analysis, extract one value per miner from that miner's own history, or submit each miner's own measured score; never send invresz b values as weights._
+- **[MEDIUM] INC175** `neurons/validator.py:21` — Weights/scores are lfilter_zi transformed before set_weights (scipy.signal.lfilter_zi(scores, [1, 0.5]); each weight is a lfilter_zi steady-state initial-condition blend of all the numerator coefficients, not that miner's measured score. _Fix: Use signal.lfilter_zi only for logging/analysis, extract one value per miner from that miner's own history, or submit each miner's own measured score; never send lfilter_zi zi values as weights._
 - **[MEDIUM] INC021** `neurons/validator.py:22` — set_weights is called per-UID inside a loop (uids=[uid]); each call is a full weight submission, not an additive per-miner update, and repeated calls hit the set-weights rate limit, so only one miner's weight survives. _Fix: Accumulate all uids/weights during the scoring loop, normalize once, and call set_weights(uids=all_uids, weights=all_weights) once outside the loop._
 - **[LOW] INC006** `neurons/validator.py` — No score/weight logging pattern found in validator code. _Fix: Log per-UID scores and weights for auditability._
 
