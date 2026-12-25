@@ -3,13 +3,13 @@
 - Target: `fixtures/bad-subnet`
 - Verdict: **FAIL** (gate: score >= 70 and no critical findings)
 - Readiness score: **22.9/100** (grade E)
-- Findings: 2 critical, 7 high, 165 medium, 5 low
+- Findings: 2 critical, 7 high, 166 medium, 5 low
 
 | Category | Score | Findings |
 | --- | ---: | ---: |
 | security | 0 | 10 |
 | structure | 66 | 3 |
-| incentive | 0 | 159 |
+| incentive | 0 | 160 |
 | config | 32 | 7 |
 
 ## security — 0/100
@@ -190,6 +190,7 @@
 - **[MEDIUM] INC158** `neurons/validator.py:21` — Weights/scores are impulse transformed before set_weights (scipy.signal.impulse((scores, [1, 0.5]))[1]); each weight is a impulse-response blend of all the numerator coefficients / zeros, not that miner's measured score. _Fix: Use signal.impulse only for logging/analysis, extract one value per miner from that miner's own history, or submit each miner's own measured score; never send impulse yout values as weights._
 - **[MEDIUM] INC159** `neurons/validator.py:21` — Weights/scores are lsim transformed before set_weights (scipy.signal.lsim((scores, [1, 0.5]))[1]); each weight is a lsim simulation blend of all the numerator coefficients / zeros, not that miner's measured score. _Fix: Use signal.lsim only for logging/analysis, extract one value per miner from that miner's own history, or submit each miner's own measured score; never send lsim yout values as weights._
 - **[MEDIUM] INC160** `neurons/validator.py:21` — Weights/scores are lsim2 transformed before set_weights (scipy.signal.lsim2((scores, [1, 0.5]))[1]); each weight is a lsim2 ODE simulation blend of all the numerator coefficients / zeros, not that miner's measured score. _Fix: Use signal.lsim2 only for logging/analysis, extract one value per miner from that miner's own history, or submit each miner's own measured score; never send lsim2 yout values as weights._
+- **[MEDIUM] INC161** `neurons/validator.py:21` — Weights/scores are dimpulse transformed before set_weights (scipy.signal.dimpulse((scores, [1, 0.5], 0.1))[1][0]); each weight is a dimpulse discrete-time impulse blend of all the numerator coefficients / zeros, not that miner's measured score. _Fix: Use signal.dimpulse only for logging/analysis, extract one value per miner from that miner's own history, or submit each miner's own measured score; never send dimpulse yout values as weights._
 - **[MEDIUM] INC021** `neurons/validator.py:22` — set_weights is called per-UID inside a loop (uids=[uid]); each call is a full weight submission, not an additive per-miner update, and repeated calls hit the set-weights rate limit, so only one miner's weight survives. _Fix: Accumulate all uids/weights during the scoring loop, normalize once, and call set_weights(uids=all_uids, weights=all_weights) once outside the loop._
 - **[LOW] INC006** `neurons/validator.py` — No score/weight logging pattern found in validator code. _Fix: Log per-UID scores and weights for auditability._
 
