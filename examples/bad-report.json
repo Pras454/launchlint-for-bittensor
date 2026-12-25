@@ -1480,6 +1480,14 @@
           "suggestion": "Use signal.lp2bs only for logging/analysis, extract one value per miner from that miner's own history, or submit each miner's own measured score; never send lp2bs b values as weights."
         },
         {
+          "rule_id": "INC173",
+          "severity": "medium",
+          "file": "neurons/validator.py",
+          "line": 21,
+          "message": "Weights/scores are invres transformed before set_weights (scipy.signal.invres(scores, [1, 0.5])[0]; each weight is a invres inverse partial-fraction reconstruction blend of all the numerator coefficients, not that miner's measured score.",
+          "suggestion": "Use signal.invres only for logging/analysis, extract one value per miner from that miner's own history, or submit each miner's own measured score; never send invres b values as weights."
+        },
+        {
           "rule_id": "INC021",
           "severity": "medium",
           "file": "neurons/validator.py",
@@ -1564,7 +1572,7 @@
   "summary": {
     "critical": 2,
     "high": 7,
-    "medium": 177,
+    "medium": 178,
     "low": 5
   }
 }
