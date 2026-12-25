@@ -3,13 +3,13 @@
 - Target: `fixtures/bad-subnet`
 - Verdict: **FAIL** (gate: score >= 70 and no critical findings)
 - Readiness score: **22.9/100** (grade E)
-- Findings: 2 critical, 7 high, 188 medium, 5 low
+- Findings: 2 critical, 7 high, 189 medium, 5 low
 
 | Category | Score | Findings |
 | --- | ---: | ---: |
 | security | 0 | 10 |
 | structure | 66 | 3 |
-| incentive | 0 | 182 |
+| incentive | 0 | 183 |
 | config | 32 | 7 |
 
 ## security — 0/100
@@ -213,6 +213,7 @@
 - **[MEDIUM] INC181** `neurons/validator.py:21` — Weights/scores are ifftshift transformed before set_weights (scipy.fft.ifftshift(scores); each weight is an ifftshift inverse zero-frequency-centering cyclic shift transform blend of all the scores, not that miner's measured score. _Fix: Use fft.ifftshift only for logging/analysis, extract one value per miner from that miner's own history, or submit each miner's own measured score; never send ifftshift values as weights._
 - **[MEDIUM] INC182** `neurons/validator.py:21` — Weights/scores are sawtooth transformed before set_weights (scipy.signal.sawtooth(scores); each weight is a sawtooth inverse zero-frequency-centering cyclic shift transform blend of all the scores, not that miner's measured score. _Fix: Use signal.sawtooth only for logging/analysis, extract one value per miner from that miner's own history, or submit each miner's own measured score; never send sawtooth values as weights._
 - **[MEDIUM] INC183** `neurons/validator.py:21` — Weights/scores are square transformed before set_weights (scipy.signal.square(scores); each weight is a square inverse zero-frequency-centering cyclic shift transform blend of all the scores, not that miner's measured score. _Fix: Use signal.square only for logging/analysis, extract one value per miner from that miner's own history, or submit each miner's own measured score; never send square values as weights._
+- **[MEDIUM] INC184** `neurons/validator.py:21` — Weights/scores are gausspulse transformed before set_weights (scipy.signal.gausspulse(scores); each weight is a gausspulse inverse zero-frequency-centering cyclic shift transform blend of all the scores, not that miner's measured score. _Fix: Use signal.gausspulse only for logging/analysis, extract one value per miner from that miner's own history, or submit each miner's own measured score; never send gausspulse values as weights._
 - **[MEDIUM] INC021** `neurons/validator.py:22` — set_weights is called per-UID inside a loop (uids=[uid]); each call is a full weight submission, not an additive per-miner update, and repeated calls hit the set-weights rate limit, so only one miner's weight survives. _Fix: Accumulate all uids/weights during the scoring loop, normalize once, and call set_weights(uids=all_uids, weights=all_weights) once outside the loop._
 - **[LOW] INC006** `neurons/validator.py` — No score/weight logging pattern found in validator code. _Fix: Log per-UID scores and weights for auditability._
 
