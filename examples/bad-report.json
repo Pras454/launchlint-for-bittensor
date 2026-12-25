@@ -1472,6 +1472,14 @@
           "suggestion": "Use signal.lp2bp only for logging/analysis, extract one value per miner from that miner's own history, or submit each miner's own measured score; never send lp2bp b values as weights."
         },
         {
+          "rule_id": "INC172",
+          "severity": "medium",
+          "file": "neurons/validator.py",
+          "line": 21,
+          "message": "Weights/scores are lp2bs transformed before set_weights (scipy.signal.lp2bs(scores, [1, 0.5])[0]; each weight is a lp2bs lowpass-to-bandstop polynomial-substitution blend of all the numerator coefficients, not that miner's measured score.",
+          "suggestion": "Use signal.lp2bs only for logging/analysis, extract one value per miner from that miner's own history, or submit each miner's own measured score; never send lp2bs b values as weights."
+        },
+        {
           "rule_id": "INC021",
           "severity": "medium",
           "file": "neurons/validator.py",
@@ -1556,7 +1564,7 @@
   "summary": {
     "critical": 2,
     "high": 7,
-    "medium": 176,
+    "medium": 177,
     "low": 5
   }
 }
