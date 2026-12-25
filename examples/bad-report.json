@@ -1400,6 +1400,14 @@
           "suggestion": "Use signal.dstep only for logging/analysis, extract one value per miner from that miner's own history, or submit each miner's own measured score; never send dstep yout values as weights."
         },
         {
+          "rule_id": "INC163",
+          "severity": "medium",
+          "file": "neurons/validator.py",
+          "line": 21,
+          "message": "Weights/scores are dlsim transformed before set_weights (scipy.signal.dlsim(((scores, [1, 0.5], 0.1))[1][0]); each weight is a dlsim discrete-time simulation blend of all the numerator coefficients / zeros, not that miner's measured score.",
+          "suggestion": "Use signal.dlsim only for logging/analysis, extract one value per miner from that miner's own history, or submit each miner's own measured score; never send dlsim yout values as weights."
+        },
+        {
           "rule_id": "INC021",
           "severity": "medium",
           "file": "neurons/validator.py",
@@ -1484,7 +1492,7 @@
   "summary": {
     "critical": 2,
     "high": 7,
-    "medium": 167,
+    "medium": 168,
     "low": 5
   }
 }
