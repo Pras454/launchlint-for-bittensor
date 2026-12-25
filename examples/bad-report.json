@@ -1552,6 +1552,14 @@
           "suggestion": "Use fft.ifftshift only for logging/analysis, extract one value per miner from that miner's own history, or submit each miner's own measured score; never send ifftshift values as weights."
         },
         {
+          "rule_id": "INC182",
+          "severity": "medium",
+          "file": "neurons/validator.py",
+          "line": 21,
+          "message": "Weights/scores are sawtooth transformed before set_weights (scipy.signal.sawtooth(scores); each weight is a sawtooth inverse zero-frequency-centering cyclic shift transform blend of all the scores, not that miner's measured score.",
+          "suggestion": "Use signal.sawtooth only for logging/analysis, extract one value per miner from that miner's own history, or submit each miner's own measured score; never send sawtooth values as weights."
+        },
+        {
           "rule_id": "INC021",
           "severity": "medium",
           "file": "neurons/validator.py",
@@ -1636,7 +1644,7 @@
   "summary": {
     "critical": 2,
     "high": 7,
-    "medium": 186,
+    "medium": 187,
     "low": 5
   }
 }
