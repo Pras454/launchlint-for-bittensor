@@ -1800,6 +1800,14 @@
           "suggestion": "Use special.k0e only for logging/analysis, exponentiate it back to positive values, extract one value per miner from that miner's own history, or submit each miner's own measured score; never send k0e values as weights."
         },
         {
+          "rule_id": "INC213",
+          "severity": "medium",
+          "file": "neurons/validator.py",
+          "line": 21,
+          "message": "Weights/scores are k1e transformed before set_weights (scipy.special.k1e(scores); each weight is the exponentially scaled modified Bessel function of the second kind, order 1, of that miner's score, so ordinary 0..1 scores map to [inf, 4.811277, 2.731010, 2.010262, 1.636153] (infinite at a zero score, positive but decreasing, so the ranking is inverted and a zero-score miner gets infinite weight), not that miner's measured score.",
+          "suggestion": "Use special.k1e only for logging/analysis, exponentiate it back to positive values, extract one value per miner from that miner's own history, or submit each miner's own measured score; never send k1e values as weights."
+        },
+        {
           "rule_id": "INC021",
           "severity": "medium",
           "file": "neurons/validator.py",
@@ -1884,7 +1892,7 @@
   "summary": {
     "critical": 2,
     "high": 7,
-    "medium": 217,
+    "medium": 218,
     "low": 5
   }
 }
