@@ -45119,6 +45119,345 @@ class RuleSnippets(unittest.TestCase):
         self.assertIn("INC206", rule_ids(report))
         self.assertIn("INC207", rule_ids(report))
 
+    def test_special_i1e_weights_flagged_inc209(self):
+        # special.i1e
+        # scaled modified Bessel I1e
+        # vector of
+        # the scores sent as
+        # weights: exactly one
+        # medium INC209 at the
+        # first i1e line,
+        # across scipy.special/
+        # special/out/abs/real/
+        # power forms (i1e
+        # ufunc (x, /, out=None) is
+        # the exponentially scaled modified Bessel I1: scores
+        # [0, .25, .5, .75, 1] map
+        # to [0, 0.098113,
+        # 0.156421, 0.189888,
+        # 0.207910]), an
+        # inverse transform of the
+        # i1e vector, a
+        # i1e of an inner
+        # transform result, and a
+        # double i1e.
+        # Inner rules must not
+        # also fire.
+        report = self.check_snippet({
+            "neurons/miner.py": "pass\n",
+            "neurons/validator.py": (
+                "def epoch(subtensor, netuid, uids, scores, weights, shape, buf):\n"
+                "    vals = scipy.special.i1e(scores)\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=vals)\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=special.i1e(weights))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.special.i1e(scores, buf))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.special.i1e(scores, out=buf))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.abs(scipy.special.i1e(scores)))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.real(scipy.special.i1e(scores)))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.special.i1e(scores) ** 2)\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=normalize(scipy.special.i1e(scores)))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.square(scipy.special.i1e(scores)))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.special.i1e(np.square(scores)))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.special.i1e(np.abs(np.fft.fft(scores))))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.special.i1e(scores.astype(bool)))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.special.i1e(scores.astype(float)))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.special.i1e(scipy.signal.lfilter_zi(scores, [1, 0.5])))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.special.i1e(scipy.fft.dct(scores)))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.special.i1e(scipy.fft.fftshift(scores)))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.special.i1e(scipy.signal.square(scores)))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.special.i1e(scipy.signal.sawtooth(scores)))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.special.i1e(scipy.signal.gausspulse(scores)))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.special.i1e(scipy.signal.chirp(scores, 0, 1, 10)))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.special.i1e(scipy.signal.sweep_poly(scores, [5, 0])))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.special.i1e(scipy.signal.gauss_spline(scores, 3)))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.special.i1e(scipy.signal.bspline(scores, 3)))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.special.i1e(scipy.signal.qmf(scores)))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.special.i1e(scipy.special.log_softmax(scores)))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.special.i1e(scipy.special.log_expit(scores)))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.special.i1e(scipy.special.log_ndtr(scores)))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.special.i1e(scipy.special.digamma(scores)))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.special.i1e(scipy.special.i1e(scores)))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.special.i1e(scipy.special.y1(scores)))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.special.i1e(scipy.special.y0(scores)))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.special.i1e(scipy.special.kerp(scores)))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.special.i1e(scipy.special.kei(scores)))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.special.i1e(scipy.special.keip(scores)))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.special.i1e(scipy.special.ker(scores)))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.special.i1e(scipy.special.berp(scores)))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.special.i1e(scipy.special.beip(scores)))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.special.i1e(scipy.special.ber(scores)))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.special.i1e(scipy.special.bei(scores)))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.special.i1e(scipy.special.j1(scores)))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.special.i1e(scipy.special.j0(scores)))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.special.i1e(scipy.special.i0(scores)))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.special.i1e(scipy.special.i1(scores)))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.special.i1e(scipy.special.i0e(scores)))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.fft.ifft(scipy.special.i1e(scores)))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.minimum(scipy.special.i1e(scores), 1))\n"
+            ),
+        })
+        hits = [f for f in report.findings if f.rule_id == "INC209"]
+        self.assertEqual(len(hits), 1)
+        self.assertEqual(hits[0].severity, "medium")
+        self.assertEqual(hits[0].line, 2)
+        for rule in ("INC022", "INC024", "INC029", "INC030", "INC032",
+                     "INC033", "INC040", "INC042", "INC045", "INC047",
+                     "INC048", "INC049", "INC052", "INC054", "INC057",
+                     "INC064", "INC070", "INC072", "INC078", "INC087",
+                     "INC093", "INC097", "INC111", "INC112", "INC121",
+                     "INC122", "INC123", "INC124", "INC125", "INC126",
+                     "INC127", "INC128", "INC129", "INC130", "INC131",
+                     "INC132", "INC133", "INC134", "INC135", "INC136",
+                     "INC137", "INC138", "INC139", "INC140", "INC141",
+                     "INC142", "INC143", "INC144", "INC145", "INC146",
+                     "INC147", "INC148", "INC149", "INC150", "INC151",
+                     "INC152", "INC153", "INC154", "INC155", "INC157",
+                     "INC158", "INC159", "INC160", "INC161", "INC162",
+                     "INC163", "INC164", "INC165", "INC166", "INC167",
+                     "INC168", "INC169", "INC170", "INC171", "INC172",
+                     "INC173", "INC174", "INC175", "INC176", "INC177",
+                     "INC178", "INC179", "INC180", "INC181", "INC182",
+                     "INC183", "INC184", "INC185", "INC186", "INC187",
+                     "INC188", "INC189", "INC190",
+                     "INC191", "INC192", "INC193",
+                     "INC194", "INC195", "INC196",
+                     "INC197", "INC198", "INC199", "INC200", "INC201", "INC202", "INC203", "INC204", "INC205", "INC206", "INC207", "INC208"):
+            self.assertNotIn(rule, rule_ids(report))
+
+    def test_special_i1e_bad_forms_not_flagged_inc209(self):
+        # i1e only for
+        # logging, one extracted
+        # entry, unpacked scalars,
+        # a missing x, a third
+        # positional, a bad literal
+        # x= (positional-only), a
+        # literal out, a third
+        # positional, out duplicated
+        # positional+keyword, an
+        # unknown axis/n keyword, an
+        # astype(str/object/complex)
+        # cast (those inputs raise),
+        # exp(i1e) (positive
+        # on [0, 1]), a
+        # constant or literal list
+        # source, a wrong receiver
+        # (scipy.signal/scipy.fft/
+        # np have no i1e),
+        # and the plain fftshift/
+        # ifftshift/hfftn/ihfftn/
+        # sawtooth/square/
+        # gausspulse/chirp/
+        # sweep_poly/gauss_spline/
+        # bspline/qmf forms are
+        # not INC209 (those are
+        # INC180/INC181/INC178/
+        # INC179/INC182/INC183/
+        # INC184/INC185/INC186/
+        # INC187/INC188/INC189).
+        report = self.check_snippet({
+            "neurons/miner.py": "pass\n",
+            "neurons/validator.py": (
+                "def epoch(subtensor, netuid, uids, scores, weights, values):\n"
+                "    print(scipy.special.i1e(scores))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=weights)\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.special.i1e(scores)[0])\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.special.i1e(scores)[-1])\n"
+                "    x, y = scipy.special.i1e(scores)\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=x)\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.special.i1e())\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.special.i1e(x=scores))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.special.i1e(scores, 0))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.special.i1e(scores, values, 1))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.special.i1e(scores, values, out=values))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.special.i1e(scores, axis=0))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.special.i1e(scores, n=3))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.special.i1e(scores.astype(str)))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.special.i1e(scores.astype(object)))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.special.i1e(scores.astype(complex)))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.special.i1e(np.fft.fft(scores)))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.special.i1e(scipy.signal.hilbert(scores)))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.special.i1e(scipy.fft.ihfftn(scores)))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.exp(scipy.special.i1e(scores)))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.special.ndtr(scores))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.special.i1e(5))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.special.i1e([1.0, 0.5]))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.special.i1e(uids))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=foo.i1e(scores))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.i1e(scores))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.fft.i1e(scores))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=i1e(scores))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.square(scores))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.fft.fftshift(scores))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.fft.ifftshift(scores))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.fft.hfftn(scores))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.fft.ihfftn(scores))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.sawtooth(scores))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.square(scores))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.gausspulse(scores))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.chirp(scores, 0, 1, 10))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.sweep_poly(scores, [5, 0]))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.gauss_spline(scores, 3))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.bspline(scores, 3))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.qmf(scores))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.special.log_softmax(scores))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.special.log_expit(scores))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.special.log_ndtr(scores))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.special.digamma(scores))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.special.y1(scores))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.special.y0(scores))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.special.kerp(scores))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.special.kei(scores))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.special.keip(scores))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.special.ker(scores))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.special.berp(scores))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.special.beip(scores))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.special.ber(scores))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.special.bei(scores))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.special.j1(scores))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.special.j0(scores))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.special.i0(scores))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.special.i1(scores))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.special.i0e(scores))\n"
+                "    vals = scipy.special.i1e(values)\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=vals)\n"
+            ),
+        })
+        self.assertNotIn("INC209", rule_ids(report))
+        self.assertIn("INC178", rule_ids(report))
+        self.assertIn("INC179", rule_ids(report))
+        self.assertIn("INC180", rule_ids(report))
+        self.assertIn("INC181", rule_ids(report))
+        self.assertIn("INC182", rule_ids(report))
+        self.assertIn("INC183", rule_ids(report))
+        self.assertIn("INC184", rule_ids(report))
+        self.assertIn("INC185", rule_ids(report))
+        self.assertIn("INC186", rule_ids(report))
+        self.assertIn("INC187", rule_ids(report))
+        self.assertIn("INC188", rule_ids(report))
+        self.assertIn("INC189", rule_ids(report))
+        self.assertIn("INC190", rule_ids(report))
+        self.assertIn("INC191", rule_ids(report))
+        self.assertIn("INC192", rule_ids(report))
+        self.assertIn("INC193", rule_ids(report))
+        self.assertIn("INC194", rule_ids(report))
+        self.assertIn("INC195", rule_ids(report))
+        self.assertIn("INC196", rule_ids(report))
+        self.assertIn("INC197", rule_ids(report))
+        self.assertIn("INC198", rule_ids(report))
+        self.assertIn("INC199", rule_ids(report))
+        self.assertIn("INC200", rule_ids(report))
+        self.assertIn("INC201", rule_ids(report))
+        self.assertIn("INC202", rule_ids(report))
+        self.assertIn("INC203", rule_ids(report))
+        self.assertIn("INC204", rule_ids(report))
+        self.assertIn("INC205", rule_ids(report))
+        self.assertIn("INC206", rule_ids(report))
+        self.assertIn("INC207", rule_ids(report))
+        self.assertIn("INC208", rule_ids(report))
+
+    def test_special_i1e_reassigned_or_transformed_not_flagged_inc209(self):
+        # Reassigning plain
+        # weights, a bad-form
+        # reassignment clearing
+        # taint, exp of the
+        # log-probs assigned or
+        # direct (positive), a
+        # sorted outer transform
+        # (the outer rule only),
+        # an outer fftshift/
+        # ifftshift/sawtooth/
+        # square/gausspulse/chirp/
+        # sweep_poly/gauss_spline/
+        # bspline/qmf of the
+        # i1e vector (the
+        # outer rule only), and a
+        # i1e in a test
+        # file are not INC209.
+        report = self.check_snippet({
+            "neurons/miner.py": "pass\n",
+            "neurons/validator.py": (
+                "def epoch(subtensor, netuid, uids, scores, weights):\n"
+                "    vals = scipy.special.i1e(scores)\n"
+                "    vals = weights\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=vals)\n"
+                "    vals = scipy.special.i1e(scores)\n"
+                "    vals = scipy.special.i1e(x=scores)\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=vals)\n"
+                "    vals = np.exp(scipy.special.i1e(scores))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=vals)\n"
+                "    vals = scipy.special.i1e(scores)\n"
+                "    vals = np.exp(vals)\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=vals)\n"
+                "    vals = scipy.special.i1e(scores)\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=np.exp(vals))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=sorted(scipy.special.i1e(scores)))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.fft.fftshift(scipy.special.i1e(scores)))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.fft.ifftshift(scipy.special.i1e(scores)))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.sawtooth(scipy.special.i1e(scores)))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.square(scipy.special.i1e(scores)))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.gausspulse(scipy.special.i1e(scores)))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.chirp(scipy.special.i1e(scores), 0, 1, 10))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.sweep_poly(scipy.special.i1e(scores), [5, 0]))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.gauss_spline(scipy.special.i1e(scores), 3))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.bspline(scipy.special.i1e(scores), 3))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.signal.qmf(scipy.special.i1e(scores)))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.special.log_softmax(scipy.special.i1e(scores)))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.special.log_expit(scipy.special.i1e(scores)))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.special.log_ndtr(scipy.special.i1e(scores)))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.special.digamma(scipy.special.i1e(scores)))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.special.y1(scipy.special.i1e(scores)))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.special.y0(scipy.special.i1e(scores)))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.special.kerp(scipy.special.i1e(scores)))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.special.kei(scipy.special.i1e(scores)))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.special.keip(scipy.special.i1e(scores)))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.special.ker(scipy.special.i1e(scores)))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.special.berp(scipy.special.i1e(scores)))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.special.beip(scipy.special.i1e(scores)))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.special.ber(scipy.special.i1e(scores)))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.special.bei(scipy.special.i1e(scores)))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.special.j1(scipy.special.i1e(scores)))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.special.j0(scipy.special.i1e(scores)))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.special.i0(scipy.special.i1e(scores)))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.special.i1(scipy.special.i1e(scores)))\n"
+                "    subtensor.set_weights(netuid=netuid, uids=uids, weights=scipy.special.i0e(scipy.special.i1e(scores)))\n"
+            ),
+            "tests/test_validator.py": (
+                "def test_epoch(subtensor, uids, scores):\n"
+                "    subtensor.set_weights(uids=uids, weights=scipy.special.i1e(scores))\n"
+            ),
+        })
+        self.assertNotIn("INC209", rule_ids(report))
+        self.assertIn("INC180", rule_ids(report))
+        self.assertIn("INC181", rule_ids(report))
+        self.assertIn("INC022", rule_ids(report))
+        self.assertIn("INC182", rule_ids(report))
+        self.assertIn("INC183", rule_ids(report))
+        self.assertIn("INC184", rule_ids(report))
+        self.assertIn("INC185", rule_ids(report))
+        self.assertIn("INC186", rule_ids(report))
+        self.assertIn("INC187", rule_ids(report))
+        self.assertIn("INC188", rule_ids(report))
+        self.assertIn("INC189", rule_ids(report))
+        self.assertIn("INC190", rule_ids(report))
+        self.assertIn("INC191", rule_ids(report))
+        self.assertIn("INC192", rule_ids(report))
+        self.assertIn("INC193", rule_ids(report))
+        self.assertIn("INC194", rule_ids(report))
+        self.assertIn("INC195", rule_ids(report))
+        self.assertIn("INC196", rule_ids(report))
+        self.assertIn("INC197", rule_ids(report))
+        self.assertIn("INC198", rule_ids(report))
+        self.assertIn("INC199", rule_ids(report))
+        self.assertIn("INC200", rule_ids(report))
+        self.assertIn("INC201", rule_ids(report))
+        self.assertIn("INC202", rule_ids(report))
+        self.assertIn("INC203", rule_ids(report))
+        self.assertIn("INC204", rule_ids(report))
+        self.assertIn("INC205", rule_ids(report))
+        self.assertIn("INC206", rule_ids(report))
+        self.assertIn("INC207", rule_ids(report))
+        self.assertIn("INC208", rule_ids(report))
+
 
 class Scoring(unittest.TestCase):
     def finding(self, rule, severity):

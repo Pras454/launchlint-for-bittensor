@@ -1768,6 +1768,14 @@
           "suggestion": "Use special.i0e only for logging/analysis, exponentiate it back to positive values, extract one value per miner from that miner's own history, or submit each miner's own measured score; never send i0e values as weights."
         },
         {
+          "rule_id": "INC209",
+          "severity": "medium",
+          "file": "neurons/validator.py",
+          "line": 21,
+          "message": "Weights/scores are i1e transformed before set_weights (scipy.special.i1e(scores); each weight is the exponentially scaled modified Bessel function of the first kind, order 1 (exp(-|x|) I1(x)), of that miner's score, so ordinary 0..1 scores map to [0, 0.098113, 0.156421, 0.189888, 0.207910] (zero at a zero score, positive and increasing but compressed to about a fifth, so every weight is shrunk far below the measured score and relative gaps are compressed), not that miner's measured score.",
+          "suggestion": "Use special.i1e only for logging/analysis, exponentiate it back to positive values, extract one value per miner from that miner's own history, or submit each miner's own measured score; never send i1e values as weights."
+        },
+        {
           "rule_id": "INC021",
           "severity": "medium",
           "file": "neurons/validator.py",
@@ -1852,7 +1860,7 @@
   "summary": {
     "critical": 2,
     "high": 7,
-    "medium": 213,
+    "medium": 214,
     "low": 5
   }
 }
