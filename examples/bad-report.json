@@ -1840,6 +1840,14 @@
           "suggestion": "Use special.jv only for logging/analysis, exponentiate it back to positive values, extract one value per miner from that miner's own history, or submit each miner's own measured score; never send jv values as weights."
         },
         {
+          "rule_id": "INC218",
+          "severity": "medium",
+          "file": "neurons/validator.py",
+          "line": 21,
+          "message": "Weights/scores are yv transformed before set_weights (scipy.special.yv(2, scores); each weight is the Bessel function of the second kind of real order of that miner's score, so for order 2 ordinary 0..1 scores map to [-inf, -20.701269, -5.441371, -2.629746, -1.650683] (negative infinite at a zero score and negative throughout, so the weights are not a valid nonnegative distribution), not that miner's measured score.",
+          "suggestion": "Use special.yv only for logging/analysis, exponentiate it back to positive values, extract one value per miner from that miner's own history, or submit each miner's own measured score; never send yv values as weights."
+        },
+        {
           "rule_id": "INC021",
           "severity": "medium",
           "file": "neurons/validator.py",
@@ -1924,7 +1932,7 @@
   "summary": {
     "critical": 2,
     "high": 7,
-    "medium": 222,
+    "medium": 223,
     "low": 5
   }
 }
