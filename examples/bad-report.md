@@ -3,13 +3,13 @@
 - Target: `fixtures/bad-subnet`
 - Verdict: **FAIL** (gate: score >= 70 and no critical findings)
 - Readiness score: **22.9/100** (grade E)
-- Findings: 2 critical, 7 high, 207 medium, 5 low
+- Findings: 2 critical, 7 high, 208 medium, 5 low
 
 | Category | Score | Findings |
 | --- | ---: | ---: |
 | security | 0 | 10 |
 | structure | 66 | 3 |
-| incentive | 0 | 201 |
+| incentive | 0 | 202 |
 | config | 32 | 7 |
 
 ## security — 0/100
@@ -232,6 +232,7 @@
 - **[MEDIUM] INC200** `neurons/validator.py:21` — Weights/scores are berp transformed before set_weights (scipy.special.berp(scores); each weight is the derivative of the Kelvin function ber of that miner's score, so ordinary 0..1 scores map to [0, -0.001, -0.008, -0.026, -0.062] (zero at a zero score, negative and decreasing so better miners get more negative weights), not that miner's measured score. _Fix: Use special.berp only for logging/analysis, exponentiate it back to positive values, extract one value per miner from that miner's own history, or submit each miner's own measured score; never send berp values as weights._
 - **[MEDIUM] INC201** `neurons/validator.py:21` — Weights/scores are beip transformed before set_weights (scipy.special.beip(scores); each weight is the derivative of the Kelvin function bei of that miner's score, so ordinary 0..1 scores map to [0, 0.125, 0.250, 0.374, 0.497] (zero at a zero score, positive and increasing but compressed to about half the score, so a zero-score miner gets zero weight and relative gaps are halved), not that miner's measured score. _Fix: Use special.beip only for logging/analysis, exponentiate it back to positive values, extract one value per miner from that miner's own history, or submit each miner's own measured score; never send beip values as weights._
 - **[MEDIUM] INC202** `neurons/validator.py:21` — Weights/scores are ber transformed before set_weights (scipy.special.ber(scores); each weight is the Kelvin function ber of that miner's score, so ordinary 0..1 scores map to [1, 0.999939, 0.999023, 0.995057, 0.984382] (near-constant at about one, slightly decreasing so a zero-score miner gets the largest weight and relative gaps are erased), not that miner's measured score. _Fix: Use special.ber only for logging/analysis, exponentiate it back to positive values, extract one value per miner from that miner's own history, or submit each miner's own measured score; never send ber values as weights._
+- **[MEDIUM] INC203** `neurons/validator.py:21` — Weights/scores are bei transformed before set_weights (scipy.special.bei(scores); each weight is the Kelvin function bei of that miner's score, so ordinary 0..1 scores map to [0, 0.015625, 0.062493, 0.140548, 0.249566] (zero at a zero score, positive and increasing but compressed to about a quarter of the score, so a zero-score miner gets zero weight and relative gaps are shrunk), not that miner's measured score. _Fix: Use special.bei only for logging/analysis, exponentiate it back to positive values, extract one value per miner from that miner's own history, or submit each miner's own measured score; never send bei values as weights._
 - **[MEDIUM] INC021** `neurons/validator.py:22` — set_weights is called per-UID inside a loop (uids=[uid]); each call is a full weight submission, not an additive per-miner update, and repeated calls hit the set-weights rate limit, so only one miner's weight survives. _Fix: Accumulate all uids/weights during the scoring loop, normalize once, and call set_weights(uids=all_uids, weights=all_weights) once outside the loop._
 - **[LOW] INC006** `neurons/validator.py` — No score/weight logging pattern found in validator code. _Fix: Log per-UID scores and weights for auditability._
 
