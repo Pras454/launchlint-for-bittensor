@@ -3,13 +3,13 @@
 - Target: `fixtures/bad-subnet`
 - Verdict: **FAIL** (gate: score >= 70 and no critical findings)
 - Readiness score: **22.9/100** (grade E)
-- Findings: 2 critical, 7 high, 199 medium, 5 low
+- Findings: 2 critical, 7 high, 200 medium, 5 low
 
 | Category | Score | Findings |
 | --- | ---: | ---: |
 | security | 0 | 10 |
 | structure | 66 | 3 |
-| incentive | 0 | 193 |
+| incentive | 0 | 194 |
 | config | 32 | 7 |
 
 ## security — 0/100
@@ -224,6 +224,7 @@
 - **[MEDIUM] INC192** `neurons/validator.py:21` — Weights/scores are log_ndtr transformed before set_weights (scipy.special.log_ndtr(scores); each weight is the log normal-CDF of that miner's score, so every weight is a negative log-probability, not that miner's measured score. _Fix: Use special.log_ndtr only for logging/analysis, exponentiate it back to ndtr probabilities, extract one value per miner from that miner's own history, or submit each miner's own measured score; never send log_ndtr values as weights._
 - **[MEDIUM] INC193** `neurons/validator.py:21` — Weights/scores are digamma transformed before set_weights (scipy.special.digamma(scores); each weight is the digamma (psi) of that miner's score, so every weight is negative (or -inf at a zero score), not that miner's measured score. _Fix: Use special.digamma only for logging/analysis, exponentiate it back to positive values, extract one value per miner from that miner's own history, or submit each miner's own measured score; never send digamma values as weights._
 - **[MEDIUM] INC194** `neurons/validator.py:21` — Weights/scores are y1 transformed before set_weights (scipy.special.y1(scores); each weight is the Bessel function of the second kind, order 1, of that miner's score, so every weight is negative (or -inf at a zero score), not that miner's measured score. _Fix: Use special.y1 only for logging/analysis, exponentiate it back to positive values, extract one value per miner from that miner's own history, or submit each miner's own measured score; never send y1 values as weights._
+- **[MEDIUM] INC195** `neurons/validator.py:21` — Weights/scores are y0 transformed before set_weights (scipy.special.y0(scores); each weight is the Bessel function of the second kind, order 0, of that miner's score, so ordinary 0..1 scores map to mostly negative values (-inf at a zero score, crossing zero only near 0.89), not that miner's measured score. _Fix: Use special.y0 only for logging/analysis, exponentiate it back to positive values, extract one value per miner from that miner's own history, or submit each miner's own measured score; never send y0 values as weights._
 - **[MEDIUM] INC021** `neurons/validator.py:22` — set_weights is called per-UID inside a loop (uids=[uid]); each call is a full weight submission, not an additive per-miner update, and repeated calls hit the set-weights rate limit, so only one miner's weight survives. _Fix: Accumulate all uids/weights during the scoring loop, normalize once, and call set_weights(uids=all_uids, weights=all_weights) once outside the loop._
 - **[LOW] INC006** `neurons/validator.py` — No score/weight logging pattern found in validator code. _Fix: Log per-UID scores and weights for auditability._
 
