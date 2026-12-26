@@ -1712,6 +1712,14 @@
           "suggestion": "Use special.beip only for logging/analysis, exponentiate it back to positive values, extract one value per miner from that miner's own history, or submit each miner's own measured score; never send beip values as weights."
         },
         {
+          "rule_id": "INC202",
+          "severity": "medium",
+          "file": "neurons/validator.py",
+          "line": 21,
+          "message": "Weights/scores are ber transformed before set_weights (scipy.special.ber(scores); each weight is the Kelvin function ber of that miner's score, so ordinary 0..1 scores map to [1, 0.999939, 0.999023, 0.995057, 0.984382] (near-constant at about one, slightly decreasing so a zero-score miner gets the largest weight and relative gaps are erased), not that miner's measured score.",
+          "suggestion": "Use special.ber only for logging/analysis, exponentiate it back to positive values, extract one value per miner from that miner's own history, or submit each miner's own measured score; never send ber values as weights."
+        },
+        {
           "rule_id": "INC021",
           "severity": "medium",
           "file": "neurons/validator.py",
@@ -1796,7 +1804,7 @@
   "summary": {
     "critical": 2,
     "high": 7,
-    "medium": 206,
+    "medium": 207,
     "low": 5
   }
 }
