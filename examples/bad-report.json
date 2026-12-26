@@ -1696,6 +1696,14 @@
           "suggestion": "Use special.ker only for logging/analysis, exponentiate it back to positive values, extract one value per miner from that miner's own history, or submit each miner's own measured score; never send ker values as weights."
         },
         {
+          "rule_id": "INC200",
+          "severity": "medium",
+          "file": "neurons/validator.py",
+          "line": 21,
+          "message": "Weights/scores are berp transformed before set_weights (scipy.special.berp(scores); each weight is the derivative of the Kelvin function ber of that miner's score, so ordinary 0..1 scores map to [0, -0.001, -0.008, -0.026, -0.062] (zero at a zero score, negative and decreasing so better miners get more negative weights), not that miner's measured score.",
+          "suggestion": "Use special.berp only for logging/analysis, exponentiate it back to positive values, extract one value per miner from that miner's own history, or submit each miner's own measured score; never send berp values as weights."
+        },
+        {
           "rule_id": "INC021",
           "severity": "medium",
           "file": "neurons/validator.py",
@@ -1780,7 +1788,7 @@
   "summary": {
     "critical": 2,
     "high": 7,
-    "medium": 204,
+    "medium": 205,
     "low": 5
   }
 }
