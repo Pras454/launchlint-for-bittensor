@@ -3,13 +3,13 @@
 - Target: `fixtures/bad-subnet`
 - Verdict: **FAIL** (gate: score >= 70 and no critical findings)
 - Readiness score: **22.9/100** (grade E)
-- Findings: 2 critical, 7 high, 219 medium, 5 low
+- Findings: 2 critical, 7 high, 220 medium, 5 low
 
 | Category | Score | Findings |
 | --- | ---: | ---: |
 | security | 0 | 10 |
 | structure | 66 | 3 |
-| incentive | 0 | 213 |
+| incentive | 0 | 214 |
 | config | 32 | 7 |
 
 ## security — 0/100
@@ -244,6 +244,7 @@
 - **[MEDIUM] INC212** `neurons/validator.py:21` — Weights/scores are k0e transformed before set_weights (scipy.special.k0e(scores); each weight is the exponentially scaled modified Bessel function of the second kind, order 0, of that miner's score, so ordinary 0..1 scores map to [inf, 1.979334, 1.524109, 1.292603, 1.144463] (infinite at a zero score, positive but decreasing, so the ranking is inverted and a zero-score miner gets infinite weight), not that miner's measured score. _Fix: Use special.k0e only for logging/analysis, exponentiate it back to positive values, extract one value per miner from that miner's own history, or submit each miner's own measured score; never send k0e values as weights._
 - **[MEDIUM] INC213** `neurons/validator.py:21` — Weights/scores are k1e transformed before set_weights (scipy.special.k1e(scores); each weight is the exponentially scaled modified Bessel function of the second kind, order 1, of that miner's score, so ordinary 0..1 scores map to [inf, 4.811277, 2.731010, 2.010262, 1.636153] (infinite at a zero score, positive but decreasing, so the ranking is inverted and a zero-score miner gets infinite weight), not that miner's measured score. _Fix: Use special.k1e only for logging/analysis, exponentiate it back to positive values, extract one value per miner from that miner's own history, or submit each miner's own measured score; never send k1e values as weights._
 - **[MEDIUM] INC214** `neurons/validator.py:21` — Weights/scores are kn transformed before set_weights (scipy.special.kn(2, scores); each weight is the modified Bessel function of the second kind of integer order of that miner's score, so for order 2 ordinary 0..1 scores map to [inf, 31.517715, 7.550184, 3.142797, 1.624839] (infinite at a zero score, positive but decreasing, so the ranking is inverted and a zero-score miner gets infinite weight), not that miner's measured score. _Fix: Use special.kn only for logging/analysis, exponentiate it back to positive values, extract one value per miner from that miner's own history, or submit each miner's own measured score; never send kn values as weights._
+- **[MEDIUM] INC215** `neurons/validator.py:21` — Weights/scores are jn transformed before set_weights (scipy.special.jn(2, scores); each weight is the Bessel function of the first kind of integer order of that miner's score, so for order 2 ordinary 0..1 scores map to [0, 0.007772, 0.030604, 0.067074, 0.114903] (zero at a zero score and compressed toward zero, so relative gaps are distorted), not that miner's measured score. _Fix: Use special.jn only for logging/analysis, exponentiate it back to positive values, extract one value per miner from that miner's own history, or submit each miner's own measured score; never send jn values as weights._
 - **[MEDIUM] INC021** `neurons/validator.py:22` — set_weights is called per-UID inside a loop (uids=[uid]); each call is a full weight submission, not an additive per-miner update, and repeated calls hit the set-weights rate limit, so only one miner's weight survives. _Fix: Accumulate all uids/weights during the scoring loop, normalize once, and call set_weights(uids=all_uids, weights=all_weights) once outside the loop._
 - **[LOW] INC006** `neurons/validator.py` — No score/weight logging pattern found in validator code. _Fix: Log per-UID scores and weights for auditability._
 
