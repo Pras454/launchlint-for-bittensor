@@ -1880,6 +1880,14 @@
           "suggestion": "Use special.kve only for logging/analysis, exponentiate it back to positive values, extract one value per miner from that miner's own history, or submit each miner's own measured score; never send kve values as weights."
         },
         {
+          "rule_id": "INC223",
+          "severity": "medium",
+          "file": "neurons/validator.py",
+          "line": 21,
+          "message": "Weights/scores are jve transformed before set_weights (scipy.special.jve(2, scores); each weight is the exponentially scaled Bessel function of the first kind of real order of that miner's score, so for order 2 ordinary 0..1 scores map to [0, 0.007772, 0.030604, 0.067074, 0.114903] (zero at a zero score and compressed toward zero, so relative gaps are distorted), not that miner's measured score.",
+          "suggestion": "Use special.jve only for logging/analysis, exponentiate it back to positive values, extract one value per miner from that miner's own history, or submit each miner's own measured score; never send jve values as weights."
+        },
+        {
           "rule_id": "INC021",
           "severity": "medium",
           "file": "neurons/validator.py",
@@ -1964,7 +1972,7 @@
   "summary": {
     "critical": 2,
     "high": 7,
-    "medium": 227,
+    "medium": 228,
     "low": 5
   }
 }
