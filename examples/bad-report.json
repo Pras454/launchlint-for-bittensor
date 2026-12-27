@@ -1936,6 +1936,14 @@
           "suggestion": "Use special.gammainc only for logging/analysis, exponentiate it back to positive values, extract one value per miner from that miner's own history, or submit each miner's own measured score; never send gammainc values as weights."
         },
         {
+          "rule_id": "INC230",
+          "severity": "medium",
+          "file": "neurons/validator.py",
+          "line": 21,
+          "message": "Weights/scores are gammaincc transformed before set_weights (scipy.special.gammaincc(2, scores); each weight is the regularized upper incomplete gamma Q(a, score) for real shape a at that miner's score, so for shape a=2 ordinary 0..1 scores map to [1, 0.973501, 0.909796, 0.826641, 0.735759] (one at a zero score and decreasing as the score grows, so the ranking is reversed and relative gaps are distorted), not that miner's measured score.",
+          "suggestion": "Use special.gammaincc only for logging/analysis, exponentiate it back to positive values, extract one value per miner from that miner's own history, or submit each miner's own measured score; never send gammaincc values as weights."
+        },
+        {
           "rule_id": "INC021",
           "severity": "medium",
           "file": "neurons/validator.py",
@@ -2020,7 +2028,7 @@
   "summary": {
     "critical": 2,
     "high": 7,
-    "medium": 234,
+    "medium": 235,
     "low": 5
   }
 }
