@@ -3,13 +3,13 @@
 - Target: `fixtures/bad-subnet`
 - Verdict: **FAIL** (gate: score >= 70 and no critical findings)
 - Readiness score: **22.9/100** (grade E)
-- Findings: 2 critical, 7 high, 241 medium, 5 low
+- Findings: 2 critical, 7 high, 242 medium, 5 low
 
 | Category | Score | Findings |
 | --- | ---: | ---: |
 | security | 0 | 10 |
 | structure | 66 | 3 |
-| incentive | 0 | 235 |
+| incentive | 0 | 236 |
 | config | 32 | 7 |
 
 ## security — 0/100
@@ -266,6 +266,7 @@
 - **[MEDIUM] INC234** `neurons/validator.py:21` — Weights/scores are betaincinv transformed before set_weights (scipy.special.betaincinv(2, 3, scores); each weight is the x with I_x(a, b) = score for real shapes a and b at that miner's score, so for shapes a=2, b=3 ordinary 0..1 scores map to [0, 0.243022, 0.385728, 0.543678, 1] (zero at a zero score, still below two-fifths by a half score, and one at a score of one, so relative gaps are distorted), not that miner's measured score. _Fix: Use special.betaincinv only for logging/analysis, exponentiate it back to positive values, extract one value per miner from that miner's own history, or submit each miner's own measured score; never send betaincinv values as weights._
 - **[MEDIUM] INC235** `neurons/validator.py:21` — Weights/scores are gammaln transformed before set_weights (scipy.special.gammaln(scores); each weight is ln|Gamma(score)| at that miner's score, so ordinary 0..1 scores map to [inf, 1.288022, 0.572365, 0.203281, 0] (infinite at a zero score, falling to zero at a score of one, so the lowest scores get the largest weights and relative gaps are inverted and distorted), not that miner's measured score. _Fix: Use special.gammaln only for logging/analysis, exponentiate it back to the absolute gamma values, extract one value per miner from that miner's own history, or submit each miner's own measured score; never send gammaln values as weights._
 - **[MEDIUM] INC236** `neurons/validator.py:21` — Weights/scores are betaln transformed before set_weights (scipy.special.betaln(2, scores); each weight is ln|Beta(2, score)| at that miner's score, so ordinary 0..1 scores map to [inf, 1.163151, 0.287682, -0.271934, -0.693147] (infinite at a zero score, negative by a three-quarter score, so the lowest scores get the largest weights and relative gaps are inverted and distorted), not that miner's measured score. _Fix: Use special.betaln only for logging/analysis, exponentiate it back to the absolute beta values, extract one value per miner from that miner's own history, or submit each miner's own measured score; never send betaln values as weights._
+- **[MEDIUM] INC237** `neurons/validator.py:21` — Weights/scores are polygamma transformed before set_weights (scipy.special.polygamma(1, scores); each weight is psi'(score), the trigamma at n=1, at that miner's score, so ordinary 0..1 scores map to [inf, 17.197329, 4.934802, 2.541880, 1.644934] (infinite at a zero score, still above one at a score of one, so the lowest scores get by far the largest weights and relative gaps are inverted and distorted), not that miner's measured score. _Fix: Use special.polygamma only for logging/analysis, transform it back to the measured scores, extract one value per miner from that miner's own history, or submit each miner's own measured score; never send polygamma values as weights._
 - **[MEDIUM] INC021** `neurons/validator.py:22` — set_weights is called per-UID inside a loop (uids=[uid]); each call is a full weight submission, not an additive per-miner update, and repeated calls hit the set-weights rate limit, so only one miner's weight survives. _Fix: Accumulate all uids/weights during the scoring loop, normalize once, and call set_weights(uids=all_uids, weights=all_weights) once outside the loop._
 - **[LOW] INC006** `neurons/validator.py` — No score/weight logging pattern found in validator code. _Fix: Log per-UID scores and weights for auditability._
 
