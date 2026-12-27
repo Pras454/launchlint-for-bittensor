@@ -1904,6 +1904,14 @@
           "suggestion": "Use special.struve only for logging/analysis, exponentiate it back to positive values, extract one value per miner from that miner's own history, or submit each miner's own measured score; never send struve values as weights."
         },
         {
+          "rule_id": "INC226",
+          "severity": "medium",
+          "file": "neurons/validator.py",
+          "line": 21,
+          "message": "Weights/scores are modstruve transformed before set_weights (scipy.special.modstruve(2, scores); each weight is the Modified Struve function of real order of that miner's score, so for order 2 ordinary 0..1 scores map to [0, 0.000665, 0.005369, 0.018391, 0.044508] (zero at a zero score and compressed toward zero, so relative gaps are distorted), not that miner's measured score.",
+          "suggestion": "Use special.modstruve only for logging/analysis, exponentiate it back to positive values, extract one value per miner from that miner's own history, or submit each miner's own measured score; never send modstruve values as weights."
+        },
+        {
           "rule_id": "INC021",
           "severity": "medium",
           "file": "neurons/validator.py",
@@ -1988,7 +1996,7 @@
   "summary": {
     "critical": 2,
     "high": 7,
-    "medium": 230,
+    "medium": 231,
     "low": 5
   }
 }
