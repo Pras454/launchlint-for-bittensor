@@ -1960,6 +1960,14 @@
           "suggestion": "Use special.gammainccinv only for logging/analysis, exponentiate it back to positive values, extract one value per miner from that miner's own history, or submit each miner's own measured score; never send gammainccinv values as weights."
         },
         {
+          "rule_id": "INC233",
+          "severity": "medium",
+          "file": "neurons/validator.py",
+          "line": 21,
+          "message": "Weights/scores are betainc transformed before set_weights (scipy.special.betainc(2, 3, scores); each weight is the regularized incomplete beta I_score(a, b) for real shapes a and b at that miner's score, so for shapes a=2, b=3 ordinary 0..1 scores map to [0, 0.261719, 0.6875, 0.949219, 1] (zero at a zero score, already above two-thirds by a half score, and one at a score of one, so relative gaps are distorted), not that miner's measured score.",
+          "suggestion": "Use special.betainc only for logging/analysis, exponentiate it back to positive values, extract one value per miner from that miner's own history, or submit each miner's own measured score; never send betainc values as weights."
+        },
+        {
           "rule_id": "INC021",
           "severity": "medium",
           "file": "neurons/validator.py",
@@ -2044,7 +2052,7 @@
   "summary": {
     "critical": 2,
     "high": 7,
-    "medium": 237,
+    "medium": 238,
     "low": 5
   }
 }

@@ -3,13 +3,13 @@
 - Target: `fixtures/bad-subnet`
 - Verdict: **FAIL** (gate: score >= 70 and no critical findings)
 - Readiness score: **22.9/100** (grade E)
-- Findings: 2 critical, 7 high, 237 medium, 5 low
+- Findings: 2 critical, 7 high, 238 medium, 5 low
 
 | Category | Score | Findings |
 | --- | ---: | ---: |
 | security | 0 | 10 |
 | structure | 66 | 3 |
-| incentive | 0 | 231 |
+| incentive | 0 | 232 |
 | config | 32 | 7 |
 
 ## security — 0/100
@@ -262,6 +262,7 @@
 - **[MEDIUM] INC230** `neurons/validator.py:21` — Weights/scores are gammaincc transformed before set_weights (scipy.special.gammaincc(2, scores); each weight is the regularized upper incomplete gamma Q(a, score) for real shape a at that miner's score, so for shape a=2 ordinary 0..1 scores map to [1, 0.973501, 0.909796, 0.826641, 0.735759] (one at a zero score and decreasing as the score grows, so the ranking is reversed and relative gaps are distorted), not that miner's measured score. _Fix: Use special.gammaincc only for logging/analysis, exponentiate it back to positive values, extract one value per miner from that miner's own history, or submit each miner's own measured score; never send gammaincc values as weights._
 - **[MEDIUM] INC231** `neurons/validator.py:21` — Weights/scores are gammaincinv transformed before set_weights (scipy.special.gammaincinv(2, scores); each weight is the inverse regularized lower incomplete gamma x with P(a, x) = score for real shape a at that miner's score, so for shape a=2 ordinary 0..1 scores map to [0, 0.961279, 1.678347, 2.692635, inf] (zero at a zero score, already above one by a half score, and infinite at a score of one, so relative gaps are distorted), not that miner's measured score. _Fix: Use special.gammaincinv only for logging/analysis, exponentiate it back to positive values, extract one value per miner from that miner's own history, or submit each miner's own measured score; never send gammaincinv values as weights._
 - **[MEDIUM] INC232** `neurons/validator.py:21` — Weights/scores are gammainccinv transformed before set_weights (scipy.special.gammainccinv(2, scores); each weight is the inverse regularized upper incomplete gamma x with Q(a, x) = score for real shape a at that miner's score, so for shape a=2 ordinary 0..1 scores map to [inf, 2.692635, 1.678347, 0.961279, 0] (infinite at a zero score, already above one by a half score, and zero at a score of one, so the ranking is reversed and relative gaps are distorted), not that miner's measured score. _Fix: Use special.gammainccinv only for logging/analysis, exponentiate it back to positive values, extract one value per miner from that miner's own history, or submit each miner's own measured score; never send gammainccinv values as weights._
+- **[MEDIUM] INC233** `neurons/validator.py:21` — Weights/scores are betainc transformed before set_weights (scipy.special.betainc(2, 3, scores); each weight is the regularized incomplete beta I_score(a, b) for real shapes a and b at that miner's score, so for shapes a=2, b=3 ordinary 0..1 scores map to [0, 0.261719, 0.6875, 0.949219, 1] (zero at a zero score, already above two-thirds by a half score, and one at a score of one, so relative gaps are distorted), not that miner's measured score. _Fix: Use special.betainc only for logging/analysis, exponentiate it back to positive values, extract one value per miner from that miner's own history, or submit each miner's own measured score; never send betainc values as weights._
 - **[MEDIUM] INC021** `neurons/validator.py:22` — set_weights is called per-UID inside a loop (uids=[uid]); each call is a full weight submission, not an additive per-miner update, and repeated calls hit the set-weights rate limit, so only one miner's weight survives. _Fix: Accumulate all uids/weights during the scoring loop, normalize once, and call set_weights(uids=all_uids, weights=all_weights) once outside the loop._
 - **[LOW] INC006** `neurons/validator.py` — No score/weight logging pattern found in validator code. _Fix: Log per-UID scores and weights for auditability._
 
