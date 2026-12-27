@@ -3,13 +3,13 @@
 - Target: `fixtures/bad-subnet`
 - Verdict: **FAIL** (gate: score >= 70 and no critical findings)
 - Readiness score: **22.9/100** (grade E)
-- Findings: 2 critical, 7 high, 229 medium, 5 low
+- Findings: 2 critical, 7 high, 230 medium, 5 low
 
 | Category | Score | Findings |
 | --- | ---: | ---: |
 | security | 0 | 10 |
 | structure | 66 | 3 |
-| incentive | 0 | 223 |
+| incentive | 0 | 224 |
 | config | 32 | 7 |
 
 ## security — 0/100
@@ -254,6 +254,7 @@
 - **[MEDIUM] INC222** `neurons/validator.py:21` — Weights/scores are kve transformed before set_weights (scipy.special.kve(2, scores); each weight is the exponentially scaled modified Bessel function of the second kind of real order of that miner's score, so for order 2 ordinary 0..1 scores map to [inf, 40.469547, 12.448148, 6.653301, 4.416770] (infinite at a zero score and decreasing in the score, so smaller scores get larger weights), not that miner's measured score. _Fix: Use special.kve only for logging/analysis, exponentiate it back to positive values, extract one value per miner from that miner's own history, or submit each miner's own measured score; never send kve values as weights._
 - **[MEDIUM] INC223** `neurons/validator.py:21` — Weights/scores are jve transformed before set_weights (scipy.special.jve(2, scores); each weight is the exponentially scaled Bessel function of the first kind of real order of that miner's score, so for order 2 ordinary 0..1 scores map to [0, 0.007772, 0.030604, 0.067074, 0.114903] (zero at a zero score and compressed toward zero, so relative gaps are distorted), not that miner's measured score. _Fix: Use special.jve only for logging/analysis, exponentiate it back to positive values, extract one value per miner from that miner's own history, or submit each miner's own measured score; never send jve values as weights._
 - **[MEDIUM] INC224** `neurons/validator.py:21` — Weights/scores are yve transformed before set_weights (scipy.special.yve(2, scores); each weight is the exponentially scaled Bessel function of the second kind of real order of that miner's score, so for order 2 ordinary 0..1 scores map to [nan, -20.701269, -5.441371, -2.629746, -1.650683] (nan at a zero score and negative elsewhere, so the weights are not a valid nonnegative distribution), not that miner's measured score. _Fix: Use special.yve only for logging/analysis, exponentiate it back to positive values, extract one value per miner from that miner's own history, or submit each miner's own measured score; never send yve values as weights._
+- **[MEDIUM] INC225** `neurons/validator.py:21` — Weights/scores are struve transformed before set_weights (scipy.special.struve(2, scores); each weight is the Struve function of real order of that miner's score, so for order 2 ordinary 0..1 scores map to [0, 0.000661, 0.005242, 0.017431, 0.040465] (zero at a zero score and compressed toward zero, so relative gaps are distorted), not that miner's measured score. _Fix: Use special.struve only for logging/analysis, exponentiate it back to positive values, extract one value per miner from that miner's own history, or submit each miner's own measured score; never send struve values as weights._
 - **[MEDIUM] INC021** `neurons/validator.py:22` — set_weights is called per-UID inside a loop (uids=[uid]); each call is a full weight submission, not an additive per-miner update, and repeated calls hit the set-weights rate limit, so only one miner's weight survives. _Fix: Accumulate all uids/weights during the scoring loop, normalize once, and call set_weights(uids=all_uids, weights=all_weights) once outside the loop._
 - **[LOW] INC006** `neurons/validator.py` — No score/weight logging pattern found in validator code. _Fix: Log per-UID scores and weights for auditability._
 

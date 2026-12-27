@@ -1896,6 +1896,14 @@
           "suggestion": "Use special.yve only for logging/analysis, exponentiate it back to positive values, extract one value per miner from that miner's own history, or submit each miner's own measured score; never send yve values as weights."
         },
         {
+          "rule_id": "INC225",
+          "severity": "medium",
+          "file": "neurons/validator.py",
+          "line": 21,
+          "message": "Weights/scores are struve transformed before set_weights (scipy.special.struve(2, scores); each weight is the Struve function of real order of that miner's score, so for order 2 ordinary 0..1 scores map to [0, 0.000661, 0.005242, 0.017431, 0.040465] (zero at a zero score and compressed toward zero, so relative gaps are distorted), not that miner's measured score.",
+          "suggestion": "Use special.struve only for logging/analysis, exponentiate it back to positive values, extract one value per miner from that miner's own history, or submit each miner's own measured score; never send struve values as weights."
+        },
+        {
           "rule_id": "INC021",
           "severity": "medium",
           "file": "neurons/validator.py",
@@ -1980,7 +1988,7 @@
   "summary": {
     "critical": 2,
     "high": 7,
-    "medium": 229,
+    "medium": 230,
     "low": 5
   }
 }
