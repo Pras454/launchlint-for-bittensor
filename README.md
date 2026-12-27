@@ -4,7 +4,7 @@
 One command scores a subnet repo before testnet/mainnet launch and fails
 CI when the basics are missing: no miner/validator entrypoint, no
 protocol, a committed mnemonic or wallet file, a validator that never
-calls `set_weights`, hardcoded netuid/port, and 150 other launch
+calls `set_weights`, hardcoded netuid/port, and hundreds of other launch
 blockers (263 rules in total) — each finding with `file:line`, severity,
 and a concrete fix.
 

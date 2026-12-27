@@ -41,7 +41,7 @@ simulation capability.
 
 Primary users: first-time subnet builders and hackathon teams moving
 from template to testnet. Distribution is the GitHub Action
-marketplace listing plus the subnet template community: add one
+in this repo plus the subnet template community: add one
 workflow snippet and every PR is gated. Free and MIT-licensed to
 maximise adoption; a hosted report/badge service is the natural
 monetisation path once the rule pack is community-trusted.
