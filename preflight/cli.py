@@ -41,6 +41,9 @@ def main(argv=None):
                        help="Minimum readiness score to pass (default 70)")
     check.add_argument("--category", action="append", choices=sorted(RULES),
                        help="Only run this category (repeatable)")
+    check.add_argument("--summary", action="store_true",
+                       help="Show only the top findings per category "
+                            "(score, verdict and exit code unchanged)")
     args = parser.parse_args(argv)
     if args.command != "check":
         parser.print_help()
@@ -49,7 +52,7 @@ def main(argv=None):
         print(f"error: '{args.path}' is not an existing directory", file=sys.stderr)
         return 2
     report = run_check(args.path, categories=args.category, fail_under=args.fail_under)
-    rendered = render_json(report) if args.format == "json" else render_markdown(report)
+    rendered = render_json(report) if args.format == "json" else render_markdown(report, summary=args.summary)
     if args.out:
         with open(args.out, "w", encoding="utf-8") as fh:
             fh.write(rendered)

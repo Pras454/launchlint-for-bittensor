@@ -27,16 +27,20 @@ def render_json(report):
     return json.dumps(data, indent=2) + "\n"
 
 
-def render_markdown(report):
-    summary = report.summary()
+SEVERITY_ORDER = {"critical": 0, "high": 1, "medium": 2, "low": 3}
+SUMMARY_PER_CATEGORY = 3
+
+
+def render_markdown(report, summary=False):
+    counts = report.summary()
     lines = [
         "# LaunchLint for Bittensor report",
         "",
         f"- Target: `{report.target}`",
         f"- Verdict: **{report.verdict}** (gate: score >= {report.fail_under:g} and no critical findings)",
         f"- Readiness score: **{report.score:g}/100** (grade {report.grade})",
-        f"- Findings: {summary['critical']} critical, {summary['high']} high, "
-        f"{summary['medium']} medium, {summary['low']} low",
+        f"- Findings: {counts['critical']} critical, {counts['high']} high, "
+        f"{counts['medium']} medium, {counts['low']} low",
         "",
         "| Category | Score | Findings |",
         "| --- | ---: | ---: |",
@@ -50,11 +54,23 @@ def render_markdown(report):
         if not cat.findings:
             lines.append("No findings.")
             continue
-        for f in cat.findings:
+        shown = cat.findings
+        if summary:
+            shown = sorted(
+                cat.findings,
+                key=lambda f: SEVERITY_ORDER.get(f.severity, 4),
+            )[:SUMMARY_PER_CATEGORY]
+        for f in shown:
             location = f"{f.file}:{f.line}" if f.line else f.file
             lines.append(
                 f"- **[{f.severity.upper()}] {f.rule_id}** `{location}` — {f.message} "
                 f"_Fix: {f.suggestion}_"
+            )
+        hidden = len(cat.findings) - len(shown)
+        if hidden:
+            lines.append(
+                f"- …and {hidden} more finding(s) in {cat.name} "
+                f"(run without --summary for the full list)"
             )
     lines += [
         "",
