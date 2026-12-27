@@ -1976,6 +1976,14 @@
           "suggestion": "Use special.betaincinv only for logging/analysis, exponentiate it back to positive values, extract one value per miner from that miner's own history, or submit each miner's own measured score; never send betaincinv values as weights."
         },
         {
+          "rule_id": "INC235",
+          "severity": "medium",
+          "file": "neurons/validator.py",
+          "line": 21,
+          "message": "Weights/scores are gammaln transformed before set_weights (scipy.special.gammaln(scores); each weight is ln|Gamma(score)| at that miner's score, so ordinary 0..1 scores map to [inf, 1.288022, 0.572365, 0.203281, 0] (infinite at a zero score, falling to zero at a score of one, so the lowest scores get the largest weights and relative gaps are inverted and distorted), not that miner's measured score.",
+          "suggestion": "Use special.gammaln only for logging/analysis, exponentiate it back to the absolute gamma values, extract one value per miner from that miner's own history, or submit each miner's own measured score; never send gammaln values as weights."
+        },
+        {
           "rule_id": "INC021",
           "severity": "medium",
           "file": "neurons/validator.py",
@@ -2060,7 +2068,7 @@
   "summary": {
     "critical": 2,
     "high": 7,
-    "medium": 239,
+    "medium": 240,
     "low": 5
   }
 }
