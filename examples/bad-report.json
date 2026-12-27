@@ -2008,6 +2008,22 @@
           "suggestion": "Use special.erfc only for logging/analysis, transform it back to the measured scores, extract one value per miner from that miner's own history, or submit each miner's own measured score; never send erfc values as weights."
         },
         {
+          "rule_id": "INC239",
+          "severity": "medium",
+          "file": "neurons/validator.py",
+          "line": 21,
+          "message": "Weights/scores are log-odds (logit) transformed before set_weights (scipy.special.logit(scores); each weight is log(score/(1-score)) at that miner's score, so ordinary 0..1 scores map to [-inf, -1.098612, 0, 1.098612, inf] (negative below a score of a half, zero at a half, infinite at both ends, so low scores get negative weights and relative gaps are stretched without bound near zero and one), not that miner's measured score.",
+          "suggestion": "Use special.logit only for logging/analysis, transform it back to the measured scores, extract one value per miner from that miner's own history, or submit each miner's own measured score; never send logit values as weights."
+        },
+        {
+          "rule_id": "INC240",
+          "severity": "medium",
+          "file": "neurons/validator.py",
+          "line": 21,
+          "message": "Weights/scores are logistic sigmoid (expit) transformed before set_weights (scipy.special.expit(scores); each weight is 1/(1+exp(-score)) at that miner's score, so ordinary 0..1 scores map to [0.5, 0.562177, 0.622459, 0.679179, 0.731059] (a half at a zero score, rising to about three quarters at a score of one, so every miner gets a large near-equal weight and relative gaps are compressed), not that miner's measured score.",
+          "suggestion": "Use special.expit only for logging/analysis, transform it back to the measured scores, extract one value per miner from that miner's own history, or submit each miner's own measured score; never send expit values as weights."
+        },
+        {
           "rule_id": "INC021",
           "severity": "medium",
           "file": "neurons/validator.py",
@@ -2092,7 +2108,7 @@
   "summary": {
     "critical": 2,
     "high": 7,
-    "medium": 243,
+    "medium": 245,
     "low": 5
   }
 }
