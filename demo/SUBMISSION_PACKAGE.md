@@ -74,9 +74,6 @@ the official subnet template conventions.
 ## Still needed before final submit
 
 1. Telegram handle for the form.
-1b. Re-render demo/launchlint-demo.mp4: on-screen text still shows
-   262 rules / 258 findings (current: 270 rules / 266 findings);
-   narration and slide text must stay fully English.
 2. Final submit click on HackQuest (Start Submit) — registration
    completes through that form; there is no separate register step.
 3. KYC only if winning, for USDC payout.
