@@ -2080,6 +2080,14 @@
           "suggestion": "Use special.entr only for logging/analysis, transform it back to the measured scores, extract one value per miner from that miner's own history, or submit each miner's own measured score; never send entr values as weights."
         },
         {
+          "rule_id": "INC248",
+          "severity": "medium",
+          "file": "neurons/validator.py",
+          "line": 21,
+          "message": "Weights/scores are base-10 exponential (exp10) transformed before set_weights (scipy.special.exp10(scores); each weight is exp10(score), the base-10 exponential 10**score at that miner's score, so ordinary 0..1 scores map to [1, 1.778279, 3.162278, 5.623413, 10] (one at a zero score, ten at a score of one, exponential growth so a top-scoring miner outweighs a zero-score miner ten to one before any normalization and relative gaps are destroyed), not that miner's measured score.",
+          "suggestion": "Use special.exp10 only for logging/analysis, transform it back to the measured scores, extract one value per miner from that miner's own history, or submit each miner's own measured score; never send exp10 values as weights."
+        },
+        {
           "rule_id": "INC021",
           "severity": "medium",
           "file": "neurons/validator.py",
@@ -2164,7 +2172,7 @@
   "summary": {
     "critical": 2,
     "high": 7,
-    "medium": 252,
+    "medium": 253,
     "low": 5
   }
 }

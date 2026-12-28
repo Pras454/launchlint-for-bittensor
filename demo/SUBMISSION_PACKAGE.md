@@ -15,8 +15,7 @@ after they are already live.
 - GitHub repo: https://github.com/Pras454/launchlint-for-bittensor
 - GitHub username: Pras454
 - Demo video: demo/launchlint-demo.mp4 in the repo (English narration)
-- Wallet Address: 0xC23633E60a025a4e941C20f0ec2d46eD167B9F0B
-  (decided by Bagus 28 Dec 2026; prize payout address)
+- Wallet Address: (fill from Bagus's decided payout wallet at submit time — not recorded in this public file)
 - Telegram: (fill from Bagus's account at submit time — not recorded here)
 
 ## Short description
@@ -39,7 +38,7 @@ metagraph, transforms applied to weights until they no longer
 reflect miner scores. LaunchLint catches these before launch, in
 CI, with a score and a gate: PASS at 70+ with no critical findings,
 FAIL otherwise, exit code 1. The bundled broken fixture scores
-22.9/100 with 266 findings; the healthy fixture scores 100/100.
+22.9/100 with 267 findings; the healthy fixture scores 100/100.
 `--summary` shows the top findings per category for a quick read;
 the full report and JSON output feed dashboards and PR comments.
 
@@ -61,7 +60,7 @@ the official subnet template conventions.
 
 - Practical utility and impact (25%): one command, CI gate, fixes
   included; catches launch blockers teams actually ship.
-- Technical execution and reliability (25%): 270 rules, 755 tests,
+- Technical execution and reliability (25%): 271 rules, 758 tests,
   stdlib only, deterministic output, JSON + Markdown reports.
 - Developer experience (15%): zero install beyond Python, summary
   mode, exit codes, GitHub Action.
