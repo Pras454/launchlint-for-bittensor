@@ -3,13 +3,13 @@
 - Target: `fixtures/bad-subnet`
 - Verdict: **FAIL** (gate: score >= 70 and no critical findings)
 - Readiness score: **22.9/100** (grade E)
-- Findings: 2 critical, 7 high, 245 medium, 5 low
+- Findings: 2 critical, 7 high, 246 medium, 5 low
 
 | Category | Score | Findings |
 | --- | ---: | ---: |
 | security | 0 | 10 |
 | structure | 66 | 3 |
-| incentive | 0 | 239 |
+| incentive | 0 | 240 |
 | config | 32 | 7 |
 
 ## security — 0/100
@@ -270,6 +270,7 @@
 - **[MEDIUM] INC238** `neurons/validator.py:21` — Weights/scores are complementary error function transformed before set_weights (scipy.special.erfc(scores); each weight is 1-erf(score) at that miner's score, so ordinary 0..1 scores map to [1, 0.723674, 0.479500, 0.288844, 0.157299] (one at a zero score, falling to about a sixth at a score of one, so the lowest scores get the largest weights and relative gaps are inverted and distorted), not that miner's measured score. _Fix: Use special.erfc only for logging/analysis, transform it back to the measured scores, extract one value per miner from that miner's own history, or submit each miner's own measured score; never send erfc values as weights._
 - **[MEDIUM] INC239** `neurons/validator.py:21` — Weights/scores are log-odds (logit) transformed before set_weights (scipy.special.logit(scores); each weight is log(score/(1-score)) at that miner's score, so ordinary 0..1 scores map to [-inf, -1.098612, 0, 1.098612, inf] (negative below a score of a half, zero at a half, infinite at both ends, so low scores get negative weights and relative gaps are stretched without bound near zero and one), not that miner's measured score. _Fix: Use special.logit only for logging/analysis, transform it back to the measured scores, extract one value per miner from that miner's own history, or submit each miner's own measured score; never send logit values as weights._
 - **[MEDIUM] INC240** `neurons/validator.py:21` — Weights/scores are logistic sigmoid (expit) transformed before set_weights (scipy.special.expit(scores); each weight is 1/(1+exp(-score)) at that miner's score, so ordinary 0..1 scores map to [0.5, 0.562177, 0.622459, 0.679179, 0.731059] (a half at a zero score, rising to about three quarters at a score of one, so every miner gets a large near-equal weight and relative gaps are compressed), not that miner's measured score. _Fix: Use special.expit only for logging/analysis, transform it back to the measured scores, extract one value per miner from that miner's own history, or submit each miner's own measured score; never send expit values as weights._
+- **[MEDIUM] INC241** `neurons/validator.py:21` — Weights/scores are normal CDF (ndtr) transformed before set_weights (scipy.special.ndtr(scores); each weight is Phi(score), the standard-normal CDF at that miner's score, so ordinary 0..1 scores map to [0.5, 0.598706, 0.691462, 0.773373, 0.841345] (a half at a zero score, rising to about five sixths at a score of one, so every miner gets a large near-equal weight and relative gaps are compressed), not that miner's measured score. _Fix: Use special.ndtr only for logging/analysis, transform it back to the measured scores, extract one value per miner from that miner's own history, or submit each miner's own measured score; never send ndtr values as weights._
 - **[MEDIUM] INC021** `neurons/validator.py:22` — set_weights is called per-UID inside a loop (uids=[uid]); each call is a full weight submission, not an additive per-miner update, and repeated calls hit the set-weights rate limit, so only one miner's weight survives. _Fix: Accumulate all uids/weights during the scoring loop, normalize once, and call set_weights(uids=all_uids, weights=all_weights) once outside the loop._
 - **[LOW] INC006** `neurons/validator.py` — No score/weight logging pattern found in validator code. _Fix: Log per-UID scores and weights for auditability._
 
