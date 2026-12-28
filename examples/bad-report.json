@@ -2040,6 +2040,14 @@
           "suggestion": "Use special.erf only for logging/analysis, transform it back to the measured scores, extract one value per miner from that miner's own history, or submit each miner's own measured score; never send erf values as weights."
         },
         {
+          "rule_id": "INC243",
+          "severity": "medium",
+          "file": "neurons/validator.py",
+          "line": 21,
+          "message": "Weights/scores are inverse error function (erfinv) transformed before set_weights (scipy.special.erfinv(scores); each weight is erfinv(score), the inverse Gauss error function at that miner's score, so ordinary 0..1 scores map to [0, 0.225312, 0.476936, 0.813420, inf] (zero at a zero score, infinite at a score of one, so a top-scoring miner gets an infinite weight and relative gaps are distorted), not that miner's measured score.",
+          "suggestion": "Use special.erfinv only for logging/analysis, transform it back to the measured scores, extract one value per miner from that miner's own history, or submit each miner's own measured score; never send erfinv values as weights."
+        },
+        {
           "rule_id": "INC021",
           "severity": "medium",
           "file": "neurons/validator.py",
@@ -2124,7 +2132,7 @@
   "summary": {
     "critical": 2,
     "high": 7,
-    "medium": 247,
+    "medium": 248,
     "low": 5
   }
 }
