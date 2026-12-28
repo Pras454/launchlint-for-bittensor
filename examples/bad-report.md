@@ -3,13 +3,13 @@
 - Target: `fixtures/bad-subnet`
 - Verdict: **FAIL** (gate: score >= 70 and no critical findings)
 - Readiness score: **22.9/100** (grade E)
-- Findings: 2 critical, 7 high, 249 medium, 5 low
+- Findings: 2 critical, 7 high, 250 medium, 5 low
 
 | Category | Score | Findings |
 | --- | ---: | ---: |
 | security | 0 | 10 |
 | structure | 66 | 3 |
-| incentive | 0 | 243 |
+| incentive | 0 | 244 |
 | config | 32 | 7 |
 
 ## security — 0/100
@@ -274,6 +274,7 @@
 - **[MEDIUM] INC242** `neurons/validator.py:21` — Weights/scores are error function (erf) transformed before set_weights (scipy.special.erf(scores); each weight is erf(score), the Gauss error function at that miner's score, so ordinary 0..1 scores map to [0, 0.276326, 0.5205, 0.711156, 0.842701] (zero at a zero score, rising to about five sixths at a score of one, so a miner with no score gets no weight and relative gaps are distorted), not that miner's measured score. _Fix: Use special.erf only for logging/analysis, transform it back to the measured scores, extract one value per miner from that miner's own history, or submit each miner's own measured score; never send erf values as weights._
 - **[MEDIUM] INC243** `neurons/validator.py:21` — Weights/scores are inverse error function (erfinv) transformed before set_weights (scipy.special.erfinv(scores); each weight is erfinv(score), the inverse Gauss error function at that miner's score, so ordinary 0..1 scores map to [0, 0.225312, 0.476936, 0.813420, inf] (zero at a zero score, infinite at a score of one, so a top-scoring miner gets an infinite weight and relative gaps are distorted), not that miner's measured score. _Fix: Use special.erfinv only for logging/analysis, transform it back to the measured scores, extract one value per miner from that miner's own history, or submit each miner's own measured score; never send erfinv values as weights._
 - **[MEDIUM] INC244** `neurons/validator.py:21` — Weights/scores are inverse normal CDF (ndtri) transformed before set_weights (scipy.special.ndtri(scores); each weight is ndtri(score), the inverse normal CDF (probit) at that miner's score, so ordinary 0..1 scores map to [-inf, -0.674490, 0, 0.674490, inf] (negative infinite at a zero score, zero at a score of one half, infinite at a score of one, so a zero-score miner gets a negative-infinite weight, a top-scoring miner an infinite weight, and relative gaps are distorted), not that miner's measured score. _Fix: Use special.ndtri only for logging/analysis, transform it back to the measured scores, extract one value per miner from that miner's own history, or submit each miner's own measured score; never send ndtri values as weights._
+- **[MEDIUM] INC245** `neurons/validator.py:21` — Weights/scores are inverse complementary error function (erfcinv) transformed before set_weights (scipy.special.erfcinv(scores); each weight is erfcinv(score), the inverse complementary error function at that miner's score, so ordinary 0..1 scores map to [inf, 0.813420, 0.476936, 0.225312, -0] (infinite at a zero score, decreasing as the score rises, zero at a score of one, so a zero-score miner gets an infinite weight, a top-scoring miner a zero weight, and relative gaps are distorted), not that miner's measured score. _Fix: Use special.erfcinv only for logging/analysis, transform it back to the measured scores, extract one value per miner from that miner's own history, or submit each miner's own measured score; never send erfcinv values as weights._
 - **[MEDIUM] INC021** `neurons/validator.py:22` — set_weights is called per-UID inside a loop (uids=[uid]); each call is a full weight submission, not an additive per-miner update, and repeated calls hit the set-weights rate limit, so only one miner's weight survives. _Fix: Accumulate all uids/weights during the scoring loop, normalize once, and call set_weights(uids=all_uids, weights=all_weights) once outside the loop._
 - **[LOW] INC006** `neurons/validator.py` — No score/weight logging pattern found in validator code. _Fix: Log per-UID scores and weights for auditability._
 
