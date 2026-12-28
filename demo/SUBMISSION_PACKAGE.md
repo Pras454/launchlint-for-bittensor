@@ -39,7 +39,7 @@ metagraph, transforms applied to weights until they no longer
 reflect miner scores. LaunchLint catches these before launch, in
 CI, with a score and a gate: PASS at 70+ with no critical findings,
 FAIL otherwise, exit code 1. The bundled broken fixture scores
-22.9/100 with 264 findings; the healthy fixture scores 100/100.
+22.9/100 with 265 findings; the healthy fixture scores 100/100.
 `--summary` shows the top findings per category for a quick read;
 the full report and JSON output feed dashboards and PR comments.
 
@@ -61,7 +61,7 @@ the official subnet template conventions.
 
 - Practical utility and impact (25%): one command, CI gate, fixes
   included; catches launch blockers teams actually ship.
-- Technical execution and reliability (25%): 268 rules, 749 tests,
+- Technical execution and reliability (25%): 269 rules, 752 tests,
   stdlib only, deterministic output, JSON + Markdown reports.
 - Developer experience (15%): zero install beyond Python, summary
   mode, exit codes, GitHub Action.
@@ -75,7 +75,7 @@ the official subnet template conventions.
 
 1. Telegram handle for the form.
 1b. Re-render demo/launchlint-demo.mp4: on-screen text still shows
-   262 rules / 258 findings (current: 268 rules / 264 findings);
+   262 rules / 258 findings (current: 269 rules / 265 findings);
    narration and slide text must stay fully English.
 2. Final submit click on HackQuest (Start Submit) — registration
    completes through that form; there is no separate register step.
